@@ -1229,6 +1229,10 @@ carácter sin glifo (se descarta) o una figura cuyo dibujo entero quedó fuera d
 ([§15](#15-errores-comunes)) — ahí no hay nada que corregir por el compilador, pero sí algo
 que mirar.
 
+Los errores de sintaxis y los léxicos dicen dónde, como `línea:columna`. Si el tropiezo está
+en un archivo incluido, va delante su ruta (`lib/mia.mg:2:9`). Los errores de **evaluación**
+todavía no dicen ni la línea ni el archivo.
+
 Eso es deliberado: **un documento inconsistente no debe producir salida**. En una figura
 derivada de fórmulas, un error de física suele aparecer como error de compilación — dar mal
 la profundidad de un pozo de Morse hace que su punto de retorno deje de existir, y lo que

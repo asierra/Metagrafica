@@ -539,6 +539,7 @@ char *yytext;
  * yylval / yytokline / yytokcol. */
 YYSTYPE yylval;
 int yytokline = 1, yytokcol = 1;
+const char *yyarchivo = "";
 
 /* Profundidad de () y [] SOLAMENTE (no {}): dentro de args o listas el salto de
  * línea se suprime. {} NO cuenta porque tiene doble papel: bloque de sentencias
@@ -551,7 +552,7 @@ int bracketDepth = 0;
 int yycolumn = 1;
 #define YY_USER_ACTION  { yytokline = yylineno; yytokcol = yycolumn; yycolumn += yyleng; }
 
-#line 555 "src/lexv3.cpp"
+#line 556 "src/lexv3.cpp"
 /* * Opciones modernas de Flex:
  * noyywrap: No procesar múltiples archivos automáticamente
  * nounput/noinput: Evitar warnings del compilador por funciones no usadas
@@ -568,7 +569,7 @@ int yycolumn = 1;
  * SIN signo inicial: el '-' unario lo maneja el parser (Unary ::= "-" Unary, §2);
  * el signo del EXPONENTE sí es parte del número. */
 /* Cadenas entre comillas dobles (ej. "blue", "$\alpha$", "/bTítulo") */
-#line 572 "src/lexv3.cpp"
+#line 573 "src/lexv3.cpp"
 
 #define INITIAL 0
 
@@ -783,12 +784,12 @@ YY_DECL
 		}
 
 	{
-#line 54 "src/lexer.l"
+#line 55 "src/lexer.l"
 
 
-#line 57 "src/lexer.l"
+#line 58 "src/lexer.l"
  /* --- ESPACIOS, SALTOS Y COMENTARIOS --- */
-#line 792 "src/lexv3.cpp"
+#line 793 "src/lexv3.cpp"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -854,131 +855,132 @@ do_action:	/* This label is used only to access EOF actions. */
 case 1:
 /* rule 1 can match eol */
 YY_RULE_SETUP
-#line 58 "src/lexer.l"
+#line 59 "src/lexer.l"
 { yycolumn = 1; if (bracketDepth == 0) return T_NEWLINE; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 59 "src/lexer.l"
+#line 60 "src/lexer.l"
 { /* Ignorar espacios y tabulaciones */ }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 60 "src/lexer.l"
+#line 61 "src/lexer.l"
 { /* Comentario estilo TeX hasta fin de línea. Por eso el
                              módulo es mod(a,b) y NO el operador '%'. */ }
 	YY_BREAK
 /* --- PUNTUACIÓN Y AGRUPADORES --- */
 case 4:
 YY_RULE_SETUP
-#line 64 "src/lexer.l"
+#line 65 "src/lexer.l"
 { return T_LBRACE; }   /* {} no suprime newlines (ver arriba) */
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 65 "src/lexer.l"
+#line 66 "src/lexer.l"
 { return T_RBRACE; }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 66 "src/lexer.l"
+#line 67 "src/lexer.l"
 { bracketDepth++; return T_LPAREN; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 67 "src/lexer.l"
+#line 68 "src/lexer.l"
 { if (bracketDepth > 0) bracketDepth--; return T_RPAREN; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 68 "src/lexer.l"
+#line 69 "src/lexer.l"
 { bracketDepth++; return T_LBRACKET; }   /* listas: [10, 2]  e indexado: a[i] */
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 69 "src/lexer.l"
+#line 70 "src/lexer.l"
 { if (bracketDepth > 0) bracketDepth--; return T_RBRACKET; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 70 "src/lexer.l"
+#line 71 "src/lexer.l"
 { return T_COMMA; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 71 "src/lexer.l"
+#line 72 "src/lexer.l"
 { return T_SEMICOLON; }  /* subtrayectos de paths */
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 72 "src/lexer.l"
+#line 73 "src/lexer.l"
 { return T_AMP; }        /* referencia a path: &nombre */
 	YY_BREAK
 /* --- OPERADORES (los de dos caracteres antes que los de uno) --- */
 case 13:
 YY_RULE_SETUP
-#line 75 "src/lexer.l"
+#line 76 "src/lexer.l"
 { return T_EQ; }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 76 "src/lexer.l"
+#line 77 "src/lexer.l"
 { return T_NE; }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 77 "src/lexer.l"
+#line 78 "src/lexer.l"
 { return T_LE; }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 78 "src/lexer.l"
+#line 79 "src/lexer.l"
 { return T_GE; }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 79 "src/lexer.l"
+#line 80 "src/lexer.l"
 { return T_PLUSASSIGN; }  /* solo `path w += pieza` (§9) */
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 80 "src/lexer.l"
+#line 81 "src/lexer.l"
 { return T_ASSIGN; }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 81 "src/lexer.l"
+#line 82 "src/lexer.l"
 { return T_LT; }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 82 "src/lexer.l"
+#line 83 "src/lexer.l"
 { return T_GT; }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 83 "src/lexer.l"
+#line 84 "src/lexer.l"
 { return T_PLUS; }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 84 "src/lexer.l"
+#line 85 "src/lexer.l"
 { return T_MINUS; }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 85 "src/lexer.l"
+#line 86 "src/lexer.l"
 { return T_STAR; }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 86 "src/lexer.l"
+#line 87 "src/lexer.l"
 {
                           /* Comentario de C/C++/JS. Ni la doble barra ni barra-asterisco
                            * son válidos en MG (no hay `*` unario): solo puede ser alguien que
                            * vino de otro lenguaje: se dice el arreglo, no solo el lugar.
                            * Dentro de una cadena no llega aquí (gana {STRING}, más largo). */
-                          std::cerr << "Error léxico en " << yytokline << ":" << yytokcol
+                          std::cerr << "Error léxico en " << yyarchivo << (*yyarchivo ? ":" : "")
+                                    << yytokline << ":" << yytokcol
                                     << ": '" << yytext << "' no abre un comentario en MetaGráfica;"
                                        " los comentarios empiezan con '%' y llegan hasta el fin"
                                        " de la línea\n";
@@ -987,70 +989,70 @@ YY_RULE_SETUP
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 97 "src/lexer.l"
+#line 99 "src/lexer.l"
 { return T_SLASH; }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 98 "src/lexer.l"
+#line 100 "src/lexer.l"
 { return T_CARET; }      /* potencia (§5.2); el '^' de
                                                     superíndices vive dentro de "..." */
 	YY_BREAK
 /* --- PALABRAS CLAVE (antes que {ID}: en empate de longitud gana la 1ª regla) --- */
 case 27:
 YY_RULE_SETUP
-#line 102 "src/lexer.l"
+#line 104 "src/lexer.l"
 { return T_STRUCT; }
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 103 "src/lexer.l"
+#line 105 "src/lexer.l"
 { return T_FOR; }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 104 "src/lexer.l"
+#line 106 "src/lexer.l"
 { return T_TO; }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 105 "src/lexer.l"
+#line 107 "src/lexer.l"
 { return T_STEP; }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 106 "src/lexer.l"
+#line 108 "src/lexer.l"
 { return T_IF; }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 107 "src/lexer.l"
+#line 109 "src/lexer.l"
 { return T_ELSE; }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 108 "src/lexer.l"
+#line 110 "src/lexer.l"
 { return T_AND; }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 109 "src/lexer.l"
+#line 111 "src/lexer.l"
 { return T_OR; }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 110 "src/lexer.l"
+#line 112 "src/lexer.l"
 { return T_NOT; }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 111 "src/lexer.l"
+#line 113 "src/lexer.l"
 { return T_INCLUDE; }
 	YY_BREAK
 /* --- IDENTIFICADORES, NÚMEROS Y CADENAS --- */
 case 37:
 YY_RULE_SETUP
-#line 114 "src/lexer.l"
+#line 116 "src/lexer.l"
 {
                           /* Primitivas (polyline), variables (x), atributos (color),
                            * funciones (sin, mod)… todo cae aquí; el parser resuelve. */
@@ -1060,7 +1062,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 121 "src/lexer.l"
+#line 123 "src/lexer.l"
 {
                           yylval.num = std::atof(yytext);
                           return T_NUMBER;
@@ -1069,7 +1071,7 @@ YY_RULE_SETUP
 case 39:
 /* rule 39 can match eol */
 YY_RULE_SETUP
-#line 126 "src/lexer.l"
+#line 128 "src/lexer.l"
 {
                           /* Quitamos las comillas antes de mandar el texto al parser */
                           yytext[yyleng-1] = '\0';
@@ -1080,9 +1082,10 @@ YY_RULE_SETUP
 /* --- MANEJO DE ERRORES LÉXICOS --- */
 case 40:
 YY_RULE_SETUP
-#line 134 "src/lexer.l"
+#line 136 "src/lexer.l"
 {
-                          std::cerr << "Error léxico en " << yytokline << ":" << yytokcol
+                          std::cerr << "Error léxico en " << yyarchivo << (*yyarchivo ? ":" : "")
+                                    << yytokline << ":" << yytokcol
                                     << ": carácter inesperado '" << yytext << "'";
                           /* `#` es el comentario de Python y shell, lo natural para quien
                            * llega a MG: sin la pista, el mensaje nunca nombra el `%`, y un
@@ -1096,10 +1099,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 147 "src/lexer.l"
+#line 150 "src/lexer.l"
 ECHO;
 	YY_BREAK
-#line 1103 "src/lexv3.cpp"
+#line 1106 "src/lexv3.cpp"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -2076,7 +2079,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 147 "src/lexer.l"
+#line 150 "src/lexer.l"
 
 
 /* * NOTA ARQUITECTÓNICA:

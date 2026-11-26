@@ -13,6 +13,10 @@ typedef union {
 extern YYSTYPE yylval;
 extern int yytokline, yytokcol;
 
+// Ruta del `include` que se está leyendo; "" en el archivo principal. La fija
+// parseFile y la usan los mensajes de error léxicos y de sintaxis.
+extern const char *yyarchivo;
+
 // Valores > 255 (convención flex/bison): no chocan con eventuales tokens de un
 // solo carácter. Aquí el lexer devuelve SIEMPRE tokens con nombre.
 enum Token {

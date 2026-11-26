@@ -149,10 +149,17 @@ static std::string describeTok(const Tok &t) {
   }
 }
 
+// Posición para los mensajes: "2:9" en el archivo principal y "ruta:2:9" en un
+// incluido, donde la línea sola no dice en cuál de los archivos buscarla.
+static std::string lugar(int line, int col) {
+  std::string s = std::to_string(line) + ":" + std::to_string(col);
+  return *yyarchivo ? std::string(yyarchivo) + ":" + s : s;
+}
+
 static void parseError(const Lexer &lx, const char *what) {
   const Tok &t = lx.peek();
-  std::fprintf(stderr, "Error de sintaxis en %d:%d: se esperaba %s, pero se encontró %s\n",
-               t.line, t.col, what, describeTok(t).c_str());
+  std::fprintf(stderr, "Error de sintaxis en %s: se esperaba %s, pero se encontró %s\n",
+               lugar(t.line, t.col).c_str(), what, describeTok(t).c_str());
   std::exit(1);
 }
 
@@ -180,9 +187,9 @@ static void checkCoordPairs(const Lexer &lx, const std::string &what,
     size_t end = (i < breaks.size()) ? breaks[i] : coords.size();
     if ((end - start) % 2 != 0) {
       const Tok &t = lx.peek();
-      std::fprintf(stderr, "Error de sintaxis en %d:%d: %s recibió un número impar de "
+      std::fprintf(stderr, "Error de sintaxis en %s: %s recibió un número impar de "
                    "coordenadas (%zu); van en pares x y\n",
-                   t.line, t.col, what.c_str(), end - start);
+                   lugar(t.line, t.col).c_str(), what.c_str(), end - start);
       std::exit(1);
     }
     start = end;
@@ -205,10 +212,10 @@ static void checkBezierControlCount(const Lexer &lx, const std::vector<ExprPtr> 
     size_t n = (end - start) / 2;                 // nº de puntos del subtrayecto
     if (n != 0 && (n < 4 || (n - 1) % 3 != 0)) {
       const Tok &t = lx.peek();
-      std::fprintf(stderr, "Error de sintaxis en %d:%d: bezier recibió %zu puntos de "
+      std::fprintf(stderr, "Error de sintaxis en %s: bezier recibió %zu puntos de "
                    "control; van en grupos de 3k+1 (4, 7, 10, …): un ancla inicial más "
                    "dos tiradores de tangente y un ancla por cada curva\n",
-                   t.line, t.col, n);
+                   lugar(t.line, t.col).c_str(), n);
       std::exit(1);
     }
     start = end;
@@ -3991,9 +3998,9 @@ static bool isPrim(const std::string &n) {
 // otro espacio de nombres y no chocan.)
 static void rejectConstantName(int line, int col, const std::string &n, const char *what) {
   if (n != "pi" && n != "true" && n != "false") return;
-  std::fprintf(stderr, "Error de sintaxis en %d:%d: '%s' es una constante del lenguaje y no "
+  std::fprintf(stderr, "Error de sintaxis en %s: '%s' es una constante del lenguaje y no "
                "se puede usar como %s: se ignoraría y '%s' seguiría valiendo lo de siempre. "
-               "Usa otro nombre.\n", line, col, n.c_str(), what, n.c_str());
+               "Usa otro nombre.\n", lugar(line, col).c_str(), n.c_str(), what, n.c_str());
   std::exit(1);
 }
 
@@ -4113,8 +4120,8 @@ static bool braceOnNextLines(const Lexer &lx) {
   if (name == "text")           hint = "text(\"…\") { x y }";
   else if (name == "rectangle") hint = "rectangle { x1 y1  x2 y2 }, o rectangle(w=, h=, at=)";
   else                          hint = name + "(…) { x y … }, o un trayecto: " + name + "(&p)";
-  std::fprintf(stderr, "Error de sintaxis en %d:%d: '%s' %s, así que no dibujaría nada. "
-               "Forma: %s\n", line, col, name.c_str(),
+  std::fprintf(stderr, "Error de sintaxis en %s: '%s' %s, así que no dibujaría nada. "
+               "Forma: %s\n", lugar(line, col).c_str(), name.c_str(),
                hadBlock ? "tiene el bloque de coordenadas vacío" : "no tiene bloque de coordenadas",
                hint.c_str());
   std::exit(1);
@@ -4131,9 +4138,9 @@ static StmtPtr parseStatement(Lexer &lx) {
     // `;` es el comentario de Lisp y de los ensambladores, y el fin de sentencia de
     // C. En MG solo corta subtrayectos dentro de un bloque de coordenadas, así que
     // al inicio de una sentencia no tiene lectura: se dicen las dos salidas.
-    std::fprintf(stderr, "Error de sintaxis en %d:%d: ';' solo separa subtrayectos dentro de "
+    std::fprintf(stderr, "Error de sintaxis en %s: ';' solo separa subtrayectos dentro de "
                  "un bloque de coordenadas; las sentencias terminan con el fin de línea, y "
-                 "los comentarios empiezan con '%%'\n", t.line, t.col);
+                 "los comentarios empiezan con '%%'\n", lugar(t.line, t.col).c_str());
     std::exit(1);
   }
   if (t.type != T_IDENTIFIER) parseError(lx, "un comando, asignación, struct o '{'");
@@ -4363,22 +4370,22 @@ static StmtPtr parseStatement(Lexer &lx) {
   // que dentro de un `if` cortaría el archivo siempre —la condición se evalúa
   // después— y dentro de un bloque o un struct dejaría las llaves sin cerrar.
   if (name == "exit") {
-    std::fprintf(stderr, "Error de sintaxis en %d:%d: 'exit' solo va al nivel superior "
+    std::fprintf(stderr, "Error de sintaxis en %s: 'exit' solo va al nivel superior "
                  "del archivo (§18). Es un control de parse-time: dentro de un if no "
                  "sería condicional, y dentro de un bloque dejaría las llaves abiertas.\n",
-                 nameLine, nameCol);
+                 lugar(nameLine, nameCol).c_str());
     std::exit(1);
   }
   if (name == "rule") {
-    std::fprintf(stderr, "Error de sintaxis en %d:%d: 'rule' solo es válido dentro de "
-                 "un plot { } (es hijo del plot, §13.8)\n", nameLine, nameCol);
+    std::fprintf(stderr, "Error de sintaxis en %s: 'rule' solo es válido dentro de "
+                 "un plot { } (es hijo del plot, §13.8)\n", lugar(nameLine, nameCol).c_str());
     std::exit(1);
   }
   // `row` (§13.10) solo existe dentro de table { }; suelto caeria en parseInvoke y
   // fallaria como "struct no definida", que no dice nada del problema real.
   if (name == "row") {
-    std::fprintf(stderr, "Error de sintaxis en %d:%d: 'row' solo es válido dentro de "
-                 "un table { } (§13.10)\n", nameLine, nameCol);
+    std::fprintf(stderr, "Error de sintaxis en %s: 'row' solo es válido dentro de "
+                 "un table { } (§13.10)\n", lugar(nameLine, nameCol).c_str());
     std::exit(1);
   }
 
@@ -4414,8 +4421,8 @@ static StmtPtr parseStatement(Lexer &lx) {
     // NOMBRE, no a la del '{'. `outlinefill { … }` sí es legítimo (0 args +
     // bloque), por eso la comprobación vive en esta rama y no antes.
     if (lx.peek().type == T_LBRACE) {
-      std::fprintf(stderr, "Error de sintaxis en %d:%d: '%s' no es un comando conocido "
-                   "(¿primitiva mal escrita?)\n", nameLine, nameCol, name.c_str());
+      std::fprintf(stderr, "Error de sintaxis en %s: '%s' no es un comando conocido "
+                   "(¿primitiva mal escrita?)\n", lugar(nameLine, nameCol).c_str(), name.c_str());
       std::exit(1);
     }
     SArg a; parseArg(a); st->args.push_back(std::move(a));           // 1er arg (obligatorio)
@@ -4465,8 +4472,8 @@ static StmtPtr parseBlock(Lexer &lx, const char *bodyOf) {
       break;
     }
     std::fprintf(stderr,
-        "Error de sintaxis en %d:%d: este '{' abre un bloque de ámbito y su contenido "
-        "son sentencias, pero empieza con un número.\n", brace.line, brace.col);
+        "Error de sintaxis en %s: este '{' abre un bloque de ámbito y su contenido "
+        "son sentencias, pero empieza con un número.\n", lugar(brace.line, brace.col).c_str());
     if (bodyOf)
       std::fprintf(stderr,
           "        El cuerpo de un '%s' lleva sentencias, no coordenadas. Para generar "
@@ -4596,10 +4603,10 @@ static StmtPtr parseStructDef(Lexer &lx) {
   if (shadowsStruct(nameTok.str)) {
     std::string sug = nameTok.str;
     sug[0] = (char)std::toupper((unsigned char)sug[0]);
-    std::fprintf(stderr, "Error de sintaxis en %d:%d: '%s' es un comando de MetaGráfica; "
+    std::fprintf(stderr, "Error de sintaxis en %s: '%s' es un comando de MetaGráfica; "
                  "una struct con ese nombre no se podría invocar nunca (el comando gana "
                  "siempre). Usa otro nombre, p. ej. '%s'.\n",
-                 nameTok.line, nameTok.col, nameTok.str.c_str(), sug.c_str());
+                 lugar(nameTok.line, nameTok.col).c_str(), nameTok.str.c_str(), sug.c_str());
     std::exit(1);
   }
   def->name = lx.next().str;
@@ -4959,8 +4966,7 @@ static StmtPtr parseInvoke(Lexer &lx, const std::string &name) {
 }
 
 // Parsea un flujo ya tokenizado en una lista de sentencias (sin ejecutar).
-// `incluido` es la ruta cuando se lee un `include`; vacía para el principal.
-static std::vector<StmtPtr> parseProgram(Lexer &lx, const std::string &incluido = "") {
+static std::vector<StmtPtr> parseProgram(Lexer &lx) {
   std::vector<StmtPtr> prog;
   while (lx.peek().type != T_EOF) {
     if (lx.accept(T_NEWLINE)) continue;          // saltar líneas en blanco/separadores
@@ -4977,7 +4983,7 @@ static std::vector<StmtPtr> parseProgram(Lexer &lx, const std::string &incluido 
     if (lx.peek().type == T_IDENTIFIER && lx.peek().str == "exit") {
       warn("con 'exit' se compila hasta la línea ",
            std::to_string(lx.peek().line) +
-           (incluido.empty() ? "" : " de " + incluido));
+           (*yyarchivo ? std::string(" de ") + yyarchivo : std::string()));
       break;
     }
     prog.push_back(parseStatement(lx));
@@ -5000,9 +5006,14 @@ static std::vector<StmtPtr> parseFile(const std::string &path) {
   }
   std::stringstream ss;
   ss << in.rdbuf();
+  // Se restaura al salir porque un incluido puede incluir a otro.
+  const char *anterior = yyarchivo;
+  yyarchivo = path.c_str();
   Lexer lx;
   lx.tokenize(ss.str().c_str());
-  return parseProgram(lx, path);
+  std::vector<StmtPtr> prog = parseProgram(lx);
+  yyarchivo = anterior;
+  return prog;
 }
 
 static bool fileReadable(const std::string &p) {
@@ -5061,7 +5072,7 @@ static StmtPtr parseInclude(Lexer &lx) {
     // FATAL, como cualquier include que no resuelve: el documento queda incompleto.
     std::fprintf(stderr, "Error: include no encontró \"%s\" (busqué:", fname.c_str());
     for (const std::string &c : cands) std::fprintf(stderr, " %s", c.c_str());
-    std::fprintf(stderr, ")\n");
+    std::fprintf(stderr, ")%s%s\n", *yyarchivo ? ", pedido desde " : "", yyarchivo);
     std::exit(1);
   }
   auto st = std::make_unique<IncludeStmt>();

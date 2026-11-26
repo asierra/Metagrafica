@@ -1200,6 +1200,9 @@ an odd count of coordinates end compilation with code 1. **Non-fatal warnings** 
 entire drawing landed off the canvas ([§15](#15-common-mistakes)) — there the compiler has nothing to fix,
 but you do have something to look at.
 
+Syntax and lexical errors say where, as `line:column`. If the stumble is in an included file, its
+path comes first (`lib/mine.mg:2:9`). **Evaluation** errors don't say the line or the file yet.
+
 This is deliberate: **an inconsistent document should produce no output**. In a figure derived from
 formulas, a physics error usually shows up as a compilation error — getting a Morse well's depth wrong makes
 its turning point cease to exist, and what pops up is `ln: non-positive argument`.
@@ -1372,4 +1375,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 43273964f4e5c316bf9594440112df39ce74447d -->
+<!-- translated-from: referencia.md @ 8f28e3a6a67ee2e051cb56dd430a4d44580a7bd1 -->
