@@ -329,6 +329,14 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         **`stdout` sigue sin vigilancia**, y es parte de lo que `plan_verbose.md` va a llenar
         de mensajes nuevos.
 
+- [ ] 📍 **Los errores de EVALUACIÓN no dicen dónde** (abierto 2026-11-26). `variable no
+      definida: zz` sale sin línea ni archivo, también en el principal; los de sintaxis y los
+      léxicos ya dan `ruta:línea:columna`. Ocurren al ejecutar, cuando el lexer ya no existe,
+      así que habría que guardar la posición en el AST (`Stmt` como mínimo; por expresión si
+      se quiere la columna) y `evalError` tendría que conocer la que está en curso. ⚠️ Con una
+      `struct` definida en un incluido e invocada desde el principal conviene dar **las dos**
+      posiciones: el fallo está en el cuerpo, y la causa suele estar en la llamada.
+
 - [ ] 📄 **Publicar MetaGráfica en JOSS** (abierto 2026-11-24; NO bloquea 1.0, pero se apoya en
       la condición 4). Lo motivó el rechazo de hpsatviews en JOSS por falta de una referencia
       publicada de uso científico. Hoy JOSS filtra ANTES de revisar con cuatro compuertas
