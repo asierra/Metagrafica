@@ -3,6 +3,7 @@
 #include "brace.h"    // braceSegments/bracePlaced: geometría de la llave, única para los tres
 #include "text_parser.h"   // cmmiUnicode(): byte cmmi -> Unicode (griego vs ASCII)
 #include "version.h"       // MG_VERSION: procedencia en %%Creator
+#include <errno.h>
 #include <math.h>
 #include <stdlib.h>
 
@@ -192,10 +193,7 @@ void EPSDisplay::start() {
   // Unix los dos modos son lo mismo, así que este cambio no mueve un byte aquí.
   // El PDF ya lo hacía bien: libharu abre con "wb".
   file = fopen(filename.c_str(), "wb");
-  if (!file) {
-    fprintf(stderr, "no se pudo abrir %s\n", filename.c_str());
-    exit(1);
-  }
+  if (!file) abortOutputOpen(filename, errno);
   // %%Title lleva el .mg de ORIGEN, no la ruta de salida (ver source_name en
   // EPSDisplay.h). %%Creator declara la procedencia: Ghostscript la propaga a
   // los metadatos del PDF, así que una figura publicada dice con qué la hicieron.

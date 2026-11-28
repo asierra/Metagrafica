@@ -7,7 +7,26 @@ MetaGrafica:  Human descriptive language to generate publication quality
      Author:  Alejandro Aguilar Sierra, UNAM
 */
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 #include "Display.h"
+
+// Las razones comunes van en español; el resto, con strerror, que en el locale
+// "C" sale en inglés. Mejor una razón en inglés que ninguna.
+void abortOutputOpen(const std::string &filename, int err) {
+  const char *why;
+  switch (err) {
+    case ENOENT: why = "no existe el directorio";       break;
+    case EACCES: why = "sin permiso de escritura";      break;
+    case EISDIR: why = "es un directorio";              break;
+    case EROFS:  why = "el sistema de archivos es de solo lectura"; break;
+    case ENOSPC: why = "no queda espacio en el disco";  break;
+    default:     why = strerror(err);                   break;
+  }
+  fprintf(stderr, "mg: no se pudo escribir '%s': %s\n", filename.c_str(), why);
+  exit(1);
+}
 
 // Aviso de lienzo en blanco. Ver el comentario de `inkPoint` en Display.h para
 // qué mide la cobertura; aquí solo va la REGLA de cuándo hablar.

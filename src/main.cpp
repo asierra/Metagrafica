@@ -13,6 +13,7 @@ rama v1-legacy (git show v1-legacy:src/Parser.cpp).
 */
 
 #include <cctype>    // tolower: la extensión de salida no distingue mayúsculas
+#include <sys/stat.h> // stat: el directorio de salida existe (también en MinGW)
 #include <clocale>   // setlocale: la salida numérica no depende del entorno
 #include <cstdio>
 #include <cstring>
@@ -131,6 +132,29 @@ int main(int argc, char **argv) {
       else {
         std::fprintf(stderr, "mg: no sé qué formato es '%s': la salida debe terminar"
                              " en .eps, .svg o .pdf\n", outfmt.c_str());
+        return 1;
+      }
+    }
+  }
+
+  // El directorio de salida tiene que existir, y se revisa también ANTES de
+  // compilar: el PDF no abre su archivo hasta el final (HPDF_SaveToFile), así
+  // que sin esto el error llegaba después de compilar y dibujar la figura
+  // entera. Otros fallos al abrir (permisos, disco) los reporta cada backend
+  // con abortOutputOpen, con el mismo formato.
+  {
+    size_t sep = outname.find_last_of("/\\");
+    if (sep != std::string::npos) {
+      std::string dir = (sep == 0) ? outname.substr(0, 1) : outname.substr(0, sep);
+      struct stat st;
+      if (stat(dir.c_str(), &st) != 0) {
+        std::fprintf(stderr, "mg: no existe el directorio '%s' para la salida '%s'\n",
+                     dir.c_str(), outname.c_str());
+        return 1;
+      }
+      if (!S_ISDIR(st.st_mode)) {
+        std::fprintf(stderr, "mg: '%s' no es un directorio (salida '%s')\n",
+                     dir.c_str(), outname.c_str());
         return 1;
       }
     }

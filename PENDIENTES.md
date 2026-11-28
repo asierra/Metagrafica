@@ -312,10 +312,15 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         y PDF (SVG no), ruido que nadie pedía. Una corrida limpia ya no escribe nada en
         stderr, así que `tools/ver.sh` dejó de filtrarlo. Si hace falta, vuelve como
         categoría `canvas` de `plan_verbose.md`.
-      - [ ] **Directorio de salida inexistente: tres mensajes distintos.** Los tres salen con
-        exit 1, bien, pero EPS y SVG dicen `no se pudo abrir x/y.svg` y PDF dice `Error de
-        libharu 0x1017 (detalle 0x0002): no se puede generar el PDF`, que al usuario no le
-        dice nada. Hallado el 2026-11-28; barato.
+      - [x] ~~**Directorio de salida inexistente: tres mensajes distintos**~~ — **CERRADO
+        2026-11-28**, el mismo día. PDF decía `Error de libharu 0x1017 (detalle 0x0002)` y
+        además llegaba DESPUÉS de dibujar la figura entera (libharu abre en
+        `HPDF_SaveToFile`). Dos capas: `main.cpp` revisa el directorio antes de compilar
+        (`test/errors/salida_sin_directorio.mg`), y `abortOutputOpen` (`Display.h`) da el
+        mismo mensaje en los tres backends para lo demás —permisos, «es un directorio»,
+        disco—; en PDF, vía `HPDF_FILE_OPEN_ERROR`, cuyo detalle es el errno. Esa segunda
+        capa **no tiene prueba automática** (necesita una ruta sin permiso): verificada a
+        mano con `chmod 555`, y el `.exe` bajo wine.
       - ⚠️ **Por qué sobrevivieron años, y la lección:** **ninguna de las diez compuertas mira
         `stdout` ni `stderr` de una corrida EXITOSA.** Los goldens comparan los **bytes del
         archivo** —un mensaje en la terminal les es invisible— y las pruebas negativas sí leen

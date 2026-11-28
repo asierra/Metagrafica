@@ -30,6 +30,13 @@ struct MarkerShape;   // markers.h; el backend la consulta en marker()
 constexpr double point_to_cm =  0.03527777777777;
 constexpr double cm_to_point = 28.34645669291339;
 
+// No se pudo abrir el archivo de salida: un solo mensaje para los tres backends,
+// con la razón en español (`err` es un errno). Termina con exit(1). EPS y SVG lo
+// llaman al fallar su fopen; PDF, desde el manejador de errores de libharu, que
+// en HPDF_FILE_OPEN_ERROR entrega el errno como detalle. El caso más común —el
+// directorio no existe— lo ataja antes main.cpp, sin gastar la compilación.
+[[noreturn]] void abortOutputOpen(const std::string &filename, int err);
+
 #include "primitives.h"
 #include "text.h"
 #include "structures.h"

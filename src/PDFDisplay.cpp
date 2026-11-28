@@ -18,7 +18,13 @@ MetaGrafica:  Human descriptive language to generate publication quality
 
 using std::string;
 
-static void hpdf_error_handler(HPDF_STATUS error_no, HPDF_STATUS detail_no, void*) {
+static void hpdf_error_handler(HPDF_STATUS error_no, HPDF_STATUS detail_no, void *user) {
+  // No poder abrir la salida es error del USUARIO, no de libharu: mismo mensaje
+  // que EPS y SVG. libharu pasa el errno como detalle (hpdf_streams.c, fuera de
+  // Windows CE), y `user` es el filename que le dio start(). Antes salía como
+  // «Error de libharu 0x1017 (detalle 0x0002)».
+  if (error_no == HPDF_FILE_OPEN_ERROR && user)
+    abortOutputOpen(*static_cast<const std::string *>(user), (int)detail_no);
   // El primer error deja el documento inválido: todo lo posterior falla en
   // cascada (0x1025 INVALID_DOCUMENT). No tiene sentido continuar, así que
   // abortamos de inmediato con el error real en vez de inundar la salida.
@@ -115,7 +121,7 @@ void PDFDisplay::start() {
   dvx = dvx * cm_to_point;
   dvy = dvy * cm_to_point;
 
-  pdf  = HPDF_New(hpdf_error_handler, nullptr);
+  pdf  = HPDF_New(hpdf_error_handler, &filename);
   // Flujos comprimidos (FlateDecode): contenido de página, fuente embebida y su
   // CIDToGIDMap. Sin esto una figura pesaba ~10× más (el mapa de LM Math son
   // 128 KB casi todo ceros). ⚠️ Antes de AddPage: la página toma el filtro al

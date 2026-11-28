@@ -3,7 +3,7 @@
 #include "brace.h"    // braceSegments/bracePlaced: geometría de la llave, única para los tres
 #include "text_parser.h"
 #include "font_lmmath_ttf.h"   // Latin Modern Math subset (g_lmmath_ttf / _len)
-#include <cstdlib>   // exit() al no poder abrir la salida
+#include <cerrno>    // errno: la razón de no poder abrir la salida
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -242,8 +242,7 @@ void SVGDisplay::start() {
         // un mensaje; era la asimetría de siempre, un backend que se porta distinto
         // donde los otros dos aciertan, y ninguna compuerta puede verla: las
         // negativas de test/errors compilan a una ruta que sí existe.
-        fprintf(stderr, "no se pudo abrir %s\n", filename.c_str());
-        exit(1);
+        abortOutputOpen(filename, errno);
     }
 
     // dvx/dvy llegan en cm (ver Display::setDimension); los convertimos a
