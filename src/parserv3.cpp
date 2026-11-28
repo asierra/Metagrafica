@@ -4127,6 +4127,15 @@ static StmtPtr parseStatement(Lexer &lx) {
   if (t.type == T_FOR)    return parseFor(lx);        // for v = a to b [step s] { … }
   if (t.type == T_IF)     return parseIf(lx);         // if cond { … } [else { … }]
   if (t.type == T_INCLUDE) return parseInclude(lx);   // include "archivo.mg" (§15)
+  if (t.type == T_SEMICOLON) {
+    // `;` es el comentario de Lisp y de los ensambladores, y el fin de sentencia de
+    // C. En MG solo corta subtrayectos dentro de un bloque de coordenadas, así que
+    // al inicio de una sentencia no tiene lectura: se dicen las dos salidas.
+    std::fprintf(stderr, "Error de sintaxis en %d:%d: ';' solo separa subtrayectos dentro de "
+                 "un bloque de coordenadas; las sentencias terminan con el fin de línea, y "
+                 "los comentarios empiezan con '%%'\n", t.line, t.col);
+    std::exit(1);
+  }
   if (t.type != T_IDENTIFIER) parseError(lx, "un comando, asignación, struct o '{'");
   std::string name = t.str;
   const int nameLine = t.line, nameCol = t.col;   // para señalar AL NOMBRE, no a lo que le sigue

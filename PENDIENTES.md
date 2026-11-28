@@ -1338,7 +1338,13 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
         de ese SYSTEM, con su ejemplo correcto al lado, y los tres brazos la ignoraron; arreglando
         **solo** eso, el resto de lo que escribieron estaba bien. Y le sirve igual a un humano: es
         el tropiezo nº 1 de §14 de la referencia, que hoy solo se cuenta, no se detecta.
-- [ ] 🐞 **`carácter inesperado 'X'` no orienta**: dice dónde y qué, no el arreglo (medido
+- [x] ~~🐞 **`carácter inesperado 'X'` no orienta**~~ — **CERRADO 2026-11-28**: `#`, `//`,
+      `/*` y `;` (los comentarios de Python/shell, C/JS y Lisp) nombran ya el `%`. Los dos
+      primeros en el lexer (ninguno es válido en MG fuera de una cadena), `;` en
+      `parseStatement` (es token válido: corta subtrayectos, y el mensaje dice también eso).
+      Fixtures `test/errors/comentario_{almohadilla,barras,puntoycoma}.mg`. `--` (SQL/Lua)
+      se dejó fuera: un `-` al inicio de sentencia no tiene la misma certeza. Texto original:
+      dice dónde y qué, no el arreglo (medido
       2026-07-29). El caso concreto es `#` usado como comentario —lo natural para quien viene de
       Python o shell—, que da `Error léxico en 4:15: carácter inesperado '#'` sin nombrar nunca
       el `%`. Con el mensaje actual, un agente al que se le realimenta el error **no logra

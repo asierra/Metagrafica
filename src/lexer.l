@@ -82,6 +82,17 @@ STRING      \"[^\"]*\"
 "+"                     { return T_PLUS; }
 "-"                     { return T_MINUS; }
 "*"                     { return T_STAR; }
+"//"|"/*"                {
+                          /* Comentario de C/C++/JS. Ni la doble barra ni barra-asterisco
+                           * son válidos en MG (no hay `*` unario): solo puede ser alguien que
+                           * vino de otro lenguaje: se dice el arreglo, no solo el lugar.
+                           * Dentro de una cadena no llega aquí (gana {STRING}, más largo). */
+                          std::cerr << "Error léxico en " << yytokline << ":" << yytokcol
+                                    << ": '" << yytext << "' no abre un comentario en MetaGráfica;"
+                                       " los comentarios empiezan con '%' y llegan hasta el fin"
+                                       " de la línea\n";
+                          exit(1);
+                        }
 "/"                     { return T_SLASH; }
 "^"                     { return T_CARET; }      /* potencia (§5.2); el '^' de
                                                     superíndices vive dentro de "..." */
@@ -121,7 +132,14 @@ STRING      \"[^\"]*\"
  /* --- MANEJO DE ERRORES LÉXICOS --- */
 .                       {
                           std::cerr << "Error léxico en " << yytokline << ":" << yytokcol
-                                    << ": carácter inesperado '" << yytext << "'\n";
+                                    << ": carácter inesperado '" << yytext << "'";
+                          /* `#` es el comentario de Python y shell, lo natural para quien
+                           * llega a MG: sin la pista, el mensaje nunca nombra el `%`, y un
+                           * agente que recibió este error no se corrigió ni en dos vueltas
+                           * (bitácora 2026-07-29 quinquies). */
+                          if (yytext[0] == '#')
+                            std::cerr << "; ¿un comentario? En MetaGráfica empiezan con '%'";
+                          std::cerr << "\n";
                           exit(1);
                         }
 
