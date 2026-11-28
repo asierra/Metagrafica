@@ -12,6 +12,7 @@ del árbol el 2026-07-27; la semántica V1 que consulta tools/mg1to2.py vive en 
 rama v1-legacy (git show v1-legacy:src/Parser.cpp).
 */
 
+#include <cctype>    // tolower: la extensión de salida no distingue mayúsculas
 #include <clocale>   // setlocale: la salida numérica no depende del entorno
 #include <cstdio>
 #include <cstring>
@@ -42,6 +43,8 @@ rama v1-legacy (git show v1-legacy:src/Parser.cpp).
 // resto de los mensajes (ver parserv3.cpp, "es un comando de MetaGráfica");
 // sin acento se escribe solo donde es identificador o formato de máquina:
 // %%Creator del EPS, la clase MetaGrafica, el nombre del paquete.
+enum OutFormat { FMT_EPS, FMT_SVG, FMT_PDF };
+
 static void usage(FILE *out) {
   std::fprintf(out,
     "MetaGráfica %s — compiler for scientific figures: EPS, SVG and PDF.\n"
@@ -102,6 +105,37 @@ int main(int argc, char **argv) {
 
   if (argc >= 3) outfmt = argv[2];
 
+  // El formato lo decide la extensión de salida, y se valida ANTES de compilar:
+  // así un error de dedo no gasta la compilación ni deja un archivo a medias.
+  // Hasta el 2026-11-28, cualquier extensión que no fuera .pdf ni .svg caía en
+  // silencio a EPS —`out.sgv` era un EPS que ningún visor abría, y `fig.SVG`
+  // también—, herencia de cuando EPS era la única salida.
+  //   - .eps/.svg/.pdf, sin distinguir mayúsculas: `fig.SVG` no es ambiguo.
+  //   - SIN extensión (`mg fig.mg salida`): se le añade la del default.
+  //   - cualquier otra extensión: error fatal, con las tres listadas.
+  const char *default_ext = ".eps";
+  OutFormat fmt = FMT_EPS;
+  std::string outname;
+  if (!outfmt.empty()) {
+    outname = outfmt;
+    size_t sep = outname.find_last_of("/\\");
+    size_t dot = outname.find_last_of('.');
+    if (dot == std::string::npos || (sep != std::string::npos && dot < sep)) {
+      outname += default_ext;
+    } else {
+      std::string ext = outname.substr(dot);
+      for (char &c : ext) c = (char)std::tolower((unsigned char)c);
+      if      (ext == ".eps") fmt = FMT_EPS;
+      else if (ext == ".svg") fmt = FMT_SVG;
+      else if (ext == ".pdf") fmt = FMT_PDF;
+      else {
+        std::fprintf(stderr, "mg: no sé qué formato es '%s': la salida debe terminar"
+                             " en .eps, .svg o .pdf\n", outfmt.c_str());
+        return 1;
+      }
+    }
+  }
+
   std::ifstream in(inname);
   if (!in) { std::fprintf(stderr, "no se pudo abrir %s\n", inname.c_str()); return 1; }
   std::stringstream ss;
@@ -113,25 +147,18 @@ int main(int argc, char **argv) {
 
   std::unique_ptr<MetaGrafica> mg(buildFromSource(ss.str()));
 
-  // Determinar formato por la extensión del argumento de salida (si se dio)
-  // o generar el nombre derivando el basename del input (default .eps).
-  std::string outname;
-  bool use_pdf = false, use_svg = false;
-  if (!outfmt.empty()) {
-    outname = outfmt;
-    use_pdf = (outname.size() > 4 && outname.compare(outname.size() - 4, 4, ".pdf") == 0);
-    use_svg = (outname.size() > 4 && outname.compare(outname.size() - 4, 4, ".svg") == 0);
-  } else {
+  // Sin argumento de salida: el basename del .mg con la extensión del default.
+  if (outname.empty()) {
     std::string base = inname;
     size_t dot = base.find_last_of('.');
     if (dot != std::string::npos && (slash == std::string::npos || dot > slash)) base = base.substr(0, dot);
-    outname = base + ".eps";
+    outname = base + default_ext;
   }
 
-  if (use_pdf) {
+  if (fmt == FMT_PDF) {
     PDFDisplay g(outname);
     mg->draw(g);
-  } else if (use_svg) {
+  } else if (fmt == FMT_SVG) {
     SVGDisplay g(outname);
     g.flags = g_flags;
     mg->draw(g);

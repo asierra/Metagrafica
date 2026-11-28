@@ -702,6 +702,10 @@ fi
 # disparar un diagnóstico:
 #     % EXPECT_NO_WARN: <fragmento que NO debe aparecer en stderr>
 #
+# Opcional, solo para los fatales (`EXPECT`): el archivo de salida que se le pide
+# a mg, para probar la línea de comandos y no solo el documento. Sin él, out.svg:
+#     % OUTPUT: out.sgv
+#
 # Los avisos son el caso MÁS expuesto a la regresión por silencio que esta
 # compuerta persigue, no el menos: un error que deja de darse rompe algo visible
 # tarde o temprano, pero un aviso que deja de darse no rompe NADA — la salida
@@ -731,13 +735,15 @@ for case in "$ERRDIR"/*.mg; do
     want_at="$(sed -n 's/^% EXPECT_AT: //p' "$case" | head -1)"
     want_warn="$(sed -n 's/^% EXPECT_WARN: //p' "$case" | head -1)"
     want_nowarn="$(sed -n 's/^% EXPECT_NO_WARN: //p' "$case" | head -1)"
+    out="$(sed -n 's/^% OUTPUT: //p' "$case" | head -1)"
+    [ -n "$out" ] || out="out.svg"
     if [ -z "$want" ] && [ -z "$want_warn" ] && [ -z "$want_nowarn" ]; then
         echo "ERRFAIL $name (el fixture no declara '% EXPECT: ...' ni '% EXPECT_WARN: ...')"
         errfail_count=$((errfail_count + 1))
         continue
     fi
     errtmp="$(mktemp -d)"
-    ( cd "$ERRDIR" && "$MG" "$name.mg" "$errtmp/out.svg" ) >/dev/null 2>"$errtmp/stderr"
+    ( cd "$ERRDIR" && "$MG" "$name.mg" "$errtmp/$out" ) >/dev/null 2>"$errtmp/stderr"
     code=$?
     if [ -n "$want_nowarn" ]; then
         # El reverso: un caso LEGÍTIMO que NO debe disparar el aviso. Un aviso con
@@ -809,7 +815,7 @@ for case in "$ERRDIR"/*.mg; do
         echo "ERRFAIL $name (mensaje correcto pero no señala $want_at)"
         echo "        dijo: $(head -1 "$errtmp/stderr")"
         errfail_count=$((errfail_count + 1))
-    elif [ -e "$errtmp/out.svg" ]; then
+    elif [ -e "$errtmp/$out" ]; then
         echo "ERRFAIL $name (abortó con mensaje PERO dejó archivo de salida)"
         errfail_count=$((errfail_count + 1))
     else
