@@ -47,8 +47,8 @@ de salida es intencional.
   `include` de rutas relativas al CWD (incluyen `bzsinepaths`).
 - Se fija `LC_ALL=C` antes de invocar `mg` para que el formato de números
   decimales sea estable entre entornos/locales.
-- La salida de `mg` a stderr (mensajes tipo "Opening/Closing/...") se
-  descarta; no afecta el archivo de salida.
+- La salida de `mg` a stderr (avisos del compilador) se descarta; no afecta
+  el archivo de salida.
 
 ## Pruebas negativas (`test/errors/`, compuerta `errfail`)
 

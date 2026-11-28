@@ -253,7 +253,6 @@ void EPSDisplay::start() {
 }
 
 void EPSDisplay::end() {
-  fprintf(stderr, "Closing %s\n", filename.c_str());
   if (file) { fflush(file); fclose(file); file = nullptr; }
 }
 

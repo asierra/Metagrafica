@@ -138,7 +138,6 @@ void PDFDisplay::start() {
 }
 
 void PDFDisplay::end() {
-  fprintf(stderr, "Closing %s\n", filename.c_str());
   HPDF_SaveToFile(pdf, filename.c_str());
   HPDF_Free(pdf);
   pdf  = nullptr;

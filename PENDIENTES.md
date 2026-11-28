@@ -295,17 +295,27 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
       arreglar la ayuda de `-h`). El tercer paso de esa pasada —el análisis de opciones
       general— vive en `plan_verbose.md` §4 porque lo necesita `--verbose`; estos dos son
       huérfanos y se quedan aquí.
-      - **Extensión de salida desconocida, EN SILENCIO.** `mg fig.mg out.sgv` (dedos cruzados
-        en «svg») escribe un **EPS** llamado `out.sgv` y anuncia `render -> out.sgv`. El
-        backend se elige comparando los últimos 4 caracteres contra `.pdf` y `.svg`, y
-        cualquier otra cosa cae al `else` de EPS (`src/main.cpp`). Es el único de los tres con
-        consecuencia real para el usuario: se lleva un archivo que su visor no abre y nada le
-        dijo por qué. Lo natural es error fatal con las tres extensiones listadas.
-      - **`Closing %s` en inglés por `stderr`** en `src/EPSDisplay.cpp:256` y
-        `src/PDFDisplay.cpp:141`, que **SVG no tiene** (`SVGDisplay::end()` solo cierra el
-        archivo): una corrida normal a EPS o PDF suelta una línea que nadie pidió, y encima
-        incoherente entre backends. Es material de la categoría `canvas` de `plan_verbose.md`,
-        no de la salida normal.
+      - [x] ~~**Extensión de salida desconocida, EN SILENCIO**~~ — **CERRADO 2026-11-28**
+        (`86c290b`): `out.sgv` escribía un EPS disfrazado. Ahora `.eps`/`.svg`/`.pdf` sin
+        distinguir mayúsculas, un nombre sin extensión recibe la del default y cualquier otra
+        es error fatal antes de compilar. Lo vigila `test/errors/extension_desconocida.mg`,
+        con el marcador opcional `% OUTPUT:` que estrenó el harness. **Sin prueba automática:**
+        el caso sin extensión (no es error, no encaja en `test/errors/`).
+      - [x] ~~**El default pasa de EPS a PDF**~~ — **HECHO 2026-11-28** (`34c4884`): EPS era el
+        default solo porque fue la única salida.
+        - [ ] 📣 **Anunciarlo en `docs/notas_release.md` del PRÓXIMO release.** Es un cambio
+          INCOMPATIBLE: quien dependía de `mg fig.mg` → `fig.eps` (un `Makefile`, un
+          `\includegraphics{fig.eps}`) se queda sin el archivo. Las notas actuales describen
+          la 3.1.0-beta, ya etiquetada, y se reescriben enteras en cada release: por eso va
+          aquí y no allá.
+      - [x] ~~**`Closing %s` en inglés por `stderr`**~~ — **QUITADO 2026-11-28**: lo emitían EPS
+        y PDF (SVG no), ruido que nadie pedía. Una corrida limpia ya no escribe nada en
+        stderr, así que `tools/ver.sh` dejó de filtrarlo. Si hace falta, vuelve como
+        categoría `canvas` de `plan_verbose.md`.
+      - [ ] **Directorio de salida inexistente: tres mensajes distintos.** Los tres salen con
+        exit 1, bien, pero EPS y SVG dicen `no se pudo abrir x/y.svg` y PDF dice `Error de
+        libharu 0x1017 (detalle 0x0002): no se puede generar el PDF`, que al usuario no le
+        dice nada. Hallado el 2026-11-28; barato.
       - ⚠️ **Por qué sobrevivieron años, y la lección:** **ninguna de las diez compuertas mira
         `stdout` ni `stderr` de una corrida EXITOSA.** Los goldens comparan los **bytes del
         archivo** —un mensaje en la terminal les es invisible— y las pruebas negativas sí leen
@@ -816,8 +826,11 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         movió un golden, perderlo tampoco lo movería. La red es `examples/seccion_eficaz.mg`,
         cuyas variables **colisionan a propósito** con las de `lib/pseudo3d.mg`. Verificado
         reintroduciendo el bug: falla en los tres backends. **No renombrar esas variables.**
-- [ ] 📥 **`exit` (§18) NO está implementado** (hallado 2026-07-22 repasando `ideas.txt`).
-      `exit` da hoy un error de sintaxis («se esperaba una expresión… se encontró un fin de
+- [x] ~~📥 **`exit` (§18) NO está implementado**~~ — **CERRADO**: entró el mismo día que se
+      halló (`3df411f`, 2026-07-22), con el error para `exit` dentro de un bloque o una struct
+      (`test/errors/exit_anidado.mg`); el 2026-11-26 (`f321f8e`) sumó el aviso de en qué línea
+      corta (`exit_aviso.mg`). Este ítem quedó abierto por descuido hasta el 2026-11-28.
+      Texto original: (hallado 2026-07-22 repasando `ideas.txt`). `exit` daba un error de sintaxis («se esperaba una expresión… se encontró un fin de
       línea»): cae al catch-all de sentencia de estado, que exige un argumento. §18 lo
       especifica: «detiene el procesamiento del archivo en ese punto; el resto se ignora».
       **Es una herramienta de autor, y por eso vale aunque nadie la pida desde una figura

@@ -151,10 +151,11 @@ compilar() {
   for f in eps svg pdf; do
     "$MG" "$mg" "$dest/$base.$f" >/dev/null 2>"$err" \
       || { cat "$err" >&2; morir "mg falló compilando $mg a $f"; }
-    # «render ->» (stdout) y «Closing» (stderr) son ruido de progreso; cualquier
-    # OTRA línea es un AVISO del compilador (símbolo desconocido, lienzo en
-    # blanco…) y se muestra: esos avisos son la única pista que tiene el autor.
-    grep -v '^Closing ' "$err" >&2 || true
+    # «render ->» (stdout) es ruido de progreso; todo lo que salga por stderr es
+    # un AVISO del compilador (símbolo desconocido, lienzo en blanco…) y se
+    # muestra: esos avisos son la única pista que tiene el autor. (Hasta el
+    # 2026-11-28 había que filtrar aquí un «Closing» de EPS y PDF.)
+    cat "$err" >&2
   done
   rm -f "$err"
   printf '%s' "$base"
