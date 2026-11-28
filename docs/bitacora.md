@@ -5066,3 +5066,48 @@ que, deshaciendo el renombre, no queda ni un byte distinto. SVG y PDF, intactos.
 un bloque al final de `examples/texto.mg` con las siete que estaban rotas, cada una con un
 acento. Va con `font=` por-primitiva porque, escribiéndolo, apareció otro bug: el marcado `/b`
 y `/e` sobre la cara AMBIENTE cae a Times, en los tres backends (en `PENDIENTES.md`).
+
+## 2026-11-28 — La puerta de entrada, pensada para quien no conoce MG
+
+**Decisión de Alejandro:** la prioridad es la usabilidad para el usuario NUEVO, y
+`plan_verbose.md` (`--verbose`/`--debug`, una posible sentencia `print`) se aplaza. El
+argumento: quien llega no sabe que existe un flag; lo que lo ayuda es lo que el compilador
+dice **sin que lo pida**. Por la misma razón se conserva `render -> archivo`: con el default
+nuevo es la única confirmación de qué formato salió y dónde.
+
+**La CLI** (`86c290b`, `34c4884`, `89355ad`, `4936cf5`):
+- Una extensión de salida desconocida (`out.sgv`) escribía en silencio un EPS con ese
+  nombre, y `fig.SVG` también: se comparaban los últimos 4 caracteres. Ahora es error fatal
+  ANTES de compilar; las mayúsculas valen (no hay ambigüedad ni en Linux ni en macOS) y un
+  nombre sin extensión recibe la del default. El harness de `test/errors/` estrenó
+  `% OUTPUT:` (opcional) para poder probar la línea de comandos.
+- **El default pasa de EPS a PDF.** EPS lo era solo porque fue la única salida. Se descartó
+  una variable de entorno para elegirlo: haría que el mismo `.mg` diera salidas distintas
+  según la máquina, la misma clase de fallo que se cerró con `%%Title`. ⚠️ Es un cambio
+  INCOMPATIBLE y tiene que ir en las notas del próximo release (anotado en `PENDIENTES.md`).
+- Fuera el `Closing %s` de EPS y PDF: una corrida limpia ya no escribe nada en stderr, así
+  que todo lo que sale ahí es un aviso.
+- Un directorio de salida inexistente daba en PDF `Error de libharu 0x1017 (detalle
+  0x0002)`, y **después** de dibujar la figura entera (libharu abre en `HPDF_SaveToFile`).
+  Ahora `main` revisa el directorio antes de compilar, y `abortOutputOpen` da el mismo
+  mensaje en los tres backends; en PDF, vía `HPDF_FILE_OPEN_ERROR`, cuyo detalle es el
+  `errno` (verificado en `hpdf_streams.c`). La capa de permisos no tiene prueba automática:
+  se verificó a mano con `chmod 555` y con el `.exe` bajo wine.
+
+**Mensajes que orientan** (`7253f53`, `e9c4d03`):
+- `#`, `//`, `/*` y `;` —los comentarios de Python, C y Lisp— nombran ya el `%`. Los tres
+  primeros en el lexer (fuera de una cadena ninguno es válido en MG); `;` en el parser,
+  porque es token válido y el mensaje explica también para qué sirve.
+- **Aviso de `world_window` desproporcionada**, el tropiezo nº 1. El criterio salió de MEDIR
+  el corpus: qué fracción del lienzo puede ocupar la ventana bajo el motor isométrico. El
+  mínimo legítimo es `fig2-5` (33 %); el error típico en unidades de datos da 1.4 %. 📌 **Se
+  empezó en 10 % y se subió a 20 %** porque el ejemplo con que la propia referencia cuenta
+  este tropiezo (`world_window 0 1 0 6` en 12 × 8, «el eje x entero en 1.3 cm») ocupa el
+  11 % y se quedaba sin aviso. Lección: **antes de fijar el umbral de un aviso, pásale el
+  ejemplo que la documentación ya usa para ese error.** Contraprueba hecha: sin la llamada,
+  `errfail=1`.
+
+**Tablero:** `exit` estaba marcado como NO implementado desde el 2026-07-22, y entró ese mismo
+día (`3df411f`). Cuatro meses de ítem falso.
+
+Cadena al cerrar: `ok=99 … humofail=0 (err_ok=83)`, traductor `ok=14`.

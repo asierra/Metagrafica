@@ -6,7 +6,7 @@
 > ítem y su fuente se contradicen, gana la fuente; actualiza aquí al cerrarlo.
 >
 > Reemplaza a los antiguos `PENDIENTES.md` (auditoría de backend V1, retirada en
-> `4b9b4d4`) y `ROADMAP.md`, ya superados. Act. **2026-09-30**.
+> `4b9b4d4`) y `ROADMAP.md`, ya superados. Act. **2026-11-28**.
 >
 > También reemplaza a **`ideas.txt`** (borrador fundacional de V3, borrado el 2026-07-22).
 > Se repasaron sus 18 puntos contra el código: 14 están superados —varios muy por encima de
@@ -23,7 +23,7 @@
 > presión del corpus*; no se construye sin una figura que lo pida (evita especular).
 > Build/test: `make` + `bash test/run.sh check` → **ok=99 … docfail=0 citafail=0 humofail=0**
 > (33 ejemplos × 3 backends; **diez** compuertas,
-> razonadas una por una en `CLAUDE.md`; la 5ª son 65 pruebas NEGATIVAS en `test/errors/`,
+> razonadas una por una en `CLAUDE.md`; la 5ª son 83 pruebas NEGATIVAS en `test/errors/`,
 > ampliadas el 2026-07-28 a los diagnósticos NO fatales con `EXPECT_WARN`/`EXPECT_NO_WARN`;
 > la 6ª vigila que `docs/galeria.html` no quede rancia — la publica GitHub Pages y lleva
 > incrustado el código de cada ejemplo, así que **editar un comentario la desactualiza** y
