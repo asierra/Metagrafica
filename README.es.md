@@ -252,9 +252,9 @@ Se requiere un compilador de C++14 (`clang++` o `g++`), GNU `make` y **zlib**. L
 El formato de salida lo elige la **extensión** del archivo de salida:
 
 ```bash
-bin/mg figura.mg              # → figura.eps
+bin/mg figura.mg              # → figura.pdf
 bin/mg figura.mg sal.svg      # → SVG
-bin/mg figura.mg sal.pdf      # → PDF
+bin/mg figura.mg sal.eps      # → EPS
 ```
 
 | opción | |

@@ -179,9 +179,9 @@ nada avise. Un número mágico con un comentario que miente es peor que un núme
 ## Compilar
 
 ```bash
-mg figura.mg              # → figura.eps
+mg figura.mg              # → figura.pdf
 mg figura.mg fig.svg      # SVG
-mg figura.mg fig.pdf      # PDF
+mg figura.mg fig.eps      # EPS
 ```
 
 `mg` emite **avisos** que no hacen fallar la compilación y son fáciles de perderse: léelos.

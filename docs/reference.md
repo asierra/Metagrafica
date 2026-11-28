@@ -13,8 +13,8 @@ at the end are the summary.
 You describe *what the figure is* and `mg` compiles it:
 
 ```bash
-mg figure.mg              # → figure.eps
-mg figure.mg output.svg   # the format is chosen by the extension: .eps .svg .pdf
+mg figure.mg              # → figure.pdf
+mg figure.mg output.svg   # the format is chosen by the extension: .pdf .svg .eps
 ```
 
 A minimal file produces output with no preamble:
@@ -1369,4 +1369,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 35de6bb3d270fc4854f688a3e2fe185c6ddb3cef -->
+<!-- translated-from: referencia.md @ 0d9e0a58fcc17d52549a9977b29ec806a24fea77 -->

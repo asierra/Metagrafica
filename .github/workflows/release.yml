@@ -334,9 +334,9 @@ jobs:
           Cada paquete lleva el binario, `lib/` (la biblioteca de `include`,
           que debe quedar junto al binario), los ejemplos y la referencia.
 
-              mg figura.mg            → figura.eps
+              mg figura.mg            → figura.pdf
               mg figura.mg fig.svg    → SVG
-              mg figura.mg fig.pdf    → PDF
+              mg figura.mg fig.eps    → EPS
           FIN
           sed -i "s/RELEASE_TAG/${GITHUB_REF_NAME}/" cuerpo.md
 

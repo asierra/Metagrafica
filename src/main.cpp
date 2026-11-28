@@ -51,9 +51,9 @@ static void usage(FILE *out) {
     "\n"
     "Usage:  mg [options] <figure.mg> [output]\n"
     "\n"
-    "  mg figure.mg            compiles to figure.eps\n"
+    "  mg figure.mg            compiles to figure.pdf\n"
     "  mg figure.mg fig.svg    the output EXTENSION chooses the format:\n"
-    "  mg figure.mg fig.pdf    .eps (the default), .svg or .pdf\n"
+    "  mg figure.mg fig.eps    .pdf (the default), .svg or .eps\n"
     "\n"
     "Options:\n"
     "  -h, --help      this help\n"
@@ -113,8 +113,8 @@ int main(int argc, char **argv) {
   //   - .eps/.svg/.pdf, sin distinguir mayúsculas: `fig.SVG` no es ambiguo.
   //   - SIN extensión (`mg fig.mg salida`): se le añade la del default.
   //   - cualquier otra extensión: error fatal, con las tres listadas.
-  const char *default_ext = ".eps";
-  OutFormat fmt = FMT_EPS;
+  const char *default_ext = ".pdf";
+  OutFormat fmt = FMT_PDF;
   std::string outname;
   if (!outfmt.empty()) {
     outname = outfmt;

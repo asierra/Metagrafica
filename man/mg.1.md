@@ -24,9 +24,9 @@ mg - MetaGráfica, a descriptive language for technical and scientific figures.
 **-v**, **\-\-version**
 :   Display the current version.
 
-The **output format is chosen by the extension** of the output file: `.eps`
-(default), `.svg` or `.pdf`, in either case. With no output file, `mg figure.mg`
-writes *figure.eps*; an output name with no extension gets `.eps` appended. Any
+The **output format is chosen by the extension** of the output file: `.pdf`
+(default), `.svg` or `.eps`, in either case. With no output file, `mg figure.mg`
+writes *figure.pdf*; an output name with no extension gets `.pdf` appended. Any
 other extension is an error, and nothing is written.
 
 # DESCRIPTION

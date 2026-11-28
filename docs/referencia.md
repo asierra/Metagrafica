@@ -10,8 +10,8 @@ son el resumen.
 Describes *qué es la figura* y `mg` la compila:
 
 ```bash
-mg figura.mg              # → figura.eps
-mg figura.mg salida.svg   # el formato lo elige la extensión: .eps .svg .pdf
+mg figura.mg              # → figura.pdf
+mg figura.mg salida.svg   # el formato lo elige la extensión: .pdf .svg .eps
 ```
 
 Un archivo mínimo genera salida sin necesitar preámbulo:

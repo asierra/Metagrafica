@@ -287,9 +287,9 @@ binary and says so.
 The output format is chosen by the **extension** of the output file:
 
 ```bash
-bin/mg figure.mg              # → figure.eps
+bin/mg figure.mg              # → figure.pdf
 bin/mg figure.mg out.svg      # → SVG
-bin/mg figure.mg out.pdf      # → PDF
+bin/mg figure.mg out.eps      # → EPS
 ```
 
 | flag | |

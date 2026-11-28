@@ -21,7 +21,7 @@ en particular: empujar una `v*` dispara `release.yml` y publica un release.
 ```bash
 make                  # build bin/mg (the V3 compiler) and man page
 make clean
-./bin/mg examples/primitives.mg          # → primitives.eps
+./bin/mg examples/primitives.mg          # → primitives.pdf (default desde 2026-11-28)
 ./bin/mg examples/fig2-5.mg out.svg      # backend by extension (.eps/.svg/.pdf)
 
 bash test/run.sh check    # golden + gs + paridad + docs/img + negativas + galería + traducción + bloques de doc + citas + humo: ok=99 … humofail=0
