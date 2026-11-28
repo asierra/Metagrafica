@@ -218,6 +218,10 @@ public:
   /// end(); ver el comentario de `inkPoint` para qué se mide y por qué.
   void warnIfOffCanvas() const;
 
+  /// Aviso de ventana desproporcionada (2026-11-28): world_window escrita en las
+  /// unidades de los DATOS. Lo llama MetaGrafica::draw, junto al anterior.
+  void warnIfWindowMismatch() const;
+
   void setPlumePosition(point &p) { pp = p; }
   void getPlumePosition(point &p) { p = pp; }
   virtual void setOpenPath(bool op) { dspstate.openpath = op; }

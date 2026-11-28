@@ -1244,7 +1244,10 @@ engine, check that your data range fits in the window. It happens even to those 
 And the sibling case, which is not a crop but a **proportion**: the data fits in the window and the figure
 still comes out as an unreadable strip. The engine is isometric ([§2](#2-the-canvas-and-the-units)), so a
 `world_window 0 1 0 6` in a `display_size 12 8` uses the same scale on both axes —the one that makes the
-long axis fit— and the whole x axis ends up 1.3 cm of the 12. There is no warning because nothing is wrong:
+long axis fit— and the whole x axis ends up 1.3 cm of the 12. MG warns when the window leaves more than
+80 % of the canvas blank in some direction (`la ventana del mundo solo puede ocupar el 11.1% del ancho del
+lienzo`, "the world window can only fill 11.1% of the canvas width"), and it usually means you wrote the
+window in the units of your data. It is a warning, not an error: the figure is written anyway, because
 drawing that way is what you asked for. **The world window is for figures whose two axes share a unit** (a
 plane, an orbit, a map). As soon as x and y measure different things, or their ranges differ by more than
 two or three times, what you want is a [`plot`](#11-charts), which maps data to a box and stretches each
@@ -1369,4 +1372,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 0d9e0a58fcc17d52549a9977b29ec806a24fea77 -->
+<!-- translated-from: referencia.md @ 43273964f4e5c316bf9594440112df39ce74447d -->

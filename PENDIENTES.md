@@ -1324,7 +1324,15 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
         limitación en voz alta. **Eso abarata la opción «retirar»**: ya no hay documentación
         pública que prometa la forma-expresión, solo la spec §9.2. La decisión sigue siendo de
         Alejandro. Ver `docs/bitacora.md` 2026-07-29 (quater).
-- [ ] 🐞 **`world_window` en unidades de DATOS no avisa, y arruina la figura en silencio**
+- [x] ~~🐞 **`world_window` en unidades de DATOS no avisa, y arruina la figura en silencio**~~
+      — **CERRADO 2026-11-28** por la PROPORCIÓN, no por el `box=`: `Display::warnIfWindowMismatch`
+      avisa (no fatal) si la ventana puede ocupar menos del **20 %** del lienzo en algún sentido.
+      Medido sobre el corpus: el mínimo legítimo es `fig2-5` con 33 %, el error típico da 1.4 %.
+      Se empezó en 10 % y se subió porque el ejemplo de la propia referencia (`world_window 0 1
+      0 6` en 12 × 8, 11 %) se quedaba sin aviso. Fixtures: `ventana_en_unidades_de_datos`,
+      `ventana_ejemplo_referencia` (WARN) y `ventana_angosta_legitima` (NO_WARN, la proporción
+      de `fig2-5`). El `box=` fuera de la ventana queda sin detectar hasta que aparezca un caso
+      que la proporción no vea. Texto original:
       (medido 2026-07-29). Escribir `world_window 0.4 2.5 0 100` porque los datos van de 0.4 a
       2.5 y de 0 a 100 produce una figura ilegible —el motor es isométrico, el eje grande aplasta
       al otro—, y con un `plot` encima el `box=` cae fuera de la ventana. **Compila limpio**, así

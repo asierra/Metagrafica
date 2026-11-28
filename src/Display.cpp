@@ -61,6 +61,40 @@ void Display::warnIfOffCanvas() const {
           wwx, wwx + wwdx, wwy, wwy + wwdy);
 }
 
+// Aviso de ventana DESPROPORCIONADA: el error nº 1 de quien llega a MG es escribir
+// world_window en las unidades de sus datos (`world_window 0.4 2.5 0 100`) creyendo
+// que se ajusta como un plot. El motor es isométrico (§3.1), así que una ventana de
+// proporción 1:48 en un lienzo 3:2 ocupa el 1.4 % del ancho y el resto sale en
+// blanco. Compila limpio y nada lo veía; es además la única falla que sobrevivió a
+// las tres variantes del Modelfile del agente (bitácora 2026-07-29 quinquies).
+//
+// La regla: avisar si la ventana puede ocupar MENOS DEL 20 % del lienzo en algún
+// sentido. Medido el 2026-11-28 sobre el corpus: el más bajo es fig2-5 con 33 % (y
+// es legítimo; lo fija test/errors/ventana_angosta_legitima.mg), el siguiente 52 %,
+// y el resto 65 % o más; el error típico con unidades de datos da 1.4 %. Se empezó
+// en 10 % y se subió porque el ejemplo que la REFERENCIA usa para este tropiezo
+// (`world_window 0 1 0 6` en 12 × 8 cm: el eje x entero en 1.3 cm) ocupa el 11 % y
+// se quedaba sin aviso. Dejar el 80 % del lienzo en blanco casi nunca es a propósito,
+// y el aviso no es fatal.
+// Con stretch no hay sobrante: no aplica.
+void Display::warnIfWindowMismatch() const {
+  if (stretch_mode || wwdx <= 0 || wwdy <= 0 || dvx <= 0 || dvy <= 0) return;
+  const double wa = wwdx / wwdy, da = dvx / dvy;
+  const bool narrow = wa < da;               // la ventana es más angosta que el lienzo
+  const double fill = narrow ? wa / da : da / wa;
+  if (fill >= 0.20) return;
+
+  const double k = point_to_cm;              // dvx/dvy ya están en puntos (start())
+  fprintf(stderr,
+          "Aviso: la ventana del mundo solo puede ocupar el %.1f%% del %s del lienzo;\n"
+          "  el resto sale en blanco. world_window %g %g %g %g mide %g × %g, y el\n"
+          "  lienzo %.4g × %.4g cm. El motor no estira los ejes: la escala es la misma\n"
+          "  en x y en y. ¿Son las unidades de tus datos? world_window va en unidades\n"
+          "  de la página; el rango de los datos va en plot(x=…, y=…).\n",
+          100 * fill, narrow ? "ancho" : "alto",
+          wwx, wwx + wwdx, wwy, wwy + wwdy, wwdx, wwdy, dvx * k, dvy * k);
+}
+
 void Display::structure(const std::string &name) {
   Structure *strct = mg_context ? mg_context->getStructure(name) : nullptr;
   if (!strct) {

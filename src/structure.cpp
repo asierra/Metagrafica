@@ -188,4 +188,5 @@ void MetaGrafica::draw(Display &g) {
   // Después de end(): la cobertura ya está completa y el archivo cerrado, así
   // que el aviso es lo último que lee el usuario antes del "render -> ".
   g.warnIfOffCanvas();
+  g.warnIfWindowMismatch();
 }
