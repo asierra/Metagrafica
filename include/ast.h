@@ -64,6 +64,18 @@ inline std::string valueToStr(const Value &v) {
   return buf;
 }
 
+// --- Posición en el fuente --------------------------------------------------
+// Los errores de evaluación salen al EJECUTAR, cuando el lexer ya no existe: cada
+// sentencia del AST guarda dónde empieza y Stmt::run anota cuál está en curso.
+// `file` es "" en el archivo principal; en un incluido apunta a la tabla de
+// nombres de parseFile, que vive tanto como el proceso. line == 0 = sin posición.
+struct SrcPos {
+  const char *file = "";
+  int line = 0, col = 0;
+};
+extern SrcPos g_evalPos;
+std::string lugar(const SrcPos &p);   // "2:9" o "ruta:2:9" (parserv3.cpp)
+
 // Error de evaluación: FATAL (sin excepciones → aborta con código 1).
 //
 // Antes solo imprimía y seguía con 0, así que el documento roto llegaba a la
@@ -75,7 +87,8 @@ inline std::string valueToStr(const Value &v) {
 // Para condiciones con respaldo sensato (color desconocido → negro) está `warn`,
 // que sí continúa; los sitios que llaman a evalError son errores duros.
 inline Value evalError(const char *msg, const std::string &extra = "") {
-  std::fprintf(stderr, "Error de evaluación: %s%s\n", msg, extra.c_str());
+  const std::string donde = g_evalPos.line ? " en " + lugar(g_evalPos) : std::string();
+  std::fprintf(stderr, "Error de evaluación%s: %s%s\n", donde.c_str(), msg, extra.c_str());
   std::exit(1);
   return Value(0.0);                  // inalcanzable; conserva el tipo de retorno
 }

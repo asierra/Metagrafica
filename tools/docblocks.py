@@ -48,7 +48,7 @@ import tempfile
 # Errores que prueban que el bloque parseó bien y solo le faltaba contexto del texto.
 # Los tres son de EVALUACIÓN: si el parseo hubiera fallado, el error sería de sintaxis y
 # se reportaría en su lugar. Ese es el argumento que hace segura la clasificación.
-FRAGMENTO = re.compile(r"Error de evaluación: "
+FRAGMENTO = re.compile(r"Error de evaluación(?: en \S+)?: "
                        r"(struct no definida|path no definido|variable no definida)")
 
 # Lienzo mínimo para los bloques que son un cuerpo suelto (sin `display_size`).

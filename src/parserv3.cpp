@@ -10,6 +10,7 @@
 #include <cstring>
 #include <cmath>
 #include <algorithm>
+#include <set>
 #include <string>
 #include <vector>
 #include <map>
@@ -151,10 +152,11 @@ static std::string describeTok(const Tok &t) {
 
 // Posición para los mensajes: "2:9" en el archivo principal y "ruta:2:9" en un
 // incluido, donde la línea sola no dice en cuál de los archivos buscarla.
-static std::string lugar(int line, int col) {
-  std::string s = std::to_string(line) + ":" + std::to_string(col);
-  return *yyarchivo ? std::string(yyarchivo) + ":" + s : s;
+std::string lugar(const SrcPos &p) {
+  std::string s = std::to_string(p.line) + ":" + std::to_string(p.col);
+  return *p.file ? std::string(p.file) + ":" + s : s;
 }
+static std::string lugar(int line, int col) { return lugar(SrcPos{yyarchivo, line, col}); }
 
 static void parseError(const Lexer &lx, const char *what) {
   const Tok &t = lx.peek();
@@ -751,9 +753,28 @@ static bool emitStyleAttr(const std::string &name, const Value &v, GraphicsItemL
   return false;   // hatch (manejado aparte por emitHatch) / transform… → pendientes
 }
 
+SrcPos g_evalPos;
+
 struct Stmt {
+  SrcPos pos;                      // dónde empieza (lo llena parseStatement)
   virtual ~Stmt() {}
   virtual void exec(Scope &, MetaGrafica &, GraphicsItemList &) = 0;
+  // Ejecutar y reproducir estilo SIEMPRE por aquí, no por exec() ni
+  // replayRuleStyle() directos: anotan la sentencia en curso para evalError. Una
+  // sentencia sintetizada por el compilador (sin `pos`) hereda la de quien la creó.
+  // Restauración explícita y no RAII: evalError sale del proceso.
+  void run(Scope &s, MetaGrafica &mg, GraphicsItemList &out) {
+    const SrcPos saved = g_evalPos;
+    if (pos.line) g_evalPos = pos;
+    exec(s, mg, out);
+    g_evalPos = saved;
+  }
+  void replay(Scope &s, MetaGrafica &mg, GraphicsItemList &out) {
+    const SrcPos saved = g_evalPos;
+    if (pos.line) g_evalPos = pos;
+    replayRuleStyle(s, mg, out);
+    g_evalPos = saved;
+  }
   // true solo en las sentencias de transformación local (§11.1): apilan una
   // matriz de mundo (OPMPUSH) que el bloque/struct contenedor debe desapilar.
   virtual bool isTransform() const { return false; }
@@ -965,14 +986,14 @@ std::string g_baseDir;
 struct IncludeStmt : Stmt {
   std::vector<StmtPtr> prog;
   void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &out) override {
-    for (auto &st : prog) st->exec(s, mg, out);
+    for (auto &st : prog) st->run(s, mg, out);
   }
   // El ÚNICO que empalma sentencias sin push/pop, y por eso el único que hay que
   // atravesar: un `color` en la cabeza de un `.mg` incluido sí alcanza a lo que
   // sigue en el bloque —medido—, así que el rule tiene que verlo como lo ve el
   // resto del cuerpo. Recursa (un include puede incluir).
   void replayRuleStyle(Scope &s, MetaGrafica &mg, GraphicsItemList &out) override {
-    for (auto &st : prog) st->replayRuleStyle(s, mg, out);
+    for (auto &st : prog) st->replay(s, mg, out);
   }
 };
 
@@ -987,7 +1008,7 @@ struct BlockStmt : Stmt {
     // popTransforms, así que se acota aquí a mano. Sin esto, un view3d dentro de
     // un bloque se filtraría a todo lo que siguiera.
     const View3D savedView = g_view3d;
-    for (auto &st : body) st->exec(child, mg, out);
+    for (auto &st : body) st->run(child, mg, out);
     g_view3d = savedView;
     popTransforms(countTransforms(body), out);   // restaura transforms locales (§11.1)
     out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
@@ -1071,7 +1092,7 @@ static void execStructBody(const StructDef *def, Scope &local, MetaGrafica &mg,
     return;                                   // inalcanzable: evalError es fatal
   }
   ++g_structDepth;
-  for (auto &st : def->body) st->exec(local, mg, out);
+  for (auto &st : def->body) st->run(local, mg, out);
   --g_structDepth;
 }
 
@@ -1503,7 +1524,7 @@ struct ForStmt : Stmt {
     const double eps = 1e-9;
     for (double v = a; s > 0 ? v <= b + eps : v >= b - eps; v += s) {
       loop.vars[var] = Value(v);
-      body->exec(loop, mg, out);
+      body->run(loop, mg, out);
     }
   }
 };
@@ -1516,8 +1537,8 @@ struct IfStmt : Stmt {
   StmtPtr thenB;                 // BlockStmt
   StmtPtr elseB;                 // BlockStmt, IfStmt (else if), o null
   void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &out) override {
-    if (cond->eval(s).num != 0.0) thenB->exec(s, mg, out);
-    else if (elseB)               elseB->exec(s, mg, out);
+    if (cond->eval(s).num != 0.0) thenB->run(s, mg, out);
+    else if (elseB)               elseB->run(s, mg, out);
   }
 };
 
@@ -3185,7 +3206,7 @@ struct CompoundStmt : Stmt {
     out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
     for (auto &a : attrs) out.push_back(std::move(a));
     out.push_back(std::make_unique<GraphicsState>(GS_OPENPATH));
-    for (auto &st : body) st->exec(s, mg, out);
+    for (auto &st : body) st->run(s, mg, out);
     out.push_back(std::make_unique<GraphicsState>(GS_CLOSEPATH));   // cierra → rellena/traza
     out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
   }
@@ -3231,7 +3252,7 @@ struct RuleStmt : Stmt {
   void emitInherited(Scope &s, MetaGrafica &mg, GraphicsItemList &out) const {
     if (!body) return;
     for (size_t i = 0; i < bodyIndex && i < body->size(); ++i)
-      (*body)[i]->replayRuleStyle(s, mg, out);
+      (*body)[i]->replay(s, mg, out);
   }
 
   bool toLegend(Scope &s) const {
@@ -3405,7 +3426,7 @@ struct LegendStmt : Stmt {
         Matrix M = FitStmt::fitMatrix(unit, sampleLeft, cy - sh / 2, sampleRight, cy + sh / 2, /*stretch=*/false);
         out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
         { auto t = std::make_unique<Transform>(); t->setOperation(OPMPUSH); t->setMatrix(M); out.push_back(std::move(t)); }
-        for (auto &st : e.sample) st->exec(s, mg, out);
+        for (auto &st : e.sample) st->run(s, mg, out);
         popTransforms(countTransforms(e.sample), out);
         { auto t = std::make_unique<Transform>(); t->setOperation(OPMPOP); out.push_back(std::move(t)); }
         out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
@@ -3725,6 +3746,8 @@ struct PlotStmt : Stmt {
     if (gridX || gridY) {
       auto emitGrid = [&](AxisStmt *src, bool isX, int gcol, const std::string &gdash) {
         if (!src) return;                       // sin eje en esa dirección, sin retícula
+        const SrcPos plotPos = g_evalPos;
+        g_evalPos = src->pos;                   // la retícula sale de los args del eje
         double from = isX ? x0 : y0, to = isX ? x1 : y1;
         const std::string &scale = isX ? xscale : yscale;
         double field = isX ? (by1 - by0) : (bx1 - bx0);
@@ -3753,6 +3776,7 @@ struct PlotStmt : Stmt {
         g.named["color"]      = ExprPtr(new NumExpr((double)gcol));
         if (!gdash.empty()) g.named["dash"] = ExprPtr(new StrExpr(gdash));
         g.exec(s, mg, out);
+        g_evalPos = plotPos;
       };
       if (gridX) emitGrid(xaxis.get(), true,  gcolX, gdX);
       if (gridY) emitGrid(yaxis.get(), false, gcolY, gdY);
@@ -3767,7 +3791,7 @@ struct PlotStmt : Stmt {
       Matrix M = FitStmt::fitMatrix(w, bx0, by0, bx1, by1, /*stretch=*/true);
       out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
       { auto t = std::make_unique<Transform>(); t->setOperation(OPMPUSH); t->setMatrix(M); out.push_back(std::move(t)); }
-      for (auto &st : content) st->exec(s, mg, out);
+      for (auto &st : content) st->run(s, mg, out);
       popTransforms(countTransforms(content), out);
       { auto t = std::make_unique<Transform>(); t->setOperation(OPMPOP); out.push_back(std::move(t)); }
       out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
@@ -3780,7 +3804,7 @@ struct PlotStmt : Stmt {
       GraphicsItemList tmp;
       bool prevLogCtx = g_plotLogContext;   // save/restore (soporta plots anidados)
       g_plotLogContext = true;
-      for (auto &st : content) st->exec(s, mg, tmp);
+      for (auto &st : content) st->run(s, mg, tmp);
       g_plotLogContext = prevLogCtx;
       // Acota el estado del contenido (fill/color/line_width/dash) con push/pop, como
       // la ruta lineal lo hace vía el envoltorio de matriz. Sin esto un `fill "black"`
@@ -3875,11 +3899,14 @@ struct PlotStmt : Stmt {
                       bool log, double dflt, const char *which) {
       auto it = ax.named.find("base");
       if (it == ax.named.end()) return dflt;
+      const SrcPos plotPos = g_evalPos;
+      g_evalPos = ax.pos;
       double v = it->second->eval(s).num;
       if (log && v <= 0) {
         evalError("plot: base= requiere un valor positivo en eje log, en ", which);
         return dflt;
       }
+      g_evalPos = plotPos;
       return mapAxis(v, from, to, b0, b1, log);
     };
     // La posición de cada línea de eje se calcula ANTES de dibujarlas porque los
@@ -3888,13 +3915,15 @@ struct PlotStmt : Stmt {
     // borde de la caja: es donde el eje habría caído sin `base=`.
     double yb = xaxis ? baseOf(*xaxis, y0, y1, by0, by1, ylog, by0, "xaxis") : by0;
     double xb = yaxis ? baseOf(*yaxis, x0, x1, bx0, bx1, xlog, bx0, "yaxis") : bx0;
-    if (xaxis) { setup(*xaxis, bx0, yb, bx1, yb, x0, x1, xscale); xaxis->exec(s, mg, out); }
-    if (yaxis) { setup(*yaxis, xb, by0, xb, by1, y0, y1, yscale); yaxis->exec(s, mg, out); }
+    if (xaxis) { setup(*xaxis, bx0, yb, bx1, yb, x0, x1, xscale); xaxis->run(s, mg, out); }
+    if (yaxis) { setup(*yaxis, xb, by0, xb, by1, y0, y1, yscale); yaxis->run(s, mg, out); }
 
     // --- rule (§13.8): valores notables ---------------------------------------
     // Coords EXTERIORES como los ejes: se resuelven con el mapper del plot (log
     // incluido) y se dibujan ENCIMA del contenido, debajo de la leyenda.
+    const SrcPos plotPos = g_evalPos;
     for (auto &r : rules) {
+      g_evalPos = r->pos;
       bool hasX = r->named.count("x") != 0, hasY = r->named.count("y") != 0;
       if (hasX == hasY) {
         evalError("rule: requiere exactamente uno de x= o y= (el valor, y de qué eje es hijo)");
@@ -3940,10 +3969,11 @@ struct PlotStmt : Stmt {
       r->body = &content;
       out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
       r->emitInherited(s, mg, out);
-      r->exec(s, mg, out);
+      r->run(s, mg, out);
       out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
       if (la == "legend" && legend) legend->autoRules.push_back(r.get());
     }
+    g_evalPos = plotPos;
     if (!legend) {
       for (auto &r : rules)
         if (namedStr(s, r->named, "label_at") == "legend") {
@@ -3955,13 +3985,13 @@ struct PlotStmt : Stmt {
     // (la caja física, no mapeada por datos).
     if (legend) {
       legend->boxX0 = bx0; legend->boxY0 = by0; legend->boxX1 = bx1; legend->boxY1 = by1;
-      legend->exec(s, mg, out);
+      legend->run(s, mg, out);
     }
     // Tablas (§13.10): como la leyenda, coords exteriores y encima del contenido.
     for (auto &t : tables) {
       t->boxX0 = bx0; t->boxY0 = by0; t->boxX1 = bx1; t->boxY1 = by1;
       t->inPlot = true;
-      t->exec(s, mg, out);
+      t->run(s, mg, out);
     }
   }
 };
@@ -4127,7 +4157,22 @@ static bool braceOnNextLines(const Lexer &lx) {
   std::exit(1);
 }
 
+static StmtPtr parseStatementBody(Lexer &lx);
+
+// Posición del token que el parser tiene delante, para anotarla en el AST.
+static SrcPos posAqui(const Lexer &lx) {
+  return SrcPos{yyarchivo, lx.peek().line, lx.peek().col};
+}
+
+// Toda sentencia sale de aquí con la posición donde empieza (la usa Stmt::run).
 static StmtPtr parseStatement(Lexer &lx) {
+  const SrcPos pos = posAqui(lx);
+  StmtPtr st = parseStatementBody(lx);
+  if (st) st->pos = pos;
+  return st;
+}
+
+static StmtPtr parseStatementBody(Lexer &lx) {
   const Tok &t = lx.peek();
   if (t.type == T_LBRACE) return parseBlock(lx);      // bloque anónimo (§7.1)
   if (t.type == T_STRUCT) return parseStructDef(lx);  // struct Nombre(...) { … }
@@ -4561,8 +4606,10 @@ static StmtPtr parsePlot(Lexer &lx) {
     const Tok &tk = lx.peek();
     if (tk.type == T_IDENTIFIER && (tk.str == "xaxis" || tk.str == "yaxis")) {
       bool isX = tk.str == "xaxis";
+      const SrcPos pos = posAqui(lx);
       lx.next();
       auto ax = std::make_unique<AxisStmt>();
+      ax->pos = pos;
       if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, ax->named); }
       // Sin bloque { }: plot suministra coords y from/to. Un bloque aquí es error.
       if (lx.peek().type == T_LBRACE) parseError(lx, "xaxis/yaxis dentro de plot no llevan bloque { }");
@@ -4570,19 +4617,25 @@ static StmtPtr parsePlot(Lexer &lx) {
       continue;
     }
     if (tk.type == T_IDENTIFIER && tk.str == "legend") {
+      const SrcPos pos = posAqui(lx);
       lx.next();
       st->legend = parseLegendBody(lx);
+      st->legend->pos = pos;
       continue;
     }
     if (tk.type == T_IDENTIFIER && tk.str == "table") {
+      const SrcPos pos = posAqui(lx);
       lx.next();
       st->tables.push_back(parseTableBody(lx));
+      st->tables.back()->pos = pos;
       continue;
     }
     // rule (§13.8): como xaxis/yaxis, sin bloque — sus args lo dicen todo.
     if (tk.type == T_IDENTIFIER && tk.str == "rule") {
+      const SrcPos pos = posAqui(lx);
       lx.next();
       auto r = std::make_unique<RuleStmt>();
+      r->pos = pos;
       if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, r->named); }
       if (lx.peek().type == T_LBRACE) parseError(lx, "rule no lleva bloque { } (el valor va en x=/y=)");
       r->bodyIndex = st->content.size();          // su sitio en el cuerpo (§11)
@@ -4860,14 +4913,18 @@ static StmtPtr parseFit(Lexer &lx) {
   }
   while (lx.accept(T_COMMA)) {                   // argumentos nombrados (stretch=…)
     std::string k;
+    const SrcPos kPos = posAqui(lx);
     if (!attrNameHere(lx, k)) parseError(lx, "un argumento nombrado (stretch=)");
     lx.next(); lx.next();
     ExprPtr v = parseExpression(lx);
     // `fit` es el único de la familia que descarta en PARSE-time: su `named` no
     // llega a exec(), así que la compuerta de checkKnownArgs no lo alcanzaría.
-    if (k != "stretch")
-      evalError(("fit: `" + k + "=` no existe (¿mal escrito?); el único "
-                 "argumento nombrado de fit es `stretch=`").c_str());
+    if (k != "stretch") {
+      std::fprintf(stderr, "Error de sintaxis en %s: fit: `%s=` no existe (¿mal escrito?); "
+                   "el único argumento nombrado de fit es `stretch=`\n",
+                   lugar(kPos).c_str(), k.c_str());
+      std::exit(1);
+    }
     st->stretchE = std::move(v);
   }
   if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
@@ -5006,9 +5063,12 @@ static std::vector<StmtPtr> parseFile(const std::string &path) {
   }
   std::stringstream ss;
   ss << in.rdbuf();
-  // Se restaura al salir porque un incluido puede incluir a otro.
+  // Se restaura al salir porque un incluido puede incluir a otro. El nombre va a
+  // una tabla que no se vacía: el AST guarda el puntero (SrcPos) y lo lee al
+  // EJECUTAR, cuando `path` ya no existe.
+  static std::set<std::string> nombres;
   const char *anterior = yyarchivo;
-  yyarchivo = path.c_str();
+  yyarchivo = nombres.insert(path).first->c_str();
   Lexer lx;
   lx.tokenize(ss.str().c_str());
   std::vector<StmtPtr> prog = parseProgram(lx);
@@ -5091,7 +5151,7 @@ MetaGrafica *buildFromSource(const std::string &src) {
   mg->setDepth(64);
   Scope scope;
   GraphicsItemList items;
-  for (auto &st : prog) st->exec(scope, *mg, items);
+  for (auto &st : prog) st->run(scope, *mg, items);
   mg->setGraphicsItems(std::move(items));
   return mg;
 }
