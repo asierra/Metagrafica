@@ -754,6 +754,25 @@ static bool emitStyleAttr(const std::string &name, const Value &v, GraphicsItemL
 }
 
 SrcPos g_evalPos;
+std::vector<CallFrame> g_callStack;
+
+// Los marcos seguidos e iguales se resumen: una recursión sin paro (§18) apila
+// max_depth veces la misma llamada, y esa pared taparía la llamada de fuera.
+void printCallStack() {
+  for (size_t i = g_callStack.size(); i > 0;) {
+    const CallFrame &f = g_callStack[--i];
+    const std::string linea = f.donde + " " + lugar(f.desde);
+    size_t repetidos = 0;
+    while (i > 0 && g_callStack[i - 1].donde + " " + lugar(g_callStack[i - 1].desde) == linea) {
+      --i;
+      ++repetidos;
+    }
+    std::fprintf(stderr, "  %s", linea.c_str());
+    if (repetidos == 1) std::fprintf(stderr, " (y 1 vez más)");
+    if (repetidos > 1)  std::fprintf(stderr, " (y %zu veces más)", repetidos);
+    std::fprintf(stderr, "\n");
+  }
+}
 
 struct Stmt {
   SrcPos pos;                      // dónde empieza (lo llena parseStatement)
@@ -1092,7 +1111,9 @@ static void execStructBody(const StructDef *def, Scope &local, MetaGrafica &mg,
     return;                                   // inalcanzable: evalError es fatal
   }
   ++g_structDepth;
+  g_callStack.push_back(CallFrame{"en la struct " + def->name + ", llamada desde", g_evalPos});
   for (auto &st : def->body) st->run(local, mg, out);
+  g_callStack.pop_back();
   --g_structDepth;
 }
 

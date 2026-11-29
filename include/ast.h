@@ -76,6 +76,16 @@ struct SrcPos {
 extern SrcPos g_evalPos;
 std::string lugar(const SrcPos &p);   // "2:9" o "ruta:2:9" (parserv3.cpp)
 
+// Cómo se llegó a la sentencia en curso: un marco por cada cuerpo en el que se
+// entró. Cuando el fallo está en el cuerpo de una struct, la causa suele estar en
+// la llamada, y hacen falta las dos posiciones.
+struct CallFrame {
+  std::string donde;   // «en la struct S, llamada desde»
+  SrcPos desde;
+};
+extern std::vector<CallFrame> g_callStack;
+void printCallStack();                 // del más interno al más externo
+
 // Error de evaluación: FATAL (sin excepciones → aborta con código 1).
 //
 // Antes solo imprimía y seguía con 0, así que el documento roto llegaba a la
@@ -89,6 +99,7 @@ std::string lugar(const SrcPos &p);   // "2:9" o "ruta:2:9" (parserv3.cpp)
 inline Value evalError(const char *msg, const std::string &extra = "") {
   const std::string donde = g_evalPos.line ? " en " + lugar(g_evalPos) : std::string();
   std::fprintf(stderr, "Error de evaluación%s: %s%s\n", donde.c_str(), msg, extra.c_str());
+  printCallStack();
   std::exit(1);
   return Value(0.0);                  // inalcanzable; conserva el tipo de retorno
 }
