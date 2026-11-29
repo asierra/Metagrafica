@@ -1077,7 +1077,9 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
         existe y remite implícitamente a `marker_orient=`. Cero churn (`ok=66`), dos
         fixtures (`prim_attr_desconocido`, `marker_rotate`).
 - [ ] 🐞 **`place` ignora en silencio los argumentos que no aplican a SU locus** (hallado
-      2026-07-22 escribiendo el inventario de loops de la referencia). `place` tiene tres
+      2026-07-22 escribiendo el inventario de loops de la referencia). **Plan reescrito el
+      2026-11-29, sin aprobar: `plan_place.md`** — propone dejar una sola forma (arco con
+      `at=`) y retirar las demás. `place` tiene tres
       loci —**3+ puntos**, **línea de 2 puntos** y **arco** (`r=`)— y cada uno atiende un
       subconjunto distinto de `count`/`gap`/`shift`/`both_sides`/`from`/`to`. Lo que sobra
       no avisa. Dos casos medidos:
