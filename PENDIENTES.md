@@ -6,7 +6,7 @@
 > ítem y su fuente se contradicen, gana la fuente; actualiza aquí al cerrarlo.
 >
 > Reemplaza a los antiguos `PENDIENTES.md` (auditoría de backend V1, retirada en
-> `4b9b4d4`) y `ROADMAP.md`, ya superados. Act. **2026-11-28**.
+> `4b9b4d4`) y `ROADMAP.md`, ya superados. Act. **2026-11-29**.
 >
 > También reemplaza a **`ideas.txt`** (borrador fundacional de V3, borrado el 2026-07-22).
 > Se repasaron sus 18 puntos contra el código: 14 están superados —varios muy por encima de
@@ -23,7 +23,7 @@
 > presión del corpus*; no se construye sin una figura que lo pida (evita especular).
 > Build/test: `make` + `bash test/run.sh check` → **ok=99 … docfail=0 citafail=0 humofail=0**
 > (33 ejemplos × 3 backends; **diez** compuertas,
-> razonadas una por una en `CLAUDE.md`; la 5ª son 83 pruebas NEGATIVAS en `test/errors/`,
+> razonadas una por una en `CLAUDE.md`; la 5ª son 92 pruebas NEGATIVAS en `test/errors/`,
 > ampliadas el 2026-07-28 a los diagnósticos NO fatales con `EXPECT_WARN`/`EXPECT_NO_WARN`;
 > la 6ª vigila que `docs/galeria.html` no quede rancia — la publica GitHub Pages y lleva
 > incrustado el código de cada ejemplo, así que **editar un comentario la desactualiza** y
@@ -329,13 +329,11 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         **`stdout` sigue sin vigilancia**, y es parte de lo que `plan_verbose.md` va a llenar
         de mensajes nuevos.
 
-- [ ] 📍 **Los errores de EVALUACIÓN no dicen dónde** (abierto 2026-11-26). `variable no
-      definida: zz` sale sin línea ni archivo, también en el principal; los de sintaxis y los
-      léxicos ya dan `ruta:línea:columna`. Ocurren al ejecutar, cuando el lexer ya no existe,
-      así que habría que guardar la posición en el AST (`Stmt` como mínimo; por expresión si
-      se quiere la columna) y `evalError` tendría que conocer la que está en curso. ⚠️ Con una
-      `struct` definida en un incluido e invocada desde el principal conviene dar **las dos**
-      posiciones: el fallo está en el cuerpo, y la causa suele estar en la llamada.
+- [x] 📍 ~~**Los errores de EVALUACIÓN no dicen dónde**~~ (abierto 2026-11-26, **CERRADO
+      2026-11-29**): dicen archivo, línea y columna, y desde dónde se llamó la `struct` o se
+      usó el `path` (`docs/bitacora.md` 2026-11-29). Con precisión de **sentencia**; la del
+      término culpable pediría posiciones en las expresiones y se deja hasta que el uso real
+      (condición 4) la pida. Los avisos no fatales siguen sin posición.
 
 - [ ] 📄 **Publicar MetaGráfica en JOSS** (abierto 2026-11-24; NO bloquea 1.0, pero se apoya en
       la condición 4). Lo motivó el rechazo de hpsatviews en JOSS por falta de una referencia
@@ -1418,15 +1416,11 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
       falta *definir en spec* si transforma solo el ancla o los glifos.
 - [ ] **Ventanas anidadas §16** — desbloquea `axis(edge=)` suelto y paneles reales.
 - [ ] **`transpose` §9** (`plan_transpose.md`, reposando) — falta 2º ejemplo + orientación.
-- [ ] 🐞 **Error: falta el ARCHIVO, no la columna — el ítem estaba INVERTIDO** (medido
-      2026-07-22 al sembrar la 5ª compuerta). §19 y este tablero decían «ya reporta
-      `archivo:línea`, falta la columna»; lo que sale es `Error de sintaxis en 2:1:` — o
-      sea **línea:columna, sin archivo**. Y es más grave que lo que se creía pendiente:
-      con `include` (§15) un mensaje sin nombre de archivo **no dice en cuál de los
-      archivos está el error**, y es requisito para cualquier editor o IDE. La columna,
-      que se daba por faltante, lleva tiempo funcionando (los fixtures
-      `bezier_conteo`, `rule_suelto`, `comando_mal_escrito` y `literal_path_impar` la
-      verifican con `EXPECT_AT`).
+- [ ] 🐞 **Error: el archivo PRINCIPAL no se nombra** (era «falta el ARCHIVO, no la columna»,
+      medido 2026-07-22). **Lo grave se cerró el 2026-11-26 y 29:** en un `include`, los
+      errores léxicos, de sintaxis y de evaluación llevan ya su ruta. En el principal sale
+      `línea:columna` a secas. Queda decidir si ahí también va el nombre, que es lo que
+      pediría un editor o un IDE.
 
 ---
 

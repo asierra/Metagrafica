@@ -5111,3 +5111,28 @@ nuevo es la única confirmación de qué formato salió y dónde.
 día (`3df411f`). Cuatro meses de ítem falso.
 
 Cadena al cerrar: `ok=99 … humofail=0 (err_ok=83)`, traductor `ok=14`.
+
+## 2026-11-29 — Los errores de evaluación dicen dónde
+
+`variable no definida: zz` salía sin línea ni archivo. Los de sintaxis tienen al lexer
+delante; éstos ocurren al ejecutar, cuando ya no existe, así que la posición viaja en el AST.
+
+- **Por sentencia, no por expresión.** `Stmt::pos` la llena un envoltorio de `parseStatement`
+  y `Stmt::run` anota cuál está en curso: `evalError` la lee y ninguna de sus llamadas al
+  ejecutar cambió. ⚠️ **Ejecutar siempre por `run()`/`replay()`**, no por `exec()`: una
+  llamada directa deja la posición de quien llamó, y eso no falla, MIENTE. La excepción es
+  la retícula que `plot` sintetiza, que no tiene posición y toma la de su eje.
+- **`plot` evalúa por sus hijos** (`base=`, los valores de `rule`, los args de la retícula)
+  antes o fuera de su `exec`: ahí la posición en curso se cambia a mano.
+- 🐞 **El nombre del incluido no duraba:** `yyarchivo` apuntaba a la cadena de `parseFile`.
+  Bastaba mientras solo se leía al parsear; guardado en el AST habría quedado colgando.
+- **Dos posiciones cuando hacen falta dos:** `execStructBody` y `PathAlias` apilan un marco.
+  El `path` es diferido, así que el error es de su declaración y el uso es el marco. Los
+  marcos iguales y seguidos se resumen (una recursión sin paro apilaba 32).
+- El argumento desconocido de `fit` llamaba a `evalError` AL PARSEAR, sin sentencia en
+  curso; es ahora un error de sintaxis.
+- 📌 `docfail` falló al cambiar el mensaje: `tools/docblocks.py` reconoce los bloques
+  fragmento por el prefijo «Error de evaluación: ». **El texto de ese mensaje tiene un
+  lector que no es humano.**
+
+Cadena al cerrar: `ok=99 … humofail=0 (err_ok=92)`, traductor `ok=14`. Ningún golden se movió.
