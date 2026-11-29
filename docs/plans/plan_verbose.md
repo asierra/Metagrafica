@@ -117,10 +117,9 @@ estar comentados: así los compila cada `make` y no se pudren.
    - ⚠️ **`pandoc` convierte `--` en guión corto** (extensión *smart*): en `man/mg.1.md` hay
      que escribir `\-\-verbose` y `\-\-debug`, o el man publica «–verbose», un flag que no se
      puede copiar. Pasó con `--help` el 2026-11-26 y **se repite con cada flag largo nuevo**.
-   - 📋 **Al tocar esta mitad, decidir si la CLI entra a `humofail`**: hoy **ninguna compuerta
-     mira `stdout` ni `stderr` de una corrida EXITOSA** —los goldens comparan los bytes del
-     archivo y las negativas abortan antes de que exista un backend—, así que un `-h` que se
-     rompa mañana no lo caza nadie. Es el mismo hueco que este plan va a llenar de mensajes.
+   - 📋 **La CLI ya entró a `humofail`** (2026-11-26), pero solo con una afirmación: una
+     figura limpia no escribe en `stderr` (invariante 2 de §3.3). **Nadie mira `stdout` todavía**: un `-h` que se rompa mañana no lo caza nadie.
+     Al tocar esta mitad, ampliar ese bloque.
 2. La compuerta de §3.3.1, **antes** de la primera categoría: así ningún mensaje entra sin
    estar vigilado.
 3. Categorías de autor: `canvas` e `ink` primero (son el tropiezo nº 1), luego `include` y

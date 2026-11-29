@@ -214,7 +214,10 @@ re-captúralo** si el cambio era intencional.
   reconocer los bloques `polygon`/`polyline` —y el formato en que `geo2mg.py` los emite no
   es contrato de nadie—, el tool copia el archivo intacto, **termina con éxito y compila
   igual de bien**. Su usuario vive fuera de este repo, así que ninguna figura la ejercita.
-  Solo necesita `python3`, así que va en su propio guard y corre aunque falte `ffmpeg`.
+  Solo necesita `python3`, así que va en su propio guard y corre aunque falte `ffmpeg`. Hay un
+  tercer bloque, el de la **línea de órdenes** (2026-11-26), que solo necesita `bin/mg`: una
+  figura limpia no debe escribir nada en `stderr` en ningún backend. (La extensión de salida
+  desconocida la vigila `test/errors/extension_desconocida.mg`.)
 
 Las compuertas se verificaron reintroduciendo a propósito los bugs que deben cazar
 (la de `docs/img`, con el archivo rancio **real** de `e9198c0`: lo caza, y el golden sigue

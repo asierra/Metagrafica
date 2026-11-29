@@ -321,12 +321,13 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         disco—; en PDF, vía `HPDF_FILE_OPEN_ERROR`, cuyo detalle es el errno. Esa segunda
         capa **no tiene prueba automática** (necesita una ruta sin permiso): verificada a
         mano con `chmod 555`, y el `.exe` bajo wine.
-      - ⚠️ **Por qué sobrevivieron años, y la lección:** **ninguna de las diez compuertas mira
-        `stdout` ni `stderr` de una corrida EXITOSA.** Los goldens comparan los **bytes del
-        archivo** —un mensaje en la terminal les es invisible— y las pruebas negativas sí leen
-        `stderr`, pero abortan en el parser, antes de que exista un backend que llame a
-        `end()`. Es un hueco de clase, no un olvido, y es el mismo que `plan_verbose.md` va a
-        llenar de mensajes nuevos: ahí está la decisión de si la CLI entra a `humofail`.
+      - ⚠️ **Por qué sobrevivieron años, y la lección:** ninguna compuerta miraba `stdout` ni
+        `stderr` de una corrida EXITOSA. Los goldens comparan los **bytes del archivo** —un
+        mensaje en la terminal les es invisible— y las pruebas negativas sí leen `stderr`,
+        pero no exigen que esté vacío. Es un hueco de clase, no un olvido. El humo de la línea
+        de órdenes (`humofail`) vigila ya que una figura limpia no escriba en `stderr`;
+        **`stdout` sigue sin vigilancia**, y es parte de lo que `plan_verbose.md` va a llenar
+        de mensajes nuevos.
 
 - [ ] 📄 **Publicar MetaGráfica en JOSS** (abierto 2026-11-24; NO bloquea 1.0, pero se apoya en
       la condición 4). Lo motivó el rechazo de hpsatviews en JOSS por falta de una referencia

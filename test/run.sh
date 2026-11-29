@@ -682,6 +682,22 @@ else
     echo "WARN: falta python3 o bin/mg; se omite el humo de simplifica_mg.py"
 fi
 
+# --- Humo de la línea de órdenes ---------------------------------------------
+# Va aquí y no en test/errors/ porque allí nadie exige un stderr VACÍO. Una
+# afirmación: compilar bien no dice NADA por stderr en ninguno de los tres
+# backends.
+if [ -x "$MG" ]; then
+    cli_dir="$(mktemp -d)"
+    printf 'polyline { 0 0  1 1 }\n' > "$cli_dir/f.mg"
+    for ext in eps svg pdf; do
+        if ! "$MG" "$cli_dir/f.mg" "$cli_dir/f.$ext" >/dev/null 2>"$cli_dir/err" || [ -s "$cli_dir/err" ]; then
+            echo "HUMOFAIL mg a .$ext: una figura limpia debe compilar sin escribir en stderr; dijo: $(head -1 "$cli_dir/err")"
+            humofail_count=$((humofail_count + 1))
+        fi
+    done
+    rm -rf "$cli_dir"
+fi
+
 # --- Compuerta 5: pruebas NEGATIVAS (errfail) --------------------------------
 # Las otras cuatro compuertas miran salida EXITOSA, así que los ~150 caminos de
 # error del compilador (evalError/parseError/exit) no tenían una sola prueba. Y su
