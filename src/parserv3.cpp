@@ -1417,8 +1417,21 @@ struct PathSmooth : PathExpr {
 // todo el exec/draw, así que el puntero crudo es seguro.
 struct PathAlias : PathExpr {
   PathExpr *target;
-  explicit PathAlias(PathExpr *t) : target(t) {}
-  Path evalPath(Scope &s) const override { return target->evalPath(s); }
+  std::string name;
+  SrcPos decl;                 // el `path ID = …` que lo declaró
+  PathAlias(PathExpr *t, const std::string &n, const SrcPos &d)
+      : target(t), name(n), decl(d) {}
+  // La evaluación es diferida: un fallo aquí está en la DECLARACIÓN, no en la
+  // sentencia que usa el path, que pasa a ser el marco «usado desde».
+  Path evalPath(Scope &s) const override {
+    const SrcPos uso = g_evalPos;
+    g_callStack.push_back(CallFrame{"en el path " + name + ", usado desde", uso});
+    g_evalPos = decl;
+    Path p = target->evalPath(s);
+    g_evalPos = uso;
+    g_callStack.pop_back();
+    return p;
+  }
 };
 
 // path ID = <PathExpr>: registra la definición (diferida) en g_paths. El Stmt POSEE
@@ -1427,7 +1440,7 @@ struct PathDeclStmt : Stmt {
   std::string name;
   PathExprPtr expr;
   void exec(Scope &, MetaGrafica &, GraphicsItemList &) override {
-    g_paths[name] = std::make_unique<PathAlias>(expr.get());
+    g_paths[name] = std::make_unique<PathAlias>(expr.get(), name, pos);
   }
 };
 
