@@ -2043,11 +2043,12 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% Datos: NUCAPS-EDR_v3r2_j01_s202608291917469_e202608291918167_c202608292359060.nc,</span>
 <span class="c">% FOR 104 — NOAA-20 CrIS+ATMS, 2026-08-29 19:18Z, 20.63°N 90.48°W, Quality_Flag 0.</span>
 <span class="c">%</span>
-<span class="c">% ⚠ COBERTURA EXCLUSIVA, doble: es el único usuario de `rule` (§13.8) y de</span>
-<span class="c">% `table`/`row` (§13.10) del corpus — si sale, las dos se quedan sin una sola</span>
-<span class="c">% prueba—, y el primer cliente de que un `rule` herede el estilo de su bloque: las</span>
-<span class="c">% diez isobaras salen grises de 0.25 por el `color`/`line_width` de encima, no por</span>
-<span class="c">% argumento propio. Con el binario anterior al 2026-08-30 saldrían negras de 1 pt.</span>
+<span class="c">% ⚠ COBERTURA: es el único `rule` (§13.8) con rótulo AL EJE (`label_at=&quot;axis&quot;`) —</span>
+<span class="c">% franck_condon no rotula y ceniza_volcanica rotula a la leyenda—, y el único cliente</span>
+<span class="c">% de que un `rule` herede el estilo de su bloque: las diez isobaras salen grises de</span>
+<span class="c">% 0.25 por el `color`/`line_width` de encima, no por argumento propio. Con el binario</span>
+<span class="c">% anterior al 2026-08-30 saldrían negras de 1 pt. `table`/`row` (§13.10) lo comparte</span>
+<span class="c">% con ceniza_volcanica.</span>
 <span class="c">%</span>
 <span class="c">% El ancho del CROMO (marco, ejes, marcas) va FUERA del `plot` a propósito: ejes y</span>
 <span class="c">% leyenda no heredan el estado del cuerpo, sólo los `rule` (referencia §11). Puesto</span>
@@ -2198,6 +2199,181 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
   <span class="e">font_size</span> <span class="n">8.0</span>
 <span class="p">text</span>(<span class="s">&quot;NOAA-20 CrIS+ATMS   2026/08/29 19:18Z&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { <span class="n">8.000</span> <span class="n">18.750</span> }
 <span class="p">text</span>(<span class="s">&quot;20.63°N  90.48°W   (4 km del punto pedido)   —   Quality_Flag 0: accepted&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { <span class="n">8.000</span> <span class="n">18.300</span> }</pre></details>
+        </div>
+      </article>
+      <article class="tarjeta">
+        <div class="lienzo"><img src="img/ceniza_volcanica.svg" alt="Descriptores de ceniza volcánica — histogramas GOES-16 ABI del Popocatépetl" loading="lazy"></div>
+        <div class="cuerpo">
+          <h3>Descriptores de ceniza volcánica — histogramas GOES-16 ABI del Popocatépetl</h3>
+          <p>La Fig. 3 de un artículo de investigación publicado, en su fuente original: cinco histogramas (<code>polybar</code>) con los umbrales del algoritmo como <code>rule</code>, una <code>legend</code> automática que los rotula y un <code>table</code> de estadísticas por panel. Los conteos los genera <code>tools/hist2mg.py</code> a partir de las hojas de cálculo del estudio.</p>
+          <div class="pie"><code>ceniza_volcanica.mg</code>
+            <a href="https://github.com/asierra/Metagrafica/blob/main/examples/ceniza_volcanica.mg">ver en GitHub</a></div>
+          <details><summary>Ver el código que la dibuja</summary>
+            <pre class="mg"><span class="c">% Descriptores de ceniza volcánica — histogramas GOES-16 ABI del Popocatépetl</span>
+<span class="c">%</span>
+<span class="c">% La Fig. 3 de un artículo de investigación publicado, en su fuente original: cinco</span>
+<span class="c">% histogramas (`polybar`) con los umbrales del algoritmo como `rule`, una `legend`</span>
+<span class="c">% automática que los rotula y un `table` de estadísticas por panel. Los conteos los</span>
+<span class="c">% genera `tools/hist2mg.py` a partir de las hojas de cálculo del estudio.</span>
+<span class="c">%</span>
+<span class="c">% NOTAS ————————————————————————————————————————————————————————————————</span>
+<span class="c">%</span>
+<span class="c">% PUBLICADA como Fig. 3 de: V. M. Jiménez-Escudero, G. Gómez-Rodríguez, A. Nieto-Torres,</span>
+<span class="c">% A. L. Martin-Del-Pozzo, A. Aguilar-Sierra y J. Prado-Molina, «Ash detection with</span>
+<span class="c">% ABI/GOES-16 images at Popocatépetl volcano, México», Journal of Applied Volcanology</span>
+<span class="c">% 15:21 (2026), https://doi.org/10.1186/s13617-026-00176-5. El artículo es CC BY-NC-ND</span>
+<span class="c">% 4.0; este fuente es del autor de la figura y va bajo la licencia del repositorio.</span>
+<span class="c">% La versión impresa pasó por la edición de la revista, que le cambió la fuente, subió</span>
+<span class="c">% las letras de panel junto a los títulos y reajustó las líneas de umbral; lo que sigue</span>
+<span class="c">% es lo que se entregó. Huellas de que es esta y no el matplotlib previo: «Frequency»,</span>
+<span class="c">% las desigualdades corregidas y la leyenda sin marco con la muestra a la DERECHA.</span>
+<span class="c">%</span>
+<span class="c">% DATOS: `ceniza_datos.mg`, generado por `tools/hist2mg.py` desde 159 .xlsx (2019, 2023</span>
+<span class="c">% y 2024; 54 205 píxeles de ceniza) que NO están en este repo. La configuración:</span>
+<span class="c">%     {&quot;source&quot;: &quot;&lt;dir de los .xlsx&gt;&quot;, &quot;bins&quot;: 30, &quot;panels&quot;: [</span>
+<span class="c">%       {&quot;name&quot;: &quot;a&quot;, &quot;expr&quot;: &quot;CMI_13 - CMI_15&quot;},</span>
+<span class="c">%       {&quot;name&quot;: &quot;b&quot;, &quot;expr&quot;: &quot;CMI_11 - CMI_13&quot;, &quot;view&quot;: [-3.5, 8.0]},</span>
+<span class="c">%       {&quot;name&quot;: &quot;c&quot;, &quot;expr&quot;: &quot;CMI_07 - CMI_13&quot;},</span>
+<span class="c">%       {&quot;name&quot;: &quot;d&quot;, &quot;expr&quot;: &quot;CMI_04&quot;}, {&quot;name&quot;: &quot;e&quot;, &quot;expr&quot;: &quot;CMI_13&quot;}]}</span>
+<span class="c">%     python3 tools/hist2mg.py ceniza.json -o examples/ceniza_datos.mg</span>
+<span class="c">% VERIFICADOR: las cinco medias/SD/min/max coinciden con las tablas del artículo, y</span>
+<span class="c">% los cinco ymax (9844, 8793, 8678, 40341, 9133) con los del matplotlib original.</span>
+<span class="c">%</span>
+<span class="c">% ROTULACIÓN EN INGLÉS a propósito: es la del artículo.</span>
+<span class="c">%</span>
+<span class="c">% TRES DIFERENCIAS DELIBERADAS CON EL MATPLOTLIB DEL QUE SE PORTÓ:</span>
+<span class="c">%  1. «Frecuency» → «Frequency» en los cinco ejes y (errata del original).</span>
+<span class="c">%  2. Leyendas de umbral con la desigualdad correcta. El original decía</span>
+<span class="c">%     «ΔT2 &lt; 0», «ΔT2 &lt; −0.5», «ΔT3 &lt; 2» y «Band 4 &lt; 0»; el artículo y detect_ash.py usan</span>
+<span class="c">%     ΔT2 &gt; 0 (CA), ΔT2 &gt; −0.5 (HAP), ΔT3 &gt; 2 y R1.37 &gt; 0.002. En el panel d la línea va</span>
+<span class="c">%     en 0.002, el umbral real (el original la tenía bien en 0.002; la leyenda era la mala).</span>
+<span class="c">%  3. Las marcas de los ejes x se ponen A MANO por panel. La lógica anti-solapamiento</span>
+<span class="c">%     del original (descartar marcas a menos del 5% del rango) FALLÓ en dos paneles:</span>
+<span class="c">%     en a) «0.0» y «1» salen encimadas y se leen «0.01», y en b) «−0.5» y «0» se leen</span>
+<span class="c">%     «−0.50». Aquí los umbrales NO se meten en la malla: la malla es regular y el</span>
+<span class="c">%     valor notable lo dibuja `rule`, que es de lo que trata esa separación.</span>
+<span class="c">%</span>
+<span class="c">% El color de barra es el steelblue del original ya mezclado con su alpha=0.5 sobre</span>
+<span class="c">% blanco: MG no tiene transparencia, y el resultado impreso es el mismo.</span>
+
+<span class="c">% Lienzo al TAMAÑO DEL ORIGINAL (18x11 pulgadas) y con sus mismos cuerpos de letra.</span>
+<span class="c">% No es capricho: lo que hace legible una figura de cinco paneles es la razón entre el</span>
+<span class="c">% texto y el panel, y a 24 cm de ancho los rótulos se comían las cajas. La revista la</span>
+<span class="c">% escala al reducirla; la razón se conserva.</span>
+<span class="k">display_size</span> <span class="n">45.7</span> <span class="n">27.9</span>
+<span class="k">world_window</span> <span class="n">0</span> <span class="n">45.7</span> <span class="n">0</span> <span class="n">27.9</span>
+
+<span class="k">include</span> <span class="s">&quot;ceniza_datos.mg&quot;</span>
+
+<span class="a">barra</span> = <span class="s">&quot;#a3c1da&quot;</span>
+<span class="e">font</span> <span class="s">&quot;roman&quot;</span>
+<span class="e">font_size</span> <span class="n">8</span>                     <span class="c">% cuerpo de las marcas de eje (xtick/ytick del original)</span>
+
+<span class="c">% ——— panel a) ΔT₁ ————————————————————————————————————————————————————</span>
+<span class="g">plot</span>(<span class="a">x</span>=(-<span class="n">15</span>, <span class="n">10</span>), <span class="a">y</span>=(<span class="n">0</span>, <span class="n">10400</span>), <span class="a">box</span>=( <span class="n">3.30</span>, <span class="n">17.35</span>, <span class="n">14.63</span>, <span class="n">26.20</span>), <span class="a">frame</span>=<span class="n">true</span>) {
+    <span class="p">polybar</span>(<span class="r">&amp;a_hist</span>, <span class="a">width</span>=a_width, <span class="a">fill</span>=barra, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>)
+    <span class="g">rule</span>(<span class="a">x</span>=<span class="n">0</span>, <span class="a">color</span>=<span class="s">&quot;red&quot;</span>,    <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">1.0</span>,
+         <span class="a">label</span>=<span class="s">&quot;<span class="m">$\Delta T_1 &lt; 0$</span> Confirmed ash&quot;</span>,          <span class="a">label_at</span>=<span class="s">&quot;legend&quot;</span>)
+    <span class="g">rule</span>(<span class="a">x</span>=<span class="n">1</span>, <span class="a">color</span>=<span class="s">&quot;orange&quot;</span>, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">1.2</span>,
+         <span class="a">label</span>=<span class="s">&quot;<span class="m">$\Delta T_1 &lt; 1$</span> High ash probability&quot;</span>,   <span class="a">label_at</span>=<span class="s">&quot;legend&quot;</span>)
+    <span class="g">xaxis</span>(<span class="a">start</span>=-<span class="n">15</span>, <span class="a">step</span>=<span class="n">2.5</span>, <span class="a">decimals</span>=<span class="n">1</span>, <span class="a">label_size</span>=<span class="n">13</span>,
+          <span class="a">label</span>=<span class="s">&quot;<span class="m">$\Delta T_1$</span><span class="x">/n</span>(BT 10.3 - 12.3 <span class="m">$\mu$</span>m)&quot;</span>)
+    <span class="g">yaxis</span>(<span class="a">step</span>=<span class="n">2000</span>, <span class="a">label</span>=<span class="s">&quot;Frequency (pixels)&quot;</span>, <span class="a">label_size</span>=<span class="n">13</span>, <span class="a">grid</span>=<span class="n">true</span>, <span class="a">grid_dash</span>=<span class="s">&quot;dashed&quot;</span>)
+    <span class="g">legend</span>(<span class="a">at</span>=<span class="s">&quot;top-left&quot;</span>, <span class="a">font_size</span>=<span class="n">8</span>, <span class="a">margin</span>=<span class="n">12</span>)
+    <span class="g">table</span>(<span class="a">at</span>=<span class="s">&quot;top-right&quot;</span>, <span class="a">col_widths</span>=(<span class="n">41</span>,<span class="n">55</span>), <span class="a">decimals</span>=<span class="n">3</span>, <span class="a">label_col</span>=<span class="n">true</span>, <span class="a">font_size</span>=<span class="n">7.5</span>) {
+        <span class="g">row</span>(<span class="s">&quot;Mean&quot;</span>, (a_mean))
+        <span class="g">row</span>(<span class="s">&quot;SD&quot;</span>,   (a_sd))
+        <span class="g">row</span>(<span class="s">&quot;Min&quot;</span>,  (a_min))
+        <span class="g">row</span>(<span class="s">&quot;Max&quot;</span>,  (a_max))
+    }
+}
+<span class="p">text</span>(<span class="s">&quot;Distribution of <span class="m">$\Delta T_1$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">8.97</span> <span class="n">26.75</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="x">/b</span>a)&quot;</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">2.70</span> <span class="n">15.75</span> }
+
+<span class="c">% ——— panel b) ΔT₂ ————————————————————————————————————————————————————</span>
+<span class="c">% La vista está recortada a (−3.5, 8): el binning es del rango completo y `hist2mg`</span>
+<span class="c">% emitió solo las 27 barras de dentro, porque `plot` no recorta.</span>
+<span class="g">plot</span>(<span class="a">x</span>=(b_view_lo, b_view_hi), <span class="a">y</span>=(<span class="n">0</span>, <span class="n">9300</span>), <span class="a">box</span>=(<span class="n">18.53</span>, <span class="n">17.35</span>, <span class="n">29.87</span>, <span class="n">26.20</span>), <span class="a">frame</span>=<span class="n">true</span>) {
+    <span class="p">polybar</span>(<span class="r">&amp;b_hist</span>, <span class="a">width</span>=b_width, <span class="a">fill</span>=barra, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>)
+    <span class="g">rule</span>(<span class="a">x</span>=<span class="n">0</span>,    <span class="a">color</span>=<span class="s">&quot;red&quot;</span>,    <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">1.0</span>,
+         <span class="a">label</span>=<span class="s">&quot;<span class="m">$\Delta T_2 &gt; 0$</span> Confirmed ash&quot;</span>,             <span class="a">label_at</span>=<span class="s">&quot;legend&quot;</span>)
+    <span class="g">rule</span>(<span class="a">x</span>=-<span class="n">0.5</span>, <span class="a">color</span>=<span class="s">&quot;orange&quot;</span>, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">1.2</span>,
+         <span class="a">label</span>=<span class="s">&quot;<span class="m">$\Delta T_2 &gt; -0.5$</span> High ash probability&quot;</span>,   <span class="a">label_at</span>=<span class="s">&quot;legend&quot;</span>)
+    <span class="g">xaxis</span>(<span class="a">start</span>=-<span class="n">2</span>, <span class="a">step</span>=<span class="n">2</span>, <span class="a">decimals</span>=<span class="n">0</span>, <span class="a">label_size</span>=<span class="n">13</span>,
+          <span class="a">label</span>=<span class="s">&quot;<span class="m">$\Delta T_2$</span><span class="x">/n</span>(BT 8.4 - 10.3 <span class="m">$\mu$</span>m)&quot;</span>)
+    <span class="g">yaxis</span>(<span class="a">step</span>=<span class="n">2000</span>, <span class="a">label</span>=<span class="s">&quot;Frequency (pixels)&quot;</span>, <span class="a">label_size</span>=<span class="n">13</span>, <span class="a">grid</span>=<span class="n">true</span>, <span class="a">grid_dash</span>=<span class="s">&quot;dashed&quot;</span>)
+    <span class="g">legend</span>(<span class="a">at</span>=<span class="s">&quot;center-right&quot;</span>, <span class="a">font_size</span>=<span class="n">8</span>)
+    <span class="g">table</span>(<span class="a">at</span>=<span class="s">&quot;top-right&quot;</span>, <span class="a">col_widths</span>=(<span class="n">41</span>,<span class="n">55</span>), <span class="a">decimals</span>=<span class="n">3</span>, <span class="a">label_col</span>=<span class="n">true</span>, <span class="a">font_size</span>=<span class="n">7.5</span>) {
+        <span class="g">row</span>(<span class="s">&quot;Mean&quot;</span>, (b_mean))
+        <span class="g">row</span>(<span class="s">&quot;SD&quot;</span>,   (b_sd))
+        <span class="g">row</span>(<span class="s">&quot;Min&quot;</span>,  (b_min))
+        <span class="g">row</span>(<span class="s">&quot;Max&quot;</span>,  (b_max))
+    }
+}
+<span class="p">text</span>(<span class="s">&quot;Distribution of <span class="m">$\Delta T_2$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">24.20</span> <span class="n">26.75</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="x">/b</span>b)&quot;</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">17.93</span> <span class="n">15.75</span> }
+
+<span class="c">% ——— panel c) ΔT₃ ————————————————————————————————————————————————————</span>
+<span class="g">plot</span>(<span class="a">x</span>=(-<span class="n">10</span>, <span class="n">80</span>), <span class="a">y</span>=(<span class="n">0</span>, <span class="n">9200</span>), <span class="a">box</span>=(<span class="n">33.77</span>, <span class="n">17.35</span>, <span class="n">45.10</span>, <span class="n">26.20</span>), <span class="a">frame</span>=<span class="n">true</span>) {
+    <span class="p">polybar</span>(<span class="r">&amp;c_hist</span>, <span class="a">width</span>=c_width, <span class="a">fill</span>=barra, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>)
+    <span class="g">rule</span>(<span class="a">x</span>=<span class="n">2</span>, <span class="a">color</span>=<span class="s">&quot;green&quot;</span>, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">1.0</span>,
+         <span class="a">label</span>=<span class="s">&quot;<span class="m">$\Delta T_3 &gt; 2$</span> Both&quot;</span>, <span class="a">label_at</span>=<span class="s">&quot;legend&quot;</span>)
+    <span class="g">xaxis</span>(<span class="a">start</span>=-<span class="n">10</span>, <span class="a">step</span>=<span class="n">10</span>, <span class="a">decimals</span>=<span class="n">0</span>, <span class="a">label_size</span>=<span class="n">13</span>,
+          <span class="a">label</span>=<span class="s">&quot;<span class="m">$\Delta T_3$</span><span class="x">/n</span>(BT 3.9 - 10.3 <span class="m">$\mu$</span>m)&quot;</span>)
+    <span class="g">yaxis</span>(<span class="a">step</span>=<span class="n">2000</span>, <span class="a">label</span>=<span class="s">&quot;Frequency (pixels)&quot;</span>, <span class="a">label_size</span>=<span class="n">13</span>, <span class="a">grid</span>=<span class="n">true</span>, <span class="a">grid_dash</span>=<span class="s">&quot;dashed&quot;</span>)
+    <span class="g">legend</span>(<span class="a">at</span>=<span class="s">&quot;center-right&quot;</span>, <span class="a">font_size</span>=<span class="n">8</span>)
+    <span class="g">table</span>(<span class="a">at</span>=<span class="s">&quot;top-right&quot;</span>, <span class="a">col_widths</span>=(<span class="n">41</span>,<span class="n">55</span>), <span class="a">decimals</span>=<span class="n">3</span>, <span class="a">label_col</span>=<span class="n">true</span>, <span class="a">font_size</span>=<span class="n">7.5</span>) {
+        <span class="g">row</span>(<span class="s">&quot;Mean&quot;</span>, (c_mean))
+        <span class="g">row</span>(<span class="s">&quot;SD&quot;</span>,   (c_sd))
+        <span class="g">row</span>(<span class="s">&quot;Min&quot;</span>,  (c_min))
+        <span class="g">row</span>(<span class="s">&quot;Max&quot;</span>,  (c_max))
+    }
+}
+<span class="p">text</span>(<span class="s">&quot;Distribution of <span class="m">$\Delta T_3$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">39.44</span> <span class="n">26.75</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="x">/b</span>c)&quot;</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">33.17</span> <span class="n">15.75</span> }
+
+<span class="c">% ——— panel d) Band 4 ————————————————————————————————————————————————</span>
+<span class="c">% ⚠️ La vista arranca en −0.02 y NO en 0. El umbral (0.002) está casi en el mínimo del</span>
+<span class="c">% dato (0), así que sobre el rango exacto la línea caería pegada al eje. Lo que se mueve</span>
+<span class="c">% es la VISTA, no el dato: `start=0` mantiene las marcas desde 0, y el hueco de la</span>
+<span class="c">% izquierda es solo aire.</span>
+<span class="g">plot</span>(<span class="a">x</span>=(-<span class="n">0.02</span>, <span class="n">0.35</span>), <span class="a">y</span>=(<span class="n">0</span>, <span class="n">42000</span>), <span class="a">box</span>=(<span class="n">10.92</span>,  <span class="n">3.40</span>, <span class="n">22.25</span>, <span class="n">12.25</span>), <span class="a">frame</span>=<span class="n">true</span>) {
+    <span class="p">polybar</span>(<span class="r">&amp;d_hist</span>, <span class="a">width</span>=d_width, <span class="a">fill</span>=barra, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>)
+    <span class="g">rule</span>(<span class="a">x</span>=<span class="n">0.002</span>, <span class="a">color</span>=<span class="s">&quot;green&quot;</span>, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">1.0</span>,
+         <span class="a">label</span>=<span class="s">&quot;Band <span class="m">$4 &gt; 0.002$</span> Both&quot;</span>, <span class="a">label_at</span>=<span class="s">&quot;legend&quot;</span>)
+    <span class="g">xaxis</span>(<span class="a">start</span>=<span class="n">0</span>, <span class="a">step</span>=<span class="n">0.05</span>, <span class="a">decimals</span>=<span class="n">2</span>, <span class="a">label_size</span>=<span class="n">13</span>,
+          <span class="a">label</span>=<span class="s">&quot;Band 4 (1.37 <span class="m">$\mu$</span>m)&quot;</span>)
+    <span class="g">yaxis</span>(<span class="a">step</span>=<span class="n">5000</span>, <span class="a">label</span>=<span class="s">&quot;Frequency (pixels)&quot;</span>, <span class="a">label_size</span>=<span class="n">13</span>, <span class="a">label_gap</span>=<span class="n">40</span>,
+          <span class="a">grid</span>=<span class="n">true</span>, <span class="a">grid_dash</span>=<span class="s">&quot;dashed&quot;</span>)
+    <span class="g">legend</span>(<span class="a">at</span>=<span class="s">&quot;center-right&quot;</span>, <span class="a">font_size</span>=<span class="n">8</span>)
+    <span class="g">table</span>(<span class="a">at</span>=<span class="s">&quot;top-right&quot;</span>, <span class="a">col_widths</span>=(<span class="n">41</span>,<span class="n">55</span>), <span class="a">decimals</span>=<span class="n">3</span>, <span class="a">label_col</span>=<span class="n">true</span>, <span class="a">font_size</span>=<span class="n">7.5</span>) {
+        <span class="g">row</span>(<span class="s">&quot;Mean&quot;</span>, (d_mean))
+        <span class="g">row</span>(<span class="s">&quot;SD&quot;</span>,   (d_sd))
+        <span class="g">row</span>(<span class="s">&quot;Min&quot;</span>,  (d_min))
+        <span class="g">row</span>(<span class="s">&quot;Max&quot;</span>,  (d_max))
+    }
+}
+<span class="p">text</span>(<span class="s">&quot;Distribution of Band 4 (1.37 <span class="m">$\mu$</span>m)&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">16.59</span> <span class="n">12.80</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="x">/b</span>d)&quot;</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">10.32</span>  <span class="n">1.80</span> }
+
+<span class="c">% ——— panel e) Band 13 ———————————————————————————————————————————————</span>
+<span class="g">plot</span>(<span class="a">x</span>=(<span class="n">215</span>, <span class="n">315</span>), <span class="a">y</span>=(<span class="n">0</span>, <span class="n">9600</span>), <span class="a">box</span>=(<span class="n">26.15</span>,  <span class="n">3.40</span>, <span class="n">37.48</span>, <span class="n">12.25</span>), <span class="a">frame</span>=<span class="n">true</span>) {
+    <span class="p">polybar</span>(<span class="r">&amp;e_hist</span>, <span class="a">width</span>=e_width, <span class="a">fill</span>=barra, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>)
+    <span class="g">rule</span>(<span class="a">x</span>=<span class="n">273.15</span>, <span class="a">color</span>=<span class="s">&quot;gold&quot;</span>, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">1.0</span>,
+         <span class="a">label</span>=<span class="s">&quot;Band <span class="m">$13 &lt; 273.15$</span> High ash probability&quot;</span>, <span class="a">label_at</span>=<span class="s">&quot;legend&quot;</span>)
+    <span class="g">xaxis</span>(<span class="a">start</span>=<span class="n">220</span>, <span class="a">step</span>=<span class="n">20</span>, <span class="a">decimals</span>=<span class="n">0</span>, <span class="a">label_size</span>=<span class="n">13</span>,
+          <span class="a">label</span>=<span class="s">&quot;Band 13 (10.3 <span class="m">$\mu$</span>m)&quot;</span>)
+    <span class="g">yaxis</span>(<span class="a">step</span>=<span class="n">2000</span>, <span class="a">label</span>=<span class="s">&quot;Frequency (pixels)&quot;</span>, <span class="a">label_size</span>=<span class="n">13</span>, <span class="a">grid</span>=<span class="n">true</span>, <span class="a">grid_dash</span>=<span class="s">&quot;dashed&quot;</span>)
+    <span class="g">legend</span>(<span class="a">at</span>=<span class="s">&quot;top-left&quot;</span>, <span class="a">font_size</span>=<span class="n">8</span>)
+    <span class="g">table</span>(<span class="a">at</span>=<span class="s">&quot;top-right&quot;</span>, <span class="a">col_widths</span>=(<span class="n">41</span>,<span class="n">55</span>), <span class="a">decimals</span>=<span class="n">3</span>, <span class="a">label_col</span>=<span class="n">true</span>, <span class="a">font_size</span>=<span class="n">7.5</span>) {
+        <span class="g">row</span>(<span class="s">&quot;Mean&quot;</span>, (e_mean))
+        <span class="g">row</span>(<span class="s">&quot;SD&quot;</span>,   (e_sd))
+        <span class="g">row</span>(<span class="s">&quot;Min&quot;</span>,  (e_min))
+        <span class="g">row</span>(<span class="s">&quot;Max&quot;</span>,  (e_max))
+    }
+}
+<span class="p">text</span>(<span class="s">&quot;Distribution of Band 13 (10.3 <span class="m">$\mu$</span>m)&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">31.82</span> <span class="n">12.80</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="x">/b</span>e)&quot;</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>, <span class="a">size</span>=<span class="n">14</span>) { <span class="n">25.55</span>  <span class="n">1.80</span> }</pre></details>
         </div>
       </article>
       <article class="tarjeta">

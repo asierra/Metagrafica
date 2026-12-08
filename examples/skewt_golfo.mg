@@ -19,11 +19,12 @@
 % Datos: NUCAPS-EDR_v3r2_j01_s202608291917469_e202608291918167_c202608292359060.nc,
 % FOR 104 — NOAA-20 CrIS+ATMS, 2026-08-29 19:18Z, 20.63°N 90.48°W, Quality_Flag 0.
 %
-% ⚠ COBERTURA EXCLUSIVA, doble: es el único usuario de `rule` (§13.8) y de
-% `table`/`row` (§13.10) del corpus — si sale, las dos se quedan sin una sola
-% prueba—, y el primer cliente de que un `rule` herede el estilo de su bloque: las
-% diez isobaras salen grises de 0.25 por el `color`/`line_width` de encima, no por
-% argumento propio. Con el binario anterior al 2026-08-30 saldrían negras de 1 pt.
+% ⚠ COBERTURA: es el único `rule` (§13.8) con rótulo AL EJE (`label_at="axis"`) —
+% franck_condon no rotula y ceniza_volcanica rotula a la leyenda—, y el único cliente
+% de que un `rule` herede el estilo de su bloque: las diez isobaras salen grises de
+% 0.25 por el `color`/`line_width` de encima, no por argumento propio. Con el binario
+% anterior al 2026-08-30 saldrían negras de 1 pt. `table`/`row` (§13.10) lo comparte
+% con ceniza_volcanica.
 %
 % El ancho del CROMO (marco, ejes, marcas) va FUERA del `plot` a propósito: ejes y
 % leyenda no heredan el estado del cuerpo, sólo los `rule` (referencia §11). Puesto

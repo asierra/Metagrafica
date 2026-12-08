@@ -21,8 +21,8 @@
 >
 > **Filosofía del proyecto:** dirigido por demanda. Casi todo lo de abajo tiene *cero
 > presión del corpus*; no se construye sin una figura que lo pida (evita especular).
-> Build/test: `make` + `bash test/run.sh check` → **ok=99 … docfail=0 citafail=0 humofail=0**
-> (33 ejemplos × 3 backends; **diez** compuertas,
+> Build/test: `make` + `bash test/run.sh check` → **ok=102 … docfail=0 citafail=0 humofail=0**
+> (34 ejemplos × 3 backends; **diez** compuertas,
 > razonadas una por una en `CLAUDE.md`; la 5ª son 92 pruebas NEGATIVAS en `test/errors/`,
 > ampliadas el 2026-07-28 a los diagnósticos NO fatales con `EXPECT_WARN`/`EXPECT_NO_WARN`;
 > la 6ª vigila que `docs/galeria.html` no quede rancia — la publica GitHub Pages y lleva
@@ -92,7 +92,8 @@ orden de la lista es la ejecución.
      evaluadas, sin rótulo) cubren las dos mitades de §13.8. La decisión del 2026-08-03
      —no construir un ejemplo público a propósito— se sostuvo: la cobertura llegó sola.
      `figure_02` puede entrar igual al corpus cuando se publique el artículo, pero ya no
-     hace falta para la compuerta.
+     hace falta para la compuerta. **Entró el 2026-12-08** como `ceniza_volcanica.mg`,
+     y aportó el único `rule` con `label_at="legend"`.
    - ✅ **Con eso el punto 2 queda COMPLETO.**
 3. **Texto fuera de Latin-1** (§14.4) — ✅ **HECHO 2026-07-20**. Resultó que el techo
    no era la codificación sino el **repertorio de la fuente**: las base-14 SÍ tienen
@@ -358,13 +359,13 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
            los primeros.
         3. **El libro es DOCENTE, no un artículo de investigación**: es la objeción previsible.
            La desarma la Fig. 3 de ceniza, un artículo de investigación con figuras hechas en
-           V3. ✅ **ACEPTADO en *Journal of Applied Volcanology*** (avisó Alejandro el
-           2026-11-24), aún sin fecha ni DOI. Ya se puede citar como *in press*; JOSS acepta
-           «published papers or preprints» y, para lo que aún no es público, que se
-           «demonstrate[d] to the editorial team» (la carta de aceptación). Mejor con DOI: un
-           revisor puede comprobarlo él mismo. ⚠️ Los datos de esa figura siguen
-           CONFIDENCIALES hasta que se publique: el `paper.md` cita el artículo, no muestra la
-           figura.
+           V3. ✅ **PUBLICADO** (2026-12): Jiménez-Escudero et al., *J. Appl. Volcanol.*
+           15:21 (2026), **doi:10.1186/s13617-026-00176-5**, CC BY-NC-ND. Su fuente entró
+           al corpus como **`examples/ceniza_volcanica.mg`** el 2026-12-08, así que un
+           revisor puede compilarla y compararla con la pág. 9 del artículo. ⚠️ Prevenir la
+           pregunta: la impresa pasó por la edición de la revista (otra fuente, letras de
+           panel arriba), así que no es byte a byte la de `mg`; las huellas están en el
+           encabezado del ejemplo.
         4. **Declaración de uso de IA**: OBLIGATORIA, y omitirla «may be considered an ethical
            breach». 321 de 480 commits llevan `Co-Authored-By: Claude`, así que hay que declarar
            herramientas, alcance y que el diseño es humano. La defensa es fuerte (V0 1991, V1

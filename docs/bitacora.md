@@ -5136,3 +5136,29 @@ delante; éstos ocurren al ejecutar, cuando ya no existe, así que la posición 
   lector que no es humano.**
 
 Cadena al cerrar: `ok=99 … humofail=0 (err_ok=92)`, traductor `ok=14`. Ningún golden se movió.
+
+## 2026-12-08 — La figura de ceniza, publicada, entra al corpus
+
+El artículo salió: Jiménez-Escudero et al., *J. Appl. Volcanol.* 15:21 (2026),
+doi:10.1186/s13617-026-00176-5. Con eso cae la confidencialidad de la Fig. 3 y su fuente
+entra como `examples/ceniza_volcanica.mg` + `examples/ceniza_datos.mg` (la salida de
+`hist2mg.py`, byte-idéntica a la de agosto). Se partió de la copia ENTREGADA (la de Dropbox,
+2026-10-19), no de `local/figure_02.mg`, que tenía las desigualdades al revés. El dibujo sale
+byte-idéntico al de la entrega; solo cambió el encabezado.
+
+- 📌 **No entró por cobertura, pero resultó tenerla:** es el único `rule` con
+  `label_at="legend"`. Se supuso cubierto por `skewt_golfo` + `franck_condon` y no lo estaba
+  (uno rotula al eje, el otro no rotula). Y con ella `skewt_golfo` deja de ser «el único
+  usuario de `table`»: se corrigió esa afirmación en su encabezado y en `test/run.sh`.
+- ⚠️ **La figura impresa no es byte a byte la de `mg`.** La pág. 9 del PDF lleva
+  TimesNewRomanPSMT y ninguna LM Math, las letras de panel arriba y otras líneas de umbral:
+  la retocó la edición de la revista sobre el PDF entregado. Que es la nuestra y no el
+  matplotlib previo se ve en tres huellas: «Frequency» (el original decía «Frecuency»), las
+  desigualdades corregidas y la leyenda sin marco con la muestra a la DERECHA, que es un
+  rasgo de MG. Va anotado en el encabezado porque es lo primero que preguntaría un revisor
+  de JOSS que compare.
+- El artículo es CC BY-NC-ND; el fuente es del autor de la figura y va bajo la licencia del
+  repo. Los conteos son datos agregados que ya publica la figura; los 159 `.xlsx` no entran.
+
+Cadena al cerrar: `ok=102 … humofail=0 (err_ok=92)`, traductor `ok=14`. Ningún golden previo
+se movió.
