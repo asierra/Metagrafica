@@ -1,0 +1,62 @@
+# Integración continua: compilar y correr las compuertas en CADA push y PR.
+#
+# Por qué existe: hasta 2026-12 las pruebas solo corrían al etiquetar un release
+# (`release.yml`), o sea que entre dos releases nada en el repo público decía si
+# `main` compilaba. JOSS lo pide explícitamente («tests and CI»), y un colaborador
+# que abre un PR necesita la respuesta sin esperar a que alguien corra `make`.
+#
+# ⚠️ Lo que NO vigila, y por qué: `test/golden` no va en git (se regenera con
+# `capture`), así que en una máquina limpia la compuerta de bytes no tiene contra
+# qué comparar. Por eso aquí se corre `capture` y no `check`. NO queda vacía: las
+# otras nueve compuertas muerden igual (Ghostscript sobre el EPS, la paridad entre
+# los tres backends, las 92 negativas, docs/img, galería, traducción, bloques de
+# doc, citas y humo), y `imgfail` compara contra los SVG PUBLICADOS de `docs/img`,
+# que sí están en git: en la práctica es un golden versionado de dos tercios del
+# corpus. La regresión de bytes del resto sigue siendo trabajo de `check` local.
+#
+# La comparación entre plataformas (Windows/macOS byte a byte contra Linux) se
+# queda en `release.yml`: es cara y solo importa para lo que se reparte.
+name: ci
+
+on:
+  push:
+    branches: ["**"]         # solo ramas: las etiquetas v* las atiende release.yml
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un push nuevo a la misma rama cancela la corrida anterior, que ya no importa.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # flex y zlib para compilar; ghostscript para `psfail` (sin él la compuerta
+      # se omite con aviso, y aquí queremos que muerda); pandoc para el man.
+      # python3 ya viene en la imagen y las herramientas de tools/ que corren las
+      # compuertas usan solo la biblioteca estándar. Sin ffmpeg ni navegador, el
+      # humo del clip paramétrico se omite con aviso; el de simplifica_mg.py y el
+      # de la línea de órdenes sí corren.
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flex zlib1g-dev ghostscript pandoc
+
+      - name: Compilar
+        run: make
+
+      - name: Compuertas (corpus)
+        run: bash test/run.sh capture
+
+      # Lo corre aparte porque `run.sh` no lo incluye (ver CLAUDE.md: «por eso se
+      # pudre»). Sin golden en git, esto comprueba que el corpus V1 se traduzca y
+      # que la traducción compile.
+      - name: Traductor V1→V3
+        run: bash test/run_translator.sh capture

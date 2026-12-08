@@ -354,6 +354,10 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         1. **CI en cada push**: `.github/workflows/` solo tiene `release.yml`, que corre al
            etiquetar. Para un proyecto de un solo autor JOSS pide «tests and CI»: un workflow
            con `make` + `test/run.sh check` (golden: `capture` primero, porque no van en git).
+           ✍️ **Escrito el 2026-12-08** (`.github/workflows/ci.yml`: `make` + `run.sh capture`
+           + traductor, en Ubuntu, en cada push a rama y PR). Probado en un clon limpio: verde,
+           y rojo (`exit 1`) al sabotear un rótulo. Queda empujarlo y ver la primera corrida.
+           **Andamiaje del artículo:** `paper/paper.md` (secciones + notas) y `paper/paper.bib`.
         2. **Uso e issues de gente de fuera**: cero issues y cero PR en GitHub. No es causa de
            rechazo para un solo autor, pero es la «señal positiva fuerte». El taller puede dar
            los primeros.
@@ -368,7 +372,7 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
            encabezado del ejemplo.
         4. **Declaración de uso de IA**: OBLIGATORIA, y omitirla «may be considered an ethical
            breach». 321 de 480 commits llevan `Co-Authored-By: Claude`, así que hay que declarar
-           herramientas, alcance y que el diseño es humano. La defensa es fuerte (V0 1991, V1
+           herramientas, alcance y que el diseño es humano. La defensa es fuerte (V0 1988, V1
            1999–2024, y `docs/bitacora.md` documenta las decisiones), y el blog de JOSS de enero
            de 2026 pone el acento justo ahí, en el diseño y la creatividad humanos.
       - **El artículo** (`paper.md` + `.bib` en el repo). Plantilla de estructura: el de
@@ -399,7 +403,7 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         > Sonnet 5 and Fable 5. Every commit produced with AI assistance carries a
         > `Co-Authored-By` trailer naming the model: 321 of the repository's 480 commits.
         > Earlier history, including the December 2025 refactoring, was developed without
-        > generative AI. That covers MetaGráfica V0 (1991), V1 (1999–2024) and the figures of
+        > generative AI. That covers MetaGráfica V0 (1988), V1 (1999–2024) and the figures of
         > the textbook cited above.
         >
         > **Nature and scope.** The V3 redesign carries out ideas the author recorded in a
