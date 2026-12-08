@@ -107,9 +107,18 @@ $(MANDIR)/mg.1: $(MANDIR)/mg.1.md
 $(MANDIR)/mg.1.pdf: $(MANDIR)/mg.1.md
 	pandoc $< -s -t pdf -o $@
 
-# Lexer V3: src/lexer.l -> src/lexv3.cpp
+# Lexer V3: src/lexer.l -> src/lexv3.cpp. El generado VA EN GIT para que compilar no
+# exija flex. Sin flex, si lexer.l parece más nuevo (un clon puede escribir los dos con
+# horas que no respetan el orden), se usa el generado con un aviso en vez de abortar:
+# quien de verdad editó lexer.l lo verá, y quien solo clonó no se queda sin binario.
+FLEX := $(shell command -v flex 2>/dev/null)
 $(SRCDIR)/lexv3.cpp: $(SRCDIR)/lexer.l
+ifeq ($(FLEX),)
+	@echo "aviso: flex no encontrado; uso el $@ del repositorio (si editaste $<, instala flex)"
+	@touch $@
+else
 	flex -o $@ $<
+endif
 
 # -MMD -MP: el compilador escribe obj/X.d con los headers de los que depende X.cpp,
 # y esos .d se incluyen abajo. Sin esto la regla no tenía NINGUNA dependencia de
@@ -144,23 +153,45 @@ $(BINDIR):
 V3_ENGINE_OBJS = $(addprefix $(OBJDIR)/, Display.o EPSDisplay.o SVGDisplay.o PDFDisplay.o structure.o \
 	matrix.o primitives.o text.o text_parser.o splines.o)
 
+# La ruta de la biblioteca (-DMG_LIBDIR) se HORNEA al compilar, así que el binario tiene
+# que rehacerse cuando cambia LIBDIR. Sin esto, `make && make install PREFIX=~/.local`
+# instalaba un binario que buscaba `include` en /usr/local: en una máquina sin una
+# instalación previa ahí, `include "satellite.mg"` fallaba (ensayo de revisor,
+# 2026-12-08). El sello guarda la ruta y solo se reescribe si cambia, para no relinkar
+# en cada `make`.
+LIBDIR_STAMP = $(OBJDIR)/libdir.stamp
+$(LIBDIR_STAMP): FORCE | $(OBJDIR)
+	@echo '$(LIBDIR)' | cmp -s - $@ || echo '$(LIBDIR)' > $@
+.PHONY: FORCE
+FORCE:
+
 # main.cpp, lexv3.cpp y parserv3.cpp se compilan DIRECTO en este enlace (no pasan por
 # obj/*.o), así que sus headers tienen que estar aquí: no hay un obj/main.o al que
 # colgarle dependencias. Faltaba version.h → cambiar la versión no recompilaba nada
 # y `mg -v` seguía mintiendo hasta un `make clean` (bug encontrado 2026-07-16).
 $(BINDIR)/mg$(EXE): $(SRCDIR)/main.cpp $(SRCDIR)/lexv3.cpp $(SRCDIR)/parserv3.cpp $(V3_ENGINE_OBJS) $(HARU_LIB) \
               $(INCDIR)/ast.h $(INCDIR)/tokens.h $(INCDIR)/parserv3.h $(INCDIR)/version.h \
-              $(INCDIR)/structures.h $(INCDIR)/EPSDisplay.h $(INCDIR)/PDFDisplay.h $(INCDIR)/SVGDisplay.h | $(BINDIR)
+              $(INCDIR)/structures.h $(INCDIR)/EPSDisplay.h $(INCDIR)/PDFDisplay.h $(INCDIR)/SVGDisplay.h \
+              $(LIBDIR_STAMP) | $(BINDIR)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $(SRCDIR)/main.cpp $(SRCDIR)/lexv3.cpp $(SRCDIR)/parserv3.cpp $(V3_ENGINE_OBJS) -o $@ -L$(OBJDIR)/haru -lharu $(LDFLAGS) $(LIBS) -lz
 
 # Alias histórico: v3test == mg (mismo compilador V3).
 v3test: $(BINDIR)/mg$(EXE) | $(BINDIR)
 	cp -f $(BINDIR)/mg$(EXE) $(BINDIR)/v3test$(EXE)
 
-install: $(BINDIR)/mg$(EXE) $(MANDIR)/mg.1
-	install -d $(PREFIX)/bin ${MANPREFIX}/man1
+# Sin pandoc no hay man/mg.1, e `install` lo exigía (Error 127) aunque `make` lo trata
+# como opcional: se instala todo lo demás y se avisa.
+ifeq ($(PANDOC),)
+INSTALL_MAN = @echo "aviso: pandoc no encontrado; se instala todo salvo la página de manual"
+else
+INSTALL_MAN = install -d ${MANPREFIX}/man1 && install -m 644 $(MANDIR)/mg.1 ${MANPREFIX}/man1/
+install: $(MANDIR)/mg.1
+endif
+
+install: $(BINDIR)/mg$(EXE)
+	install -d $(PREFIX)/bin
 	install -m 755 $(BINDIR)/mg $(PREFIX)/bin
-	install $(MANDIR)/mg.1 ${MANPREFIX}/man1/
+	$(INSTALL_MAN)
 	install -d $(LIBDIR)
 	install -m 644 lib/*.mg $(LIBDIR)
 	install -d $(DATADIR)/examples
@@ -177,7 +208,7 @@ install: $(BINDIR)/mg$(EXE) $(MANDIR)/mg.1
 
 uninstall:
 	rm $(PREFIX)/bin/mg
-	rm ${MANPREFIX}/man1/mg.1
+	rm -f ${MANPREFIX}/man1/mg.1
 	rm -f $(LIBDIR)/*.mg
 	-rmdir $(LIBDIR)
 	rm -f $(DATADIR)/examples/*.mg
@@ -192,8 +223,10 @@ uninstall:
 	-rmdir $(DOCDIR)/img
 	-rmdir $(DOCDIR)
 
+# NO borra src/lexv3.cpp: está en git, y borrarlo dejaba el árbol sucio y sin forma de
+# recompilar a quien no tiene flex. Para regenerarlo: `touch src/lexer.l && make`.
 clean:
-	rm -rf obj obj-win $(BINDIR) $(MANDIR)/mg.1 $(SRCDIR)/lexv3.cpp
+	rm -rf obj obj-win $(BINDIR) $(MANDIR)/mg.1
 # Dependencias de headers: AUTOMÁTICAS (los obj/*.d que genera -MMD, ver arriba).
 # Sustituyen a la lista que mantenía `makedepend` aquí abajo, que se había podrido:
 # decía que EPSDisplay.o depende de font_cmmi.h y NO de font_lmmath_eps.h, que es

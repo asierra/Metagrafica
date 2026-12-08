@@ -5162,3 +5162,35 @@ byte-idéntico al de la entrega; solo cambió el encabezado.
 
 Cadena al cerrar: `ok=102 … humofail=0 (err_ok=92)`, traductor `ok=14`. Ningún golden previo
 se movió.
+
+## 2026-12-08 (bis) — Ensayo de revisor: lo que se rompe en un clon limpio
+
+Clon nuevo, README al pie de la letra, primero SIN `flex`, `pandoc` ni `gs`, como haría un
+revisor de JOSS o un usuario nuevo. `make`, el *Quick start* y `mg -h`/`-v` salieron bien.
+Se rompían cinco cosas, ninguna visible desde el árbol de trabajo de siempre:
+
+1. **`test/run.sh check` daba `ok=0 fail=102`**, porque los goldens no van en git; y era
+   justo lo que decía `CONTRIBUTING.md`, que además seguía en «cinco compuertas, `ok=66`».
+   Ahora `check` sin goldens se detiene (exit 2) y manda a `capture`; CONTRIBUTING y los
+   dos README dicen que la primera corrida es `capture`.
+2. **`make install` sin `pandoc` fallaba** (Error 127) aunque `make` trata el man como
+   opcional. Ahora instala todo lo demás y avisa.
+3. **`make install PREFIX=~/.local` instalaba un binario que buscaba `lib/` en
+   `/usr/local`**: la ruta se hornea con `-DMG_LIBDIR` y `install` no recompilaba. Aquí no
+   se veía porque hay una instalación vieja en `/usr/local`, que enmascaraba el fallo.
+   Ahora un sello (`obj/libdir.stamp`) guarda la ruta y el binario depende de él; solo se
+   reescribe si cambia, así que dos `make` seguidos no relinkan (medido con el mtime).
+   📌 El sello tiene que DEFINIRSE antes de la regla de `bin/mg`: make expande los
+   prerequisitos al leer la regla, y en el primer intento la variable llegaba vacía.
+4. **`make clean` borraba `src/lexv3.cpp`, que está en git**: árbol sucio, y sin `flex` ya
+   no había forma de recompilar. Ya no lo borra, y sin `flex` la regla del lexer usa el
+   generado con un aviso en vez de abortar (un clon puede dejar `lexer.l` con hora más nueva).
+5. Los README decían «24 figuras, 90 ms»: hoy son 34 y unos 0.15 s (SVG 0.13, EPS 0.12,
+   PDF 0.21 s, medido).
+
+📌 **Por qué ninguna compuerta lo veía:** todas corren en un árbol que ya tiene goldens,
+`flex`, `pandoc` y una instalación previa. El CI nuevo cubre ahora el clon limpio con
+`capture`, pero no `make install`; eso solo lo vio el ensayo.
+
+Cadena al cerrar: `ok=102 … humofail=0 (err_ok=92)`, traductor `ok=14`, `.exe` cruzado
+compila. Ningún golden se movió.

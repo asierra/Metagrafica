@@ -195,6 +195,23 @@ if [ ! -x "$MG" ]; then
     exit 2
 fi
 
+# Los goldens NO van en git, así que en un clon nuevo `check` no tiene contra qué
+# comparar y reportaba `ok=0 fail=102`: lo primero que vería un revisor de JOSS
+# siguiendo CONTRIBUTING.md (ensayo de revisor, 2026-12-08). Mejor decirlo.
+if [ "$MODE" = "check" ] && ! ls "$GOLD"/*.svg >/dev/null 2>&1; then
+    cat >&2 <<EOF
+No golden files in test/golden/ — they are not kept in git.
+On a fresh clone, run instead:
+
+    bash test/run.sh capture
+
+It runs every gate except the byte comparison (Ghostscript, backend parity,
+negative tests, published images, docs…) and stores the goldens, so later
+'check' runs can compare against them.
+EOF
+    exit 2
+fi
+
 # img_source <nombre> -> imprime el .mg fuente de docs/img/<nombre>.svg, o nada.
 img_source() {
     if   [ -f "$EXDIR/$1.mg" ];   then echo "$EXDIR/$1.mg"

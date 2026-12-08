@@ -216,7 +216,7 @@ estadística ni interactividad. Si tu figura es una vista de un conjunto de dato
 **TikZ** es el vecino de verdad: también declarativo, también figura-como-código, mismo
 público. Además ya está instalado en cualquier sistema TeX y tiene una década de paquetes que
 MG nunca va a tener. Lo que MG ofrece a cambio es que no arrastra LaTeX —el corpus completo,
-24 figuras, compila en **90 ms**—, que un mismo fuente produce EPS, SVG *y* PDF, y que una
+34 figuras, compila en **unos 0.15 s**—, que un mismo fuente produce EPS, SVG *y* PDF, y que una
 figura es un documento autónomo y no un fragmento de un artículo.
 
 MG es para el tercer caso: **sabes exactamente cómo tiene que ser la figura, y la necesitas
@@ -228,6 +228,17 @@ aparato, una curva que se deduce de una fórmula en vez de medirse en pantalla.
 ```bash
 make                 # compila bin/mg y la página de manual
 sudo make install    # opcional: deja mg en el PATH
+```
+
+Sin permisos de root, `make install PREFIX=~/.local` funciona igual: el binario se recompila
+para que `include` busque la biblioteca bajo ese prefijo.
+
+Para comprobar que todo funciona, corre las compuertas de pruebas. Los goldens no van en git,
+así que en un clon nuevo la primera corrida es `capture` (detalles en
+[`CONTRIBUTING.md`](CONTRIBUTING.md)):
+
+```bash
+bash test/run.sh capture
 ```
 
 ### Windows

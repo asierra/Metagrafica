@@ -24,23 +24,37 @@ A C++14 compiler (`clang++` or `g++`), GNU `make` and **zlib**. libharu is vendo
 `third_party/`. `flex` is needed only if you modify `src/lexer.l`; `pandoc` only for the man
 page. The build must stay **warning-free** under `-Wall -Wpedantic -Wsuggest-override`.
 
-## Test — five gates, all of them green
+## Test — ten gates, all of them green
+
+**On a fresh clone, start with `capture`:** goldens are not kept in git, so there is
+nothing for `check` to compare against yet (it says so and stops).
 
 ```bash
-bash test/run.sh check
-# ok=66 fail=0 error=0 psfail=0 c3fail=0 imgfail=0 errfail=0 (err_ok=31)
+bash test/run.sh capture   # first time: every gate except the byte comparison
+bash test/run.sh check     # from then on
+# ok=102 fail=0 error=0 psfail=0 c3fail=0 imgfail=0 errfail=0 galfail=0 trfail=0 docfail=0 citafail=0 humofail=0
+bash test/run_translator.sh check   # the V1→V3 translator (capture first, likewise)
 ```
 
-Every change must leave that line green. The five gates catch different classes, and a
-change is not verified until you know **which** gate would have caught your bug:
+The same runs in CI on every push. Every change must leave that line green. The gates
+catch different classes, and a change is not verified until you know **which** gate would
+have caught your bug:
 
 | gate | catches |
 |---|---|
 | golden bytes (EPS/SVG/PDF) | regressions in output |
 | `psfail` | Ghostscript over the EPS — prologue bugs a byte-stable golden cannot see |
-| `c3fail` | backend parity — what one backend silently omits |
+| `c3fail` | backend parity — what one backend silently omits (text, arcs, gradients, faces) |
 | `imgfail` | `docs/img/*.svg` (published output) gone stale |
 | `errfail` | **negative tests**: `test/errors/*.mg`, which must fail, with the right message |
+| `galfail` | the gallery pages (and the agent's Modelfile) gone stale |
+| `trfail` | the English reference behind the Spanish one it was translated from |
+| `docfail` | code blocks in the reference that no longer compile |
+| `citafail` | code the docs quote that no longer matches the file it quotes |
+| `humofail` | auxiliary tools in `tools/` that broke without anyone running them |
+
+Gates that need an external tool (`gs`, `python3`, `ffmpeg`) are skipped with a warning
+when it is missing. The reasoning behind each one is in `CLAUDE.md`.
 
 - `bash test/run.sh capture` re-blesses the goldens. Only after you have **looked at** the
   render and confirmed the change is the one you wanted. Goldens are not in git.
