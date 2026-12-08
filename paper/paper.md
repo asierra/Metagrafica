@@ -100,6 +100,13 @@ La evidencia de uso (la compuerta que tumbó a hpsatviews):
 - Tres libros de texto en español (1991, 2003, 2006) cuyos agradecimientos nombran
   MetaGráfica [@delapena_1991_imq; @delapena_2003_problemas; @delapena_2006_imq]:
   35 años de uso continuo en publicaciones.
+- El uso en investigación arranca con V0: las figuras de @garduno_1988_longwave
+  (*Atmósfera*, 1988, CCA-UNAM) se hicieron con ella. Así la evidencia de investigación
+  abre y cierra la historia: un artículo de 1988 con V0 y uno de 2026 con V3.
+  Sus agradecimientos (p. 171) lo respaldan: «assistance in the programming, laser
+  grafication and numerical computations». «Laser grafication» es justo lo que hacía V0
+  (controlar la memoria de una láser HP); la conexión con MetaGráfica conviene explicarla
+  en una línea, porque el agradecimiento no nombra el programa.
 - Uso docente: figuras para un curso (elevacion_solar, reflectancia_vegetacion,
   multietapa).
 - Si el taller da usuarios o issues externos antes de enviar, van aquí.
