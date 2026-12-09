@@ -346,7 +346,7 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         - *Quantum Mechanics*, Cetto y de la Peña (Cambridge UP, 2025,
           DOI 10.1017/9781009679633), cuyos agradecimientos dicen *«… Alejandro Aguilar Sierra,
           who generously shared his Metagráfica program to draw the figures»*. Es adopción
-          EXTERNA. Se hizo con V1, pero V1 es este mismo repo (`v1-legacy`), y el corpus
+          EXTERNA. Se hizo con la versión 2, que es este mismo repo (rama `v1-legacy`), y el corpus
           reproduce figuras de esa edición con su número.
         - Repo público desde 2024-02, licencia, `CONTRIBUTING.md`, versiones etiquetadas, doc
           bilingüe y diez compuertas de pruebas.
@@ -372,8 +372,8 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
            encabezado del ejemplo.
         4. **Declaración de uso de IA**: OBLIGATORIA, y omitirla «may be considered an ethical
            breach». 321 de 480 commits llevan `Co-Authored-By: Claude`, así que hay que declarar
-           herramientas, alcance y que el diseño es humano. La defensa es fuerte (V0 1988, V1
-           1999–2024, y `docs/bitacora.md` documenta las decisiones), y el blog de JOSS de enero
+           herramientas, alcance y que el diseño es humano. La defensa es fuerte (versión 0 de 1988, versiones 1 y 2 de
+           1991–2024, y `docs/bitacora.md` documenta las decisiones), y el blog de JOSS de enero
            de 2026 pone el acento justo ahí, en el diseño y la creatividad humanos.
       - **El artículo** (`paper.md` + `.bib` en el repo). Plantilla de estructura: el de
         svgdigitizer que Alejandro revisó (`../svgdigitizer`, rama `paper`, ~1650 palabras):
@@ -403,7 +403,7 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         > Sonnet 5 and Fable 5. Every commit produced with AI assistance carries a
         > `Co-Authored-By` trailer naming the model: 321 of the repository's 480 commits.
         > Earlier history, including the December 2025 refactoring, was developed without
-        > generative AI. That covers MetaGráfica V0 (1988), V1 (1999–2024) and the figures of
+        > generative AI. That covers MetaGráfica versions 0 (1988), 1 (1991) and 2 (1999–2024) and the figures of
         > the textbook cited above.
         >
         > **Nature and scope.** The V3 redesign carries out ideas the author recorded in a

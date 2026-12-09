@@ -18,7 +18,7 @@ affiliations:
   - name: Universidad Nacional Autónoma de México, Mexico City, Mexico
     index: 1
     ror: 01tmp8f25
-date: PENDIENTE
+date: 8 December 2026  # provisional: se pone la fecha real al enviar a JOSS
 bibliography: paper.bib
 ---
 
@@ -64,13 +64,17 @@ pregunta explícitamente: «build vs. contribute»).
 - Asymptote [@bowman_2008_asymptote] y TikZ/PGF [@tantau_tikz]: atados a TeX.
 - matplotlib [@hunter_2007_matplotlib]: orientado a datos, imperativo; la Fig. 3 de ceniza
   se portó de matplotlib a MetaGráfica (ver Research Impact).
-- La continuidad histórica: V0 de 1988 (Pascal + ensamblador, control directo de una
-  láser HP), publicada en Ciencias en 1991 [@aguilarsierra_1991_metagrafic]; la línea
-  de dos letras usada en tres libros [@delapena_1991_imq; @delapena_2003_problemas;
-  @delapena_2006_imq]; V3 actual.
-  ⚠️ Ojo con la numeración: structures.h cuenta V1 = 1991 (C) y V2 = 1999–2024 (C++),
-  mientras que el repo llama «V1» a toda la gramática de dos letras (rama v1-legacy).
-  El paper debe usar UNA de las dos.
+- La continuidad histórica, con la numeración del README (0/1/2/3; el número mayor cambia
+  cuando cambia lo que ve el usuario —lenguaje o salida—, no la implementación):
+  versión 0 de 1988 (Pascal + ensamblador, control directo de una láser HP), documentada
+  en Ciencias en 1991 [@aguilarsierra_1991_metagrafic]; versión 1 de 1991 (C), que estrena
+  la gramática de dos letras con cambios motivados por el libro de De la Peña —el código
+  de la 0 no es compatible con ella—; versión 2 de 1999–2024 (C++, EPS), misma gramática.
+  Las versiones 1 y 2 hicieron las figuras de los libros [@delapena_1991_imq;
+  @delapena_2003_problemas; @delapena_2006_imq; @cetto_2025_quantum]; versión 3 (2026): gramática nueva y salida EPS/SVG/PDF.
+  La reimplementación de 2024 (`v2024.37-beta`) sigue siendo versión 2: el lenguaje no
+  cambió. Si se menciona la rama `v1-legacy`, aclarar que conserva la versión 2 («V1» es
+  el nombre interno de la gramática de dos letras, no de una versión del programa).
 -->
 
 # Software Design
@@ -92,7 +96,7 @@ Las decisiones de arquitectura y sus compromisos:
 <!--
 La evidencia de uso (la compuerta que tumbó a hpsatviews):
 - *Quantum Mechanics* (Cambridge UP, 2025) [@cetto_2025_quantum]: los agradecimientos
-  nombran MetaGráfica; adopción EXTERNA, hecha con V1. El corpus reproduce figuras de esa
+  nombran MetaGráfica; adopción EXTERNA, hecha con la versión 2. El corpus reproduce figuras de esa
   edición con su número (fig2-1, fig4-4, fig6-4…).
 - Fig. 3 de @jimenezescudero_2026_ash, hecha con V3; su fuente está en
   `examples/ceniza_volcanica.mg`. ⚠️ Avisar en una línea que la impresa pasó por la edición
