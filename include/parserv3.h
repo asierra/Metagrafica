@@ -9,7 +9,10 @@
 // Compila código fuente V3 (ya leído en memoria) a un árbol MetaGrafica listo
 // para draw(Display&). El llamador es dueño del puntero devuelto (igual que
 // Parser::parse() en el front-end V1, ya retirado del build).
-MetaGrafica *buildFromSource(const std::string &src);
+// `archivo` es el nombre con que los mensajes citan el documento principal
+// (`fig.mg:4:8`); tiene que vivir todo el programa —main pasa argv[1]—, porque el
+// AST guarda el puntero para los errores de evaluación.
+MetaGrafica *buildFromSource(const std::string &src, const char *archivo = "");
 
 // Directorio del archivo principal: usado por include "..." (§15) para resolver
 // rutas relativas. Vive en parserv3.cpp; el entry point (main.cpp) lo fija antes

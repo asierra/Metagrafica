@@ -5194,3 +5194,31 @@ Se rompían cinco cosas, ninguna visible desde el árbol de trabajo de siempre:
 
 Cadena al cerrar: `ok=102 … humofail=0 (err_ok=92)`, traductor `ok=14`, `.exe` cruzado
 compila. Ningún golden se movió.
+
+## 2026-12-08 (ter) — Dos mensajes que no orientaban, y el archivo principal con nombre
+
+Siguiendo la línea de noviembre (un usuario nuevo no recibe silencio ni un mensaje que no
+diga cómo arreglarlo), dos de `PENDIENTES.md`:
+
+1. **`&trayecto` fuera de su sitio.** `dot(2, &p)` —lo natural es poner el radio primero—,
+   `polyline { 0 0  &p }` y `polyline(color="red", &p)` daban «se esperaba una expresión
+   (número, variable, '(' o '['), pero se encontró '&'», que no dice que basta con mover el
+   trayecto. Ahora `parseAtom` tiene un caso para `&` con la regla de la referencia: va
+   como PRIMER argumento, con el resto nombrado detrás. Y `q = &p`, donde esa pista no
+   encaja (no hay argumentos), dice que un trayecto se nombra con `path`.
+2. **`[10,20,30][1]`** caía como sentencia nueva con «se esperaba un comando, asignación,
+   struct o '{'», sin nombrar las listas. Ahora, si tras el `]` de un literal viene un `[`
+   PEGADO, el error lo dice y da la forma con variable. 📌 Solo el pegado: separados por un
+   espacio son dos términos —dos puntos `[x,y]` seguidos en un bloque de coordenadas— y
+   eso lo fija un `EXPECT_NO_WARN` (`lista_seguida_legitima.mg`).
+
+Y uno más: **el archivo principal se nombra en los mensajes** (`fig.mg:4:8`), como ya hacía
+un include. Era la forma que pide un editor para saltar a la línea, y ahora los dos casos se
+leen igual. El nombre entra por `buildFromSource(src, archivo)` y no tocando el global del
+lexer desde `main`. `EXPECT_AT` se exige ahora como `caso.mg:l:c:`, así que la compuerta
+`errfail` vigila también esto: con el binario anterior, 25 fixtures fallaban.
+
+Las cuatro pruebas nuevas fallan con el binario anterior y pasan con el nuevo (verificado con
+`git stash` del parser). §14 de la referencia, en los dos idiomas, describía el formato
+viejo; se actualizó y se re-selló la inglesa. Cadena al cerrar: `ok=102 … humofail=0
+(err_ok=97)`, traductor `ok=14`. Ningún golden se movió: los mensajes van a stderr.

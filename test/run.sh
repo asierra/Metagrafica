@@ -734,6 +734,11 @@ fi
 #     % EXPECT: <fragmento que debe aparecer en stderr>
 #     % EXPECT_AT: <línea>:<columna>     (opcional)
 #
+# EXPECT_AT se refiere al propio fixture y se exige CON su nombre —`caso.mg:4:8:`—,
+# así que también vigila que el archivo principal se nombre (2026-12-08; antes salía
+# `4:8` a secas y solo un include llevaba su ruta). Un error dentro de un include se
+# fija con su ruta en el EXPECT, como hace include_linea.
+#
 # ...o, para un diagnóstico NO fatal (`warn`, que imprime y sigue):
 #     % EXPECT_WARN: <fragmento que debe aparecer en stderr>
 #
@@ -850,8 +855,8 @@ for case in "$ERRDIR"/*.mg; do
         echo "ERRFAIL $name (falló, pero sin decir «$want»)"
         echo "        dijo: $(head -1 "$errtmp/stderr")"
         errfail_count=$((errfail_count + 1))
-    elif [ -n "$want_at" ] && ! grep -qF " $want_at:" "$errtmp/stderr"; then
-        echo "ERRFAIL $name (mensaje correcto pero no señala $want_at)"
+    elif [ -n "$want_at" ] && ! grep -qF " $name.mg:$want_at:" "$errtmp/stderr"; then
+        echo "ERRFAIL $name (mensaje correcto pero no señala $name.mg:$want_at)"
         echo "        dijo: $(head -1 "$errtmp/stderr")"
         errfail_count=$((errfail_count + 1))
     elif [ -e "$errtmp/$out" ]; then

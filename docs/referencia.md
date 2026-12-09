@@ -1229,15 +1229,16 @@ carácter sin glifo (se descarta) o una figura cuyo dibujo entero quedó fuera d
 ([§15](#15-errores-comunes)) — ahí no hay nada que corregir por el compilador, pero sí algo
 que mirar.
 
-Los errores dicen dónde, como `línea:columna`. Si el tropiezo está en un archivo incluido,
-va delante su ruta (`lib/mia.mg:2:9`). En los errores de **evaluación** —una variable sin
+Los errores dicen dónde, como `archivo:línea:columna`: el archivo principal con el nombre que
+le diste en la línea de órdenes (`fig.mg:4:8`), y uno incluido con su ruta (`lib/mia.mg:2:9`).
+Es la forma que un editor sabe seguir hasta la línea. En los errores de **evaluación** —una variable sin
 definir, una raíz de un negativo— la posición es la del **inicio de la sentencia** que se
 estaba ejecutando, no la del término culpable. Si ocurre dentro de una `struct` o de un
 `path`, se añade desde dónde se llamó o se usó:
 
 ```
 Error de evaluación en lib/mia.mg:3:3: variable no definida: radio
-  en la struct Marca, llamada desde 5:1
+  en la struct Marca, llamada desde fig.mg:5:1
 ```
 
 Eso es deliberado: **un documento inconsistente no debe producir salida**. En una figura
@@ -1248,7 +1249,7 @@ salta es `ln: argumento no positivo`.
 **Compilar por partes.** `exit`, en una línea al **nivel superior** del archivo, detiene ahí
 la lectura: lo que sigue se ignora, incluidos sus errores de sintaxis. Sirve para levantar
 una figura por etapas sin comentar el resto ni mantener copias. Cada vez que corta, el
-compilador avisa en qué línea (y de qué archivo, si es uno incluido), para que un `exit`
+compilador avisa en qué línea y de qué archivo, para que un `exit`
 olvidado no deje una figura incompleta sin que lo notes.
 
 ```octave

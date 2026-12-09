@@ -65,7 +65,7 @@ desincronizar):
 
 ```mg
 % EXPECT: profundidad de recursión excedida
-% EXPECT_AT: 4:1          <- opcional: línea:columna a la que debe señalar
+% EXPECT_AT: 4:1          <- opcional: línea:columna a la que debe señalar (se exige como `caso.mg:4:1:`)
 ```
 
 Se exigen tres cosas, y cada una caza algo distinto:

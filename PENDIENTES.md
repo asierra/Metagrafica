@@ -1311,7 +1311,12 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
 > lenguaje, no de una construcción; y MG ya eligió por escrito el camino opuesto. Queda
 > anotado como **decisión y no como omisión**, porque va a volver a aparecer.
 
-- [ ] 🐞 **`&path` solo se reconoce como PRIMER argumento de una primitiva** (hallado
+- [ ] 🐞 **`&path` solo se reconoce como PRIMER argumento de una primitiva** — ✅ **el
+      MENSAJE se arregló el 2026-12-08**: un `&` donde va un número dice ya que el trayecto
+      va como primer argumento (`test/errors/path_segundo_argumento.mg`,
+      `path_en_bloque_coords.mg`), y `q = &p` dice que se nombra con `path`
+      (`path_asignado_sin_path.mg`). Sigue abierta la otra salida, ACEPTARLO en cualquier
+      posición, sin prisa: la regla ya se explica sola. (Hallado
       2026-07-21 con `parabolic`). `dot(&p, size=2)` y `marker(&p, shape="x")` funcionan;
       `dot(2, &p)` (radio primero) y `dot(...) { &p }` (path en el bloque de coordenadas)
       NO. Dos asperezas: (a) `startsPathExpr` solo mira el primer arg, así que el path debe ir
@@ -1375,7 +1380,11 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
       (`#`, `//`, `;`) — «¿comentario? en MG empiezan con `%`». Misma familia que los demás
       «el mensaje no orienta» de esta sección y que la mejora del bloque huérfano del 2026-07-28: el mensaje que nombra la
       corrección vale el doble del que solo localiza el fallo.
-- [ ] 🐞 **Un literal de lista no se puede indexar**: `[10,20,30][1]` es error de sintaxis
+- [x] ~~🐞 **Un literal de lista no se puede indexar**~~ — **el MENSAJE, CERRADO 2026-12-08**:
+      con el `[` pegado dice «una lista literal no se puede indexar; guárdala en una
+      variable…» (`test/errors/lista_literal_indexada.mg`; separado por un espacio sigue
+      siendo otro término, `lista_seguida_legitima.mg`). Permitirlo queda sin pedir.
+      Texto original: `[10,20,30][1]` es error de sintaxis
       («se esperaba un comando… pero se encontró `[`»), y también dentro de un bloque de
       coordenadas. Hay que pasar por una variable (`xs = [10,20,30]` y luego `xs[i]`), que
       sí funciona, igual que el índice fuera de rango, que da error claro. Puede haber una
@@ -1423,11 +1432,9 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
       falta *definir en spec* si transforma solo el ancla o los glifos.
 - [ ] **Ventanas anidadas §16** — desbloquea `axis(edge=)` suelto y paneles reales.
 - [ ] **`transpose` §9** (`plan_transpose.md`, reposando) — falta 2º ejemplo + orientación.
-- [ ] 🐞 **Error: el archivo PRINCIPAL no se nombra** (era «falta el ARCHIVO, no la columna»,
-      medido 2026-07-22). **Lo grave se cerró el 2026-11-26 y 29:** en un `include`, los
-      errores léxicos, de sintaxis y de evaluación llevan ya su ruta. En el principal sale
-      `línea:columna` a secas. Queda decidir si ahí también va el nombre, que es lo que
-      pediría un editor o un IDE.
+- [x] ~~🐞 **Error: el archivo PRINCIPAL no se nombra**~~ — **CERRADO 2026-12-08.** Los
+      mensajes dicen `fig.mg:4:8`, con el nombre tal como se tecleó, igual que un include
+      lleva su ruta. Lo vigila `EXPECT_AT`, que el harness exige ahora como `caso.mg:l:c:`.
 
 ---
 

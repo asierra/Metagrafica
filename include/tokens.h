@@ -13,8 +13,9 @@ typedef union {
 extern YYSTYPE yylval;
 extern int yytokline, yytokcol;
 
-// Ruta del `include` que se está leyendo; "" en el archivo principal. La fija
-// parseFile y la usan los mensajes de error léxicos y de sintaxis.
+// Archivo que se está leyendo: el principal tal como se tecleó (lo fija
+// buildFromSource) o la ruta del `include` (la fija parseFile). La citan los
+// mensajes de error léxicos, de sintaxis y —vía SrcPos— de evaluación.
 extern const char *yyarchivo;
 
 // Valores > 255 (convención flex/bison): no chocan con eventuales tokens de un

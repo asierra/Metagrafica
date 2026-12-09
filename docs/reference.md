@@ -1200,15 +1200,16 @@ an odd count of coordinates end compilation with code 1. **Non-fatal warnings** 
 entire drawing landed off the canvas ([§15](#15-common-mistakes)) — there the compiler has nothing to fix,
 but you do have something to look at.
 
-Errors say where, as `line:column`. If the stumble is in an included file, its path comes first
-(`lib/mine.mg:2:9`). For **evaluation** errors —an undefined variable, the square root of a
+Errors say where, as `file:line:column`: the main file under the name you gave it on the command
+line (`fig.mg:4:8`), and an included one with its path (`lib/mine.mg:2:9`). That is the form an
+editor knows how to follow to the line. For **evaluation** errors —an undefined variable, the square root of a
 negative number— the position is where the **statement** being executed **starts**, not the
 offending term. Inside a `struct` or a `path`, the message adds where it was called or used from
 (the compiler's messages are in Spanish):
 
 ```
 Error de evaluación en lib/mine.mg:3:3: variable no definida: radius
-  en la struct Mark, llamada desde 5:1
+  en la struct Mark, llamada desde fig.mg:5:1
 ```
 
 This is deliberate: **an inconsistent document should produce no output**. In a figure derived from
@@ -1217,8 +1218,8 @@ its turning point cease to exist, and what pops up is `ln: non-positive argument
 
 **Compile in parts.** `exit`, on a line at the **top level** of the file, stops reading there: what follows
 is ignored, including its syntax errors. It serves to raise a figure in stages without commenting out the
-rest or keeping copies. Every time it stops, the compiler warns you at which line (and of which
-file, if it is an included one), so a forgotten `exit` doesn't leave an incomplete figure without
+rest or keeping copies. Every time it stops, the compiler warns you at which line and of which
+file, so a forgotten `exit` doesn't leave an incomplete figure without
 you noticing.
 
 ```octave
@@ -1383,4 +1384,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ bf0c43186b68b1c769a22ef252decfa92e30635f -->
+<!-- translated-from: referencia.md @ ecaec127cd229e3a48a8d024415827e7336756a7 -->

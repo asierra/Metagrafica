@@ -169,7 +169,8 @@ int main(int argc, char **argv) {
   size_t slash = inname.find_last_of('/');
   if (slash != std::string::npos) g_baseDir = inname.substr(0, slash);
 
-  std::unique_ptr<MetaGrafica> mg(buildFromSource(ss.str()));
+  // El nombre va tal como se tecleó: los mensajes lo citan (`fig.mg:4:8`).
+  std::unique_ptr<MetaGrafica> mg(buildFromSource(ss.str(), argv[1]));
 
   // Sin argumento de salida: el basename del .mg con la extensión del default.
   if (outname.empty()) {

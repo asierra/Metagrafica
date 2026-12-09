@@ -150,8 +150,9 @@ static std::string describeTok(const Tok &t) {
   }
 }
 
-// Posición para los mensajes: "2:9" en el archivo principal y "ruta:2:9" en un
-// incluido, donde la línea sola no dice en cuál de los archivos buscarla.
+// Posición para los mensajes: "archivo:2:9", con el principal tal como se tecleó y
+// un incluido con su ruta. Sin nombre (buildFromSource llamado sin archivo) queda
+// "2:9" a secas.
 std::string lugar(const SrcPos &p) {
   std::string s = std::to_string(p.line) + ":" + std::to_string(p.col);
   return *p.file ? std::string(p.file) + ":" + s : s;
@@ -248,7 +249,19 @@ static ExprPtr parseAtom(Lexer &lx) {
         arr->elems.push_back(parseExpression(lx));
         while (lx.accept(T_COMMA)) arr->elems.push_back(parseExpression(lx));
       }
+      const Tok cierre = lx.peek();
       if (!lx.accept(T_RBRACKET)) parseError(lx, "']'");
+      // `[10,20,30][1]`: indexar un literal no existe —solo se indexa un nombre—, y sin
+      // esto el `[` pegado caía como sentencia nueva con «se esperaba un comando», que no
+      // nombra las listas. Solo el `[` PEGADO: separado por un espacio es un término
+      // aparte (dos puntos seguidos en un bloque de coordenadas).
+      const Tok &sig = lx.peek();
+      if (sig.type == T_LBRACKET && sig.line == cierre.line && sig.col == cierre.col + 1) {
+        std::fprintf(stderr, "Error de sintaxis en %s: una lista literal no se puede "
+                     "indexar; guárdala en una variable y indexa el nombre: "
+                     "xs = [10, 20, 30] y luego xs[1]\n", lugar(sig.line, sig.col).c_str());
+        std::exit(1);
+      }
       return ExprPtr(arr);
     }
     case T_LPAREN: {                          // (Expr) agrupación o (a,b) tupla
@@ -302,6 +315,16 @@ static ExprPtr parseAtom(Lexer &lx) {
       }
       return ExprPtr(new IdentExpr(name));    // variable (o constante pi)
     }
+    case T_AMP:
+      // Un `&trayecto` donde va un número: casi siempre `dot(2, &p)` o `{ 1 1 &p }`. El
+      // parser solo reconoce el trayecto en la PRIMERA posición de los argumentos
+      // (startsPathExpr), y el mensaje genérico —«se esperaba una expresión»— no decía
+      // que bastaba con moverlo. Es la regla de docs/referencia.md §1.
+      std::fprintf(stderr, "Error de sintaxis en %s: un &trayecto va como PRIMER argumento, "
+                   "con el resto nombrado detrás —dot(&p, size=2)—; no va después de otro "
+                   "argumento ni dentro de un bloque de coordenadas\n",
+                   lugar(t.line, t.col).c_str());
+      std::exit(1);
     default:
       parseError(lx, "una expresión (número, variable, '(' o '[')");
       return nullptr;
@@ -4229,6 +4252,15 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   if (lx.peek(1).type == T_ASSIGN) {          // asignación: ID = Expr
     rejectConstantName(nameLine, nameCol, name, "variable");
     lx.next(); lx.next();
+    if (lx.peek().type == T_AMP || (startsPathExpr(lx) && lx.peek(1).type == T_LPAREN)) {
+      // `q = &p` o `q = flip_x(&p)`: una asignación simple guarda un NÚMERO o una lista;
+      // un trayecto se nombra con `path`. Sin esto caía en la pista de parseAtom, que
+      // habla de argumentos y aquí no hay ninguno.
+      const Tok &a = lx.peek();
+      std::fprintf(stderr, "Error de sintaxis en %s: un trayecto se nombra con 'path': "
+                   "path %s = …\n", lugar(a.line, a.col).c_str(), name.c_str());
+      std::exit(1);
+    }
     auto st = std::make_unique<AssignStmt>();
     st->name = name;
     st->val = parseExpression(lx);
@@ -5176,7 +5208,11 @@ static StmtPtr parseInclude(Lexer &lx) {
 
 // --- Driver: fuente V3 -> MetaGrafica ----------------------------------------
 // Declarada en parserv3.h; main.cpp (entry point) es el único llamador.
-MetaGrafica *buildFromSource(const std::string &src) {
+MetaGrafica *buildFromSource(const std::string &src, const char *archivo) {
+  // Los mensajes nombran también el archivo PRINCIPAL, no solo un include: hasta el
+  // 2026-12-08 el principal salía con `4:8` a secas. Así los dos se leen igual y
+  // tienen la forma `archivo:línea:col` que un editor sabe seguir.
+  yyarchivo = archivo;
   Lexer lx;
   lx.tokenize(src.c_str());
   std::vector<StmtPtr> prog = parseProgram(lx);

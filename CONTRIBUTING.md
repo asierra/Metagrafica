@@ -61,7 +61,7 @@ when it is missing. The reasoning behind each one is in `CLAUDE.md`.
 - `bash test/run.sh images` regenerates `docs/img/*.svg`. That is **published** output —
   regenerating it is a deliberate commit, never a side effect. `capture` does not touch it.
 - Adding a diagnostic? Add a fixture to `test/errors/`: an `.mg` that must fail, with
-  `% EXPECT: <message fragment>` (and optionally `% EXPECT_AT: line:col`) in its header.
+  `% EXPECT: <message fragment>` (and optionally `% EXPECT_AT: line:col`, checked as `case.mg:line:col`) in its header.
   No list to update — the file is the declaration.
 
 ## Code style
