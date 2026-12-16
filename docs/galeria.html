@@ -571,6 +571,90 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
         </div>
       </article>
       <article class="tarjeta">
+        <div class="lienzo"><img src="img/mosaico_penrose.svg" alt="Mosaico de Penrose — rombos por subdivisión de triángulos de Robinson" loading="lazy"></div>
+        <div class="cuerpo">
+          <h3>Mosaico de Penrose — rombos por subdivisión de triángulos de Robinson</h3>
+          <p>Cada rombo es la unión de dos triángulos de Robinson, y cada triángulo se parte en dos o tres triángulos menores, semejantes a los originales en la razón áurea. La struct recibe los VÉRTICES como parámetros y se llama a sí misma con los puntos de corte: no hay <code>rotate</code> ni <code>scale</code>, y las reflexiones salen solas del orden en que se pasan los vértices. Seis niveles desde una rueda de diez triángulos dan 1165 rombos, ninguno puesto a mano.</p>
+          <div class="pie"><code>mosaico_penrose.mg</code>
+            <a href="https://github.com/asierra/Metagrafica/blob/main/examples/mosaico_penrose.mg">ver en GitHub</a></div>
+          <details><summary>Ver el código que la dibuja</summary>
+            <pre class="mg"><span class="c">% Mosaico de Penrose — rombos por subdivisión de triángulos de Robinson</span>
+<span class="c">%</span>
+<span class="c">% Cada rombo es la unión de dos triángulos de Robinson, y cada triángulo se parte</span>
+<span class="c">% en dos o tres triángulos menores, semejantes a los originales en la razón</span>
+<span class="c">% áurea. La struct recibe los VÉRTICES como parámetros y se llama a sí misma con</span>
+<span class="c">% los puntos de corte: no hay `rotate` ni `scale`, y las reflexiones salen solas</span>
+<span class="c">% del orden en que se pasan los vértices. Seis niveles desde una rueda de diez</span>
+<span class="c">% triángulos dan 1165 rombos, ninguno puesto a mano.</span>
+<span class="c">%</span>
+<span class="c">% NOTAS --------------------------------------------------------------------</span>
+<span class="c">% Método: la descomposición de Robinson del cap. 3 de F. D&#x27;Andrea, «A Guide to</span>
+<span class="c">% Penrose Tilings», Springer 2023 (doi:10.1007/978-3-031-28428-1), con el</span>
+<span class="c">% etiquetado de vértices de J. Preshing, «Penrose Tiling Explained» (2011).</span>
+<span class="c">%</span>
+<span class="c">% Convención: c = 0 es medio rombo DELGADO (36° en A), c = 1 medio rombo GRUESO</span>
+<span class="c">% (108° en A); BC es siempre el lado que comparte con su mitad gemela.</span>
+<span class="c">%</span>
+<span class="c">% Cada rombo se dibuja UNA vez, desde una de sus dos mitades: las gemelas son</span>
+<span class="c">% imágenes especulares una de otra, así que tienen orientación opuesta, y solo</span>
+<span class="c">% dibuja la que gira en sentido antihorario. Su cuarto vértice es B + C − A (un</span>
+<span class="c">% rombo es un paralelogramo). Verificador: salen exactamente la mitad de rombos</span>
+<span class="c">% que de triángulos (1165 de 2330); si el etiquetado de una regla se rompe, las</span>
+<span class="c">% gemelas dejan de ser especulares y aparecen huecos y rombos encimados. Dibujar</span>
+<span class="c">% las mitades por separado, con dos de sus tres lados, da la misma figura con</span>
+<span class="c">% cuatro veces más trazos (549 KB de SVG contra 160).</span>
+<span class="c">%</span>
+<span class="c">% El borde dentado es honesto: el triángulo de la orilla cuya gemela quedaría</span>
+<span class="c">% fuera de la rueda dibuja el rombo completo o no dibuja nada.</span>
+
+<span class="k">display_size</span> <span class="n">14</span> <span class="n">14</span>
+<span class="k">world_window</span> -<span class="n">1.1</span> <span class="n">1.1</span> -<span class="n">1.1</span> <span class="n">1.1</span>
+<span class="e">line_width</span> <span class="n">0.4</span>
+
+<span class="a">phi</span> = (<span class="n">1</span> + <span class="f">sqrt</span>(<span class="n">5</span>))/<span class="n">2</span>
+
+<span class="k">struct</span> <span class="t">Robinson</span>(c, ax, ay, bx, by, cx, cy, n) {
+    <span class="k">if</span> n == <span class="n">0</span> {
+        <span class="k">if</span> (bx-ax)*(cy-ay) - (by-ay)*(cx-ax) &gt; <span class="n">0</span> {
+            <span class="a">dx</span> = bx + cx - ax
+            <span class="a">dy</span> = by + cy - ay
+            <span class="k">if</span> c == <span class="n">0</span> { <span class="p">polygon</span>(<span class="a">fill</span>=<span class="s">&quot;#e8a33d&quot;</span>, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>) { ax ay  bx by  dx dy  cx cy } }
+            <span class="k">else</span>      { <span class="p">polygon</span>(<span class="a">fill</span>=<span class="s">&quot;#3d6fb0&quot;</span>, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>) { ax ay  bx by  dx dy  cx cy } }
+        }
+    } <span class="k">else</span> {
+        <span class="k">if</span> c == <span class="n">0</span> {
+            <span class="c">% el delgado se parte en un delgado y un grueso</span>
+            <span class="a">px</span> = ax + (bx-ax)/phi
+            <span class="a">py</span> = ay + (by-ay)/phi
+            <span class="t">Robinson</span>(<span class="n">0</span>, cx, cy, px, py, bx, by, n-<span class="n">1</span>)
+            <span class="t">Robinson</span>(<span class="n">1</span>, px, py, cx, cy, ax, ay, n-<span class="n">1</span>)
+        } <span class="k">else</span> {
+            <span class="c">% el grueso, en dos gruesos y un delgado</span>
+            <span class="a">qx</span> = bx + (ax-bx)/phi
+            <span class="a">qy</span> = by + (ay-by)/phi
+            <span class="a">rx</span> = bx + (cx-bx)/phi
+            <span class="a">ry</span> = by + (cy-by)/phi
+            <span class="t">Robinson</span>(<span class="n">1</span>, rx, ry, cx, cy, ax, ay, n-<span class="n">1</span>)
+            <span class="t">Robinson</span>(<span class="n">1</span>, qx, qy, rx, ry, bx, by, n-<span class="n">1</span>)
+            <span class="t">Robinson</span>(<span class="n">0</span>, rx, ry, qx, qy, ax, ay, n-<span class="n">1</span>)
+        }
+    }
+}
+
+<span class="c">% La rueda: diez triángulos delgados alrededor del origen, alternando la</span>
+<span class="c">% orientación para que cada par vecino sea especular.</span>
+<span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">9</span> {
+    <span class="a">t1</span> = (<span class="n">2</span>*i - <span class="n">1</span>)*<span class="n">pi</span>/<span class="n">10</span>
+    <span class="a">t2</span> = (<span class="n">2</span>*i + <span class="n">1</span>)*<span class="n">pi</span>/<span class="n">10</span>
+    <span class="k">if</span> <span class="f">mod</span>(i, <span class="n">2</span>) == <span class="n">0</span> {
+        <span class="t">Robinson</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="f">cos</span>(t2), <span class="f">sin</span>(t2), <span class="f">cos</span>(t1), <span class="f">sin</span>(t1), <span class="n">6</span>)
+    } <span class="k">else</span> {
+        <span class="t">Robinson</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>, <span class="f">cos</span>(t1), <span class="f">sin</span>(t1), <span class="f">cos</span>(t2), <span class="f">sin</span>(t2), <span class="n">6</span>)
+    }
+}</pre></details>
+        </div>
+      </article>
+      <article class="tarjeta">
         <div class="lienzo"><img src="img/franck_condon.svg" alt="Principio de Franck-Condon — dos potenciales de Morse, PARAMÉTRICO." loading="lazy"></div>
         <div class="cuerpo">
           <h3>Principio de Franck-Condon — dos potenciales de Morse, PARAMÉTRICO.</h3>

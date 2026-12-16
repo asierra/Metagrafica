@@ -5222,3 +5222,33 @@ Las cuatro pruebas nuevas fallan con el binario anterior y pasan con el nuevo (v
 `git stash` del parser). §14 de la referencia, en los dos idiomas, describía el formato
 viejo; se actualizó y se re-selló la inglesa. Cadena al cerrar: `ok=102 … humofail=0
 (err_ok=97)`, traductor `ok=14`. Ningún golden se movió: los mensajes van a stderr.
+
+## 2026-12-15 — Mosaicos de Penrose: la recursión ya alcanzaba
+
+Alejandro preguntó si, con la recursión que ya hay, MG puede generar mosaicos como los de la
+biblioteca TikZ `loopspace/tilings`, los del libro de D'Andrea (*A Guide to Penrose Tilings*,
+Springer 2023) o el *hat* de Smith, Myers, Kaplan y Goodman-Strauss (arXiv 2303.10798).
+
+**Los del libro, sí, sin tocar el motor.** `examples/mosaico_penrose.mg` es la descomposición
+de Robinson del cap. 3: una struct `Robinson(c, ax, ay, bx, by, cx, cy, n)` que se llama a sí
+misma con los puntos de corte en razón áurea, 2 o 3 veces según el triángulo. Seis niveles
+desde una rueda de diez dan 1165 rombos en ~35 ms. Lo que no se ve venir es que **no hace
+falta ninguna transformación**: los vértices viajan como parámetros y la reflexión es solo el
+orden en que se pasan.
+
+📌 **Primera versión descartada por peso:** dibujar cada triángulo por separado, rellenándolo y
+trazando dos de sus tres lados (para que no se vea la diagonal del rombo), da un SVG de 549 KB.
+Ahora cada rombo lo dibuja **una** de sus dos mitades —la antihoraria, porque las gemelas son
+especulares— con cuarto vértice `B + C − A`: 160 KB, la misma figura, y de paso un
+verificador (rombos = triángulos / 2, medido 1165/2330). El precio es un borde dentado, que es
+el borde honesto de un parche de rombos enteros.
+
+**El *hat*, no.** Su sustitución (metatiles H, T, P, F) no es una semejanza fija por hijo: los
+supertiles cambian de forma de nivel en nivel hasta converger, y el nivel n+1 se construye con
+los puntos clave del n. Haría falta guardar resultados intermedios —una struct que devuelva
+valores, o listas mutables—. Dos caminos, sin decidir: un generador en `tools/` (como
+`geo2mg.py`) o ampliar el lenguaje. La biblioteca TikZ tampoco lo resuelve por sustitución: lo
+arma pegando aristas a mano.
+
+Cadena al cerrar: `ok=105 … humofail=0 (err_ok=97)`, traductor `ok=14`. Ningún golden previo
+se movió.

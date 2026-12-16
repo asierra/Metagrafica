@@ -92,7 +92,7 @@ GRUPOS = [
       "deduce. Cambia un número y la figura entera se reacomoda.",
       "Nothing is measured by eye: you give the physical parameters and the "
       "geometry follows. Change one number and the whole figure rearranges itself."),
-     ["orbita_polar", "gravitacion_orbita", "elevacion_solar", "fractal_tree",
+     ["orbita_polar", "gravitacion_orbita", "elevacion_solar", "fractal_tree", "mosaico_penrose",
       "franck_condon", "turning_points"]),
     (("Escenas pseudo-3D", "Pseudo-3D scenes"),
      ("Se declara una cámara y la figura se describe en coordenadas del espacio: "
@@ -243,6 +243,14 @@ TRAD = {
         "itself at the tip— invoked with different branch angles; each one is 511 "
         "segments. The stopping condition is an ordinary `if`, and `max_depth` is the "
         "safety net."),
+    "mosaico_penrose": (
+        "Penrose tiling — rhombs by subdividing Robinson triangles",
+        "Each rhomb is the union of two Robinson triangles, and each triangle splits into "
+        "two or three smaller ones, similar to the originals in the golden ratio. The "
+        "structure takes the VERTICES as parameters and calls itself with the cut points: "
+        "there is no `rotate` or `scale`, and the reflections come out of the order in "
+        "which the vertices are passed. Six levels from a wheel of ten triangles give 1165 "
+        "rhombs, none placed by hand."),
     "franck_condon": (
         "The Franck-Condon principle — two Morse potentials, PARAMETRIC",
         "Nothing is measured: you give the Morse parameters (a, re, we, xe) of each "

@@ -179,7 +179,11 @@ FORMATS="eps svg pdf"
 # LEYENDA (`label_at="legend"`), la mitad que ni skewt_golfo ni franck_condon tocan— y
 # es el único que incluye una salida de tools/hist2mg.py (ceniza_datos.mg, que no va en
 # esta lista porque compila en blanco).
-EXAMPLES="angulo_solido ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns markers-demo multietapa onda_electromagnetica orbita_polar path_sample primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
+# mosaico_penrose (2026-12-15) es la única recursión que pasa GEOMETRÍA por parámetros:
+# la struct recibe los vértices del triángulo y se llama con los puntos de corte, sin
+# `rotate` ni `scale` (fractal_tree, la otra recursión, compone transformaciones). Es
+# también la figura más pesada del corpus en número de primitivas (1165 polígonos).
+EXAMPLES="angulo_solido ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
 
 export LC_ALL=C
 
