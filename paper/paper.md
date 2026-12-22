@@ -45,7 +45,7 @@ fuente: se versiona, se compara con diff y se parametriza.
 # Statement of Need
 
 <!--
-El problema que resuelve y para quién. Ideas del plan (PENDIENTES.md):
+El problema que resuelve y para quién. Ideas del plan (docs/plans/plan_joss.md):
 - Figuras PARAMÉTRICAS que se recalculan solas: se dan los parámetros físicos y la
   geometría se deduce (galería: «Figuras que se calculan solas»; orbita_polar,
   franck_condon).
@@ -121,8 +121,8 @@ La evidencia de uso (la compuerta que tumbó a hpsatviews):
 # AI Usage Disclosure
 
 <!--
-OBLIGATORIA. El borrador acordado el 2026-11-24 está en PENDIENTES.md, en el ítem
-«Publicar MetaGráfica en JOSS» → «Borrador de la AI Usage Disclosure». Pegarlo aquí y
+OBLIGATORIA. El borrador acordado el 2026-11-24 está en docs/plans/plan_joss.md,
+«Borrador de la AI Usage Disclosure». Pegarlo aquí y
 revisar las cifras de commits (321 de 480 al 2026-11-24) contra el historial del día del
 envío.
 -->

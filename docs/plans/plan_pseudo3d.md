@@ -305,7 +305,7 @@ figura, escrito una sola vez.
   Es el mismo error de estimación que este plan cometió con la silueta (que resultó no pedir
   motor), pero al revés: allí sobreestimó, aquí subestima. 📌 La figura que la pediría —`fig2-7b`,
   cuya pantalla es un trapecio con el punto de fuga EN el cristal— se decidió dejar fuera del
-  corpus en vez de pagar esto (medición en `PENDIENTES.md`).
+  corpus en vez de pagar esto (medición en el anexo).
 - **Sin recorte por volumen.** La escena se proyecta a las coordenadas del documento y ahí acaba;
   no hay ventana 3-D.
 - **Sin 3-D de verdad.** Ver el aviso 🚧 del encabezado: eso es Blender.
@@ -542,3 +542,25 @@ Y una quinta, que el plan anterior no tenía planteada:
 - **Fases 0-2 hechas:** `lib/pseudo3d.mg`, `fig10-2v3.mg` y `fig2-7b-v3.mg` compilan y están
   calibradas. Son el punto de partida de la Fase C, no trabajo perdido — con la corrección de
   que `plano` **desaparece** en esa fase, absorbida por `plane3d`.
+
+## Anexo: por qué `fig2-7b` no entra al corpus
+
+Decisión de Alejandro del 2026-08-01. Se pulió la versión afín —proporciones, láminas, cristal,
+rótulos— y quedó mejor; lo que la deja fuera es una sola cosa, y es la que un motor afín no puede dar.
+**No re-diagnosticar: aquí están los números.**
+- La pantalla del original es un **TRAPECIO**, no un paralelogramo. Con las dos aristas
+  verticales bien localizadas: lado lejano 415 px contra 602 del cercano → **razón
+  0.689** (un paralelogramo daría 1.000), y las aristas superior e inferior a −28.54° y
+  +28.80°, o sea que **convergen**.
+- 📌 **El punto de fuga cae en (353, 366) y el cristal ocupa x 300..439, y 320..449**: el
+  punto de fuga está DENTRO del cristal, a la altura exacta del centro de la pantalla
+  (368). La pantalla está construida como la ve **el punto de dispersión** — la
+  perspectiva tiene sentido físico, es el cono de difracción abriéndose.
+- ⚠️ **El original mezcla dos geometrías proyectivas**: el cristal es un paralelepípedo
+  afín y la pantalla es perspectiva de un punto. Es el hallazgo de la Fase C un nivel más
+  abajo (allí eran dos CÁMARAS distintas, 73.3° contra 35.0°). **Ninguna escena coherente
+  puede reproducirlo**, y eso es propiedad de la fuente, no límite de MG.
+- ⚠️ Mi primera medición dio 0.845 y **estaba mal**: identifiqué las esquinas con extremos
+  de `x±y` y capturaron otra tinta. El número bueno es 0.689.
+- Lo pulido se conserva en `local/simulate3d/fig2-7b-v3.mg`. Si algún día entra, entra por
+  la figura, no por cobertura.

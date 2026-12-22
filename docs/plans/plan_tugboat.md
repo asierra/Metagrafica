@@ -23,7 +23,7 @@ Extensión propuesta: 2500–3500 palabras más figuras.
 | 4 | **Typography without TeX** | La sección para este público: Latin Modern Math en los tres formatos, espaciado al estilo TeX, `\frac` con altura medida, la llave que no se deforma. Y qué **no** hace: no es TeX ni compone cualquier fórmula. | 600 |
 | 5 | **MetaPost, Asymptote, TikZ and this** | Comparación honesta. Ellos: ecuaciones, trayectorias de Hobby, tipografía de TeX completa, paquetes y comunidad. MetaGráfica: un ejecutable sin TeX, y EPS, SVG y PDF del mismo fuente. | 500 |
 | 6 | **Try it, and tell us what is missing** | Descarga, tres comandos, galería. Es beta: los nombres pueden cambiar. Petición concreta: «send us a figure you could not draw». | 200 |
-| – | **Uso de IA** | Nota breve, adaptada del borrador para JOSS en `PENDIENTES.md`. | 100 |
+| – | **Uso de IA** | Nota breve, adaptada del borrador para JOSS en `plan_joss.md`. | 100 |
 
 ## Figuras
 
