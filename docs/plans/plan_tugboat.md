@@ -60,13 +60,9 @@ Penrose (p. 32). `mosaico_penrose` cumple esa promesa 35 años después.
    de documentos viejos (el «93» de `plan_promocion.md` ya cambió).
 3. **Release.** Que la versión descrita en el artículo sea una publicada y descargable, y que
    todo el código impreso compile con ella.
-4. **Carta corta a los editores** (`TUGboat@tug.org`), antes de redactar. Preguntar:
-   - si les interesa una herramienta que no es parte de TeX;
-   - si aceptan la traducción asistida por IA y un programa desarrollado con ella;
-   - si las figuras pueden ir en color;
-   - si hay inconveniente en enviar después a JOSS un artículo distinto sobre el mismo programa.
+4. **Carta corta a los editores**, antes de redactar. Borrador al final de este archivo.
 
-A favor de la primera pregunta hay un precedente: Bowman y Hammerlindl presentaron **Asymptote**
+A favor de la primera pregunta de la carta hay un precedente: Bowman y Hammerlindl presentaron **Asymptote**
 en TUGboat en 2008. Asymptote sí se integra con TeX, así que no es un caso idéntico. Conviene
 leerlo como modelo y citarlo: <https://www.math.ualberta.ca/~bowman/publications/tb98bowman.pdf>
 
@@ -107,8 +103,48 @@ Fuente principal: <https://tug.org/TUGboat/location.html>.
   no en la de autores. El autor humano responde por todo. Pulir prosa o corregir el inglés se
   acepta sin declararlo. Una contribución **sustantiva** de la IA sí se declara, en el artículo o
   en el correo de envío, diciendo qué partes escribió cada quien; los editores deciden caso por
-  caso. No se vio nada sobre software desarrollado con IA. La sección «Uso de IA» se mantiene.
+  caso. El texto completo (leído el
+  2026-12-22) no menciona la traducción ni el software desarrollado con IA: se declaran ambos. La sección «Uso de IA» se mantiene.
 - **Formato:** macros incluidas en TeX Live y MiKTeX; prefieren BibTeX.
 - **Extensión:** según el tema; piden no dejar la última página a medias.
 
 Sin respuesta: si les interesan herramientas ajenas a TeX, el color y el envío posterior a JOSS.
+
+## Carta a los editores (borrador, sin enviar)
+
+La manda Alejandro. Antes, revisar que «began in 1988» sea exacto: *Atmósfera* recibió el
+artículo en febrero de ese año, así que el trabajo pudo empezar en 1987.
+
+> **To:** TUGboat@tug.org
+> **Subject:** Article proposal: MetaGráfica, a descriptive language for figures
+>
+> Dear editors,
+>
+> I would like to propose an article for TUGboat 48:1 about MetaGráfica, a small language for
+> scientific figures that I began in 1988 at UNAM, in Mexico. Its versions have produced figures
+> for several quantum mechanics textbooks, most recently *Quantum Mechanics: A Physical
+> Approach* by Cetto and de la Peña (Cambridge, 2025).
+>
+> A figure is a source file: you write the parameters and formulas, and the geometry follows.
+> The current version is free software (GPL) and still in beta. It produces EPS, SVG and PDF,
+> and sets mathematical labels in Latin Modern Math without needing a TeX installation. The
+> article would cover its history, the language, its typography, and an honest comparison with
+> MetaPost, Asymptote and TikZ.
+>
+> Gallery: https://asierra.github.io/Metagrafica/docs/gallery.html
+>
+> I have three questions:
+>
+> 1. MetaGráfica is not part of TeX, although its figures are meant for documents such as those
+>    made with LaTeX. Would it be of interest to your readers?
+> 2. Can figures be in color?
+> 3. I plan to submit a separate, different paper about the software to the Journal of Open
+>    Source Software. Would that be a problem?
+>
+> Regarding your AI policy: I would write the article in Spanish and translate it with AI
+> assistance, checking the result myself. The current version of the software was also developed
+> with AI assistance. I would state both in the article.
+>
+> Best regards,
+> Alejandro Aguilar Sierra
+> Universidad Nacional Autónoma de México
