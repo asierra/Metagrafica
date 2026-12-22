@@ -144,9 +144,8 @@ text("índice: $x^\{$ $x^\sin$ $x^\,y$") { 2.2 -3.05 }
 % recodificaba solo cinco caras: Ghostscript ponía otra SIN recodificar y la «á»
 % salía como «Æ». EPS y PDF sacaban además la Courier negrita itálica en
 % Times-Roman. Nada lo veía porque ningún ejemplo usaba estas caras.
-% Van con `font=` por-primitiva y no con la sentencia `font`: el marcado /b y /e
-% sobre una cara AMBIENTE cae a Times (ver PENDIENTES.md), y aquí lo que se
-% prueba es la tabla de caras, no ese otro bug.
+% Van con `font=` por-primitiva y no con la sentencia `font` porque aquí se prueba
+% la tabla de caras; el marcado sobre la cara AMBIENTE es el bloque siguiente.
 { align "left"
   valign "bottom"
   font_size 7
@@ -154,4 +153,21 @@ text("índice: $x^\{$ $x^\sin$ $x^\,y$") { 2.2 -3.05 }
   text("oblicua é {/bnegra ñ}", font="sanserif italic") { -4.8 1.1 }
   text("mono í {/eitál ó}", font="courier") { -4.8 0.75 }
   text("{/bnegra ú} {/b/eambas ü}", font="courier") { -4.8 0.4 }
+}
+
+% --- El marcado sobre la cara AMBIENTE -------------------------------------
+% `/b` e `/i` piden un estilo de la familia que puso `font`, no de Times. Hasta el
+% 2026-12-22 la negrita de aquí salía en Times-Bold en los tres formatos, así que
+% la paridad entre backends no podía verlo. Van alineadas a la DERECHA porque el
+% ancho se medía con la misma cara equivocada: si se rompe, los tres renglones
+% dejan de terminar en el mismo sitio.
+{ align "right"
+  valign "bottom"
+  font_size 7
+  font "sanserif"
+  text("sans {/bnegra} {/iitálica}") { -2.1 0.02 }
+  font "courier"
+  text("mono {/bnegra} {/iitál}") { -2.1 -0.33 }
+  font "italic"                      % negrita itálica: tiene su propia tabla de anchos
+  text("cursiva {/bnegra}") { -2.1 -0.68 }
 }

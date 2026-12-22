@@ -4369,9 +4369,8 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 <span class="c">% recodificaba solo cinco caras: Ghostscript ponía otra SIN recodificar y la «á»</span>
 <span class="c">% salía como «Æ». EPS y PDF sacaban además la Courier negrita itálica en</span>
 <span class="c">% Times-Roman. Nada lo veía porque ningún ejemplo usaba estas caras.</span>
-<span class="c">% Van con `font=` por-primitiva y no con la sentencia `font`: el marcado /b y /e</span>
-<span class="c">% sobre una cara AMBIENTE cae a Times (ver PENDIENTES.md), y aquí lo que se</span>
-<span class="c">% prueba es la tabla de caras, no ese otro bug.</span>
+<span class="c">% Van con `font=` por-primitiva y no con la sentencia `font` porque aquí se prueba</span>
+<span class="c">% la tabla de caras; el marcado sobre la cara AMBIENTE es el bloque siguiente.</span>
 { <span class="e">align</span> <span class="s">&quot;left&quot;</span>
   <span class="e">valign</span> <span class="s">&quot;bottom&quot;</span>
   <span class="e">font_size</span> <span class="n">7</span>
@@ -4379,6 +4378,23 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
   <span class="p">text</span>(<span class="s">&quot;oblicua é {<span class="x">/b</span>negra ñ}&quot;</span>, <span class="a">font</span>=<span class="s">&quot;sanserif italic&quot;</span>) { -<span class="n">4.8</span> <span class="n">1.1</span> }
   <span class="p">text</span>(<span class="s">&quot;mono í {<span class="x">/e</span>itál ó}&quot;</span>, <span class="a">font</span>=<span class="s">&quot;courier&quot;</span>) { -<span class="n">4.8</span> <span class="n">0.75</span> }
   <span class="p">text</span>(<span class="s">&quot;{<span class="x">/b</span>negra ú} {<span class="x">/b</span><span class="x">/e</span>ambas ü}&quot;</span>, <span class="a">font</span>=<span class="s">&quot;courier&quot;</span>) { -<span class="n">4.8</span> <span class="n">0.4</span> }
+}
+
+<span class="c">% --- El marcado sobre la cara AMBIENTE -------------------------------------</span>
+<span class="c">% `/b` e `/i` piden un estilo de la familia que puso `font`, no de Times. Hasta el</span>
+<span class="c">% 2026-12-22 la negrita de aquí salía en Times-Bold en los tres formatos, así que</span>
+<span class="c">% la paridad entre backends no podía verlo. Van alineadas a la DERECHA porque el</span>
+<span class="c">% ancho se medía con la misma cara equivocada: si se rompe, los tres renglones</span>
+<span class="c">% dejan de terminar en el mismo sitio.</span>
+{ <span class="e">align</span> <span class="s">&quot;right&quot;</span>
+  <span class="e">valign</span> <span class="s">&quot;bottom&quot;</span>
+  <span class="e">font_size</span> <span class="n">7</span>
+  <span class="e">font</span> <span class="s">&quot;sanserif&quot;</span>
+  <span class="p">text</span>(<span class="s">&quot;sans {<span class="x">/b</span>negra} {<span class="x">/i</span>itálica}&quot;</span>) { -<span class="n">2.1</span> <span class="n">0.02</span> }
+  <span class="e">font</span> <span class="s">&quot;courier&quot;</span>
+  <span class="p">text</span>(<span class="s">&quot;mono {<span class="x">/b</span>negra} {<span class="x">/i</span>itál}&quot;</span>) { -<span class="n">2.1</span> -<span class="n">0.33</span> }
+  <span class="e">font</span> <span class="s">&quot;italic&quot;</span>                      <span class="c">% negrita itálica: tiene su propia tabla de anchos</span>
+  <span class="p">text</span>(<span class="s">&quot;cursiva {<span class="x">/b</span>negra}&quot;</span>) { -<span class="n">2.1</span> -<span class="n">0.68</span> }
 }</pre></details>
         </div>
       </article>
