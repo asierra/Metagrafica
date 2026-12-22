@@ -348,7 +348,8 @@ polyline { 1 1  2 0 }      % NOT red
 > without `color=`, with no outline either).
 
 **Colors:** the **148 CSS names** (`"steelblue"`, `"orange"`…), `"#rrggbb"`, or `gray(0.4)`. No exceptions:
-`green` and `orange` are worth what they are in CSS.
+`green` and `orange` are worth what they are in CSS. The `#` form always takes six digits: `"#f00"` is not
+valid.
 
 **Lines:** `line_width` in pt. `dash` accepts `"solid"`, `"dashed"`, `"dotted"`, `"longdashed"`,
 `"shortdashed"`, `"dashdot"`, `"dashdotdot"`.
@@ -387,6 +388,8 @@ text("electron mass", align="center") { 5 1 }
 
 Arguments: `align` (`"left"`/`"center"`/`"right"`), `valign` (`"baseline"`/`"top"`/`"middle"`/`"bottom"`),
 `font_size` (alias `size`), `color`, `font`.
+The `font` families are `"roman"`, `"sanserif"` and `"courier"`, alone or with `bold` and `italic`
+(`"sanserif italic"`); `"bold"` or `"italic"` on their own belong to the roman.
 
 **Markup inside the string:**
 
@@ -905,7 +908,7 @@ plot(x=(0,10), y=(0,100), box=(0,0, 9,4.5), frame=true) {
 ```
 
 **`plot`**: `x=(from,to)`, `y=(from,to)`, `box=(x0,y0,x1,y1)` (world; default = the window),
-`xscale`/`yscale="log"`, `grid=`, `grid_dash=`, `frame=`.
+`xscale`/`yscale` (`"linear"`, `"log"`), `grid=`, `grid_dash=`, `frame=`.
 
 **Axes** (`xaxis`/`yaxis` inside `plot`, or standalone `axis` with its two-point block):
 
@@ -1211,8 +1214,8 @@ to reorder by hand: with no z-buffer that is **modelling**, and no library can g
 
 ## 14. How the compiler fails
 
-MG **aborts** rather than producing a half-figure: an evaluation error, an `include` that doesn't resolve or
-an odd count of coordinates end compilation with code 1. **Non-fatal warnings** do continue, and go to
+MG **aborts** rather than producing a half-figure: an evaluation error, an `include` that doesn't resolve,
+an odd count of coordinates or a value that isn't in its list (`align="centre"`, `yscale="lgo"`) end compilation with code 1. **Non-fatal warnings** do continue, and go to
 `stderr`: an unknown color (falls back to black), a character with no glyph (dropped), or a figure whose
 entire drawing landed off the canvas ([§15](#15-common-mistakes)) — there the compiler has nothing to fix,
 but you do have something to look at.
@@ -1407,4 +1410,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 3f3eaffc53d577c3108772ebf901d9bfa0731f4b -->
+<!-- translated-from: referencia.md @ 7c42bf7560d058813c6297052ace18c96d537289 -->

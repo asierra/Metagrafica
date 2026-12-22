@@ -32,7 +32,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
     `polyline(closed=true)`);
   - una `struct` con nombre de comando, que nunca se podía invocar;
   - reasignar `pi`, `true` o `false`;
-  - una `world_window` invertida o de ancho o alto cero.
+  - una `world_window` invertida o de ancho o alto cero;
+  - un valor que no está en su lista: `yscale="lgo"` sacaba un eje lineal. Vale para `align`,
+    `valign`, `dash`, `hatch`, `ticks`, `xscale`, `yscale` y los de los rótulos y las tablas. El
+    mensaje dice cuáles valen.
 - **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
   valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
   es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como
@@ -73,6 +76,9 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 
 ### Correcciones
 
+- Una sentencia de estado perdía el valor si era una cadena guardada en una variable:
+  `c = "red"` seguido de `color c` dibujaba en negro. Pasaba igual con `align`, `dash` y `font`. Por eso tampoco
+  hacía nada el `grid_color=` de los mapas.
 - Una fórmula `$…$` o un cambio de tamaño podían cambiar la fuente del resto del documento, en
   EPS y en PDF.
 - Varias caras negritas e itálicas salían en EPS en otra fuente y con los acentos cambiados.

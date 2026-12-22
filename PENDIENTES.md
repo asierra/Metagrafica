@@ -242,6 +242,18 @@ orden de la lista es la ejecución.
 
 ---
 
+## 📥 Silencios que quedan (crítica de la gramática, 2026-12-22)
+
+- [ ] Argumentos que una primitiva acepta e ignora: `dot(r=2)` dibuja con radio 1. La lista de
+  `isKnownPrimAttr` es común a todas las primitivas; habría que afinarla por primitiva.
+- [ ] Tipos equivocados: `circle(xs)` con una lista o `circle("3")` dan radio 0; `xs + [3]` da algo
+  de longitud 0.
+- [ ] `color "none"` está en la especificación (§7.3) como «sin trazo» y no está construido: avisa.
+- [ ] `dash=[10, 2]` está en la especificación (§4.10) y no está construido: es error.
+- [ ] `font` busca subcadenas, así que `"sanserif bolt"` se acepta como sanserif.
+
+---
+
 ## ✅ Cerrado — arcos, anisotropía y `orbita_polar` (abierto y cerrado el 2026-07-27)
 
 Hilo **completo**: los tres bugs de rotación de arcos/elipses arreglados, la figura terminada

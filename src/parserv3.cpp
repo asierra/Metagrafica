@@ -535,7 +535,14 @@ static const std::map<std::string, int> map_color = {
   {"yellowgreen", 0x9acd32},
 };
 static int get_color(const std::string &c) {
-  if (!c.empty() && c[0] == '#') return (int)std::strtol(c.c_str() + 1, nullptr, 16);
+  if (!c.empty() && c[0] == '#') {
+    // Exactamente seis dígitos: strtol aceptaba lo que fuera, y `#f00` —válido en
+    // CSS— salía casi negro (0x000f00) sin avisar.
+    if (c.size() == 7 && c.find_first_not_of("0123456789abcdefABCDEF", 1) == std::string::npos)
+      return (int)std::strtol(c.c_str() + 1, nullptr, 16);
+    warn("color mal escrito (uso negro); la forma es #rrggbb, con seis dígitos: ", c);
+    return 0;
+  }
   auto it = map_color.find(c);
   if (it != map_color.end()) return it->second;
   warn("color desconocido (uso negro): ", c);   // aviso NO fatal; la salida sigue
@@ -549,11 +556,37 @@ static int colorFromValue(const Value &v) {
 
 static bool emitStyleAttr(const std::string &, const Value &, GraphicsItemList &);   // adelantada
 
+// Un argumento cuyo valor sale de una LISTA CERRADA de nombres (`align`, `dash`,
+// `ticks`…). Devuelve el índice, y si el valor no está en la lista aborta diciendo
+// cuáles valen. Antes cada sitio comparaba por su cuenta y lo desconocido caía al
+// default en silencio: `yscale="lgo"` sacaba un eje lineal, que es una figura
+// plausible y equivocada. `extra` añade lo que se admite además de los nombres.
+static int valorDeLista(const std::string &quien, const Value &v,
+                        std::initializer_list<const char *> validos, const char *extra = "") {
+  int i = 0;
+  std::string lista;
+  for (const char *n : validos) {
+    if (v.type == Value::STRING && v.str == n) return i;
+    if (i > 0) lista += (i + 1 == (int)validos.size() && !*extra) ? " o " : ", ";
+    lista += std::string("\"") + n + "\"";
+    ++i;
+  }
+  std::string dado = "ese valor no es una cadena";
+  if (v.type == Value::STRING) dado = "\"" + v.str + "\" no es un valor válido";
+  evalError((quien + ": " + dado + "; usa " + lista + extra).c_str());
+  return 0;
+}
+static int alignCode(const std::string &quien, const Value &v) {
+  return valorDeLista(quien, v, {"left", "center", "right"});
+}
+static int valignCode(const std::string &quien, const Value &v) {
+  return valorDeLista(quien, v, {"baseline", "top", "middle", "bottom"});
+}
+
 // §4.11: construye el FillPattern de un tramado a partir del valor de `hatch`
 // (sobrecargado, como `dash`): número = ángulo libre de UNA familia; cadena =
 // estilo nombrado (à la Asymptote) — "hatch"→45°, "hatchback"→135°,
-// "crosshatch"→45°+135° (dos familias). Estilo desconocido → sin trama (vector
-// vacío, silencioso, igual que el hatchIndex→0 de la tabla FPATRN anterior).
+// "crosshatch"→45°+135° (dos familias). Un estilo desconocido es error.
 //
 // `hatch_angle` (angleGiven) DESACOPLA la orientación del tipo: `hatch` = qué
 // trama, `hatch_angle` = a qué ángulo, igual que `hatch_gap` = a qué paso. En un
@@ -562,16 +595,16 @@ static bool emitStyleAttr(const std::string &, const Value &, GraphicsItemList &
 // El `hatch=<número>` sobrecargado sigue siendo el atajo de la familia simple.
 static FillPattern buildHatchPattern(const Value &v, double gap,
                                      double angle, bool angleGiven) {
-  if (v.type == Value::STRING) {
-    if (v.str == "hatch")      return { HatchLine{angleGiven ? angle :  45.0, gap} };
-    if (v.str == "hatchback")  return { HatchLine{angleGiven ? angle : 135.0, gap} };
-    if (v.str == "crosshatch") {
+  if (v.type == Value::NUMBER) return { HatchLine{v.num, gap} };
+  switch (valorDeLista("hatch", v, {"hatch", "hatchback", "crosshatch"},
+                       " o un ángulo en grados")) {
+    case 0:  return { HatchLine{angleGiven ? angle :  45.0, gap} };
+    case 1:  return { HatchLine{angleGiven ? angle : 135.0, gap} };
+    default: {
       double b = angleGiven ? angle : 45.0;
       return { HatchLine{b, gap}, HatchLine{b + 90.0, gap} };
     }
-    return {};
   }
-  return { HatchLine{v.num, gap} };
 }
 
 // §4.11: emite el HatchAttr (FillPattern completo) + activa el relleno.
@@ -769,7 +802,10 @@ static void emitPrimStyle(const std::map<std::string, ExprPtr> &named, Scope &s,
 // Devuelve true si reconoció el atributo.
 static bool emitStyleAttr(const std::string &name, const Value &v, GraphicsItemList &out) {
   if (name == "color") {
-    if (v.type == Value::STRING && v.str == "none") return true;   // sin trazo: pendiente
+    if (v.type == Value::STRING && v.str == "none") {               // sin trazo: pendiente
+      warn("color \"none\" todavía no quita el trazo; se dibuja con el color vigente");
+      return true;
+    }
     auto a = std::make_unique<Attribute>();
     a->set(AT_LCOLOR, colorFromValue(v));
     out.push_back(std::move(a));
@@ -801,32 +837,20 @@ static bool emitStyleAttr(const std::string &name, const Value &v, GraphicsItemL
     return true;
   }
   if (name == "align") {                                            // §4.8: horizontal (left/center/right)
-    int a = 0;                                                      // 0=left(start) default
-    if (v.type == Value::STRING) { if (v.str == "center") a = 1; else if (v.str == "right") a = 2; }
+    int a = alignCode("align", v);
     if (a != 0) g_flags.using_textalign = true;   // EPS: activa el prólogo /cshow /rshow (si no, cae en el operador cshow real de PS y truena typecheck)
     auto at = std::make_unique<Attribute>(); at->set(AT_TALIGN, a); out.push_back(std::move(at));
     return true;
   }
   if (name == "valign") {
-    int a = 0;  // baseline
-    if (v.type == Value::STRING) {
-        if (v.str == "top") a = 1;
-        else if (v.str == "middle") a = 2;
-        else if (v.str == "bottom") a = 3;
-    }
+    int a = valignCode("valign", v);
     auto at = std::make_unique<Attribute>(); at->set(AT_TVALIGN, a); out.push_back(std::move(at));
     return true;
 }
   if (name == "dash") {                             // §4.10: patrón de línea
-    int idx = 0;                                    // solid/none/continuous → 0
-    if (v.type == Value::STRING) {
-      if (v.str == "longdashed") idx = 1;          // dashArrayForIndex: {4,2}
-      else if (v.str == "dashed") idx = 2;
-      else if (v.str == "dotted") idx = 3;                          // {2,1.6}
-      else if (v.str == "dashdot" || v.str == "dash-dot") idx = 4;  // {4,2,1,2}
-      else if (v.str == "dashdotdot") idx = 5;                      // {4,2,2,2,2,2}
-      else if (v.str == "shortdashed") idx = 6;
-    }
+    // El orden ES el índice de dashArrayForIndex.
+    int idx = valorDeLista("dash", v, {"solid", "longdashed", "dashed", "dotted", "dashdot",
+                                       "dashdotdot", "shortdashed"});
     auto a = std::make_unique<Attribute>(); a->set(AT_LSTYLE, idx); out.push_back(std::move(a));
     return true;
   }
@@ -939,20 +963,20 @@ struct StateStmt : Stmt {
     }
     if (args.empty()) return;
     if (name == "hatch") {          // §4.11: hatch <ángulo>|"estilo" [paso] (posicionales)
-      Value v = args[0].isStr ? Value(args[0].str) : Value(args[0].num->eval(s).num);
+      Value v = args[0].isStr ? Value(args[0].str) : args[0].num->eval(s);
       double gap = (args.size() > 1 && !args[1].isStr) ? args[1].num->eval(s).num : 4.0;
       emitHatch(v, gap, out);
       return;
     }
     if (name == "gradient") {       // §4.14: gradient [colores] [ángulo] (posicionales)
-      // El Value COMPLETO, no su .num: el argumento es una lista, y colapsarlo a
-      // número —como hacen las demás sentencias de estado— la vaciaría.
       Value v = args[0].isStr ? Value(args[0].str) : args[0].num->eval(s);
       double ang = (args.size() > 1 && !args[1].isStr) ? args[1].num->eval(s).num : 0.0;
       emitGradient(v, ang, out);
       return;
     }
-    Value v = args[0].isStr ? Value(args[0].str) : Value(args[0].num->eval(s).num);
+    // El Value COMPLETO, no su .num: colapsarlo a número perdía la cadena guardada en
+    // una variable, y `c = "red"` seguido de `color c` dibujaba en negro.
+    Value v = args[0].isStr ? Value(args[0].str) : args[0].num->eval(s);
     // emitStyleAttr YA devolvía si reconoció el nombre; el retorno se descartaba,
     // así que una sentencia de estado mal escrita (`colour 0.5`) compilaba, no
     // hacía nada y NO avisaba: figura plausible pero equivocada, la misma clase
@@ -1714,6 +1738,12 @@ static std::string namedStr(Scope &s, const std::map<std::string, ExprPtr> &m, c
   if (it == m.end()) return "";
   Value v = it->second->eval(s);
   return v.type == Value::STRING ? v.str : "";
+}
+
+// `scale=` de un eje, `xscale=`/`yscale=` de un plot.
+static bool escalaLog(Scope &s, const std::map<std::string, ExprPtr> &m, const char *k) {
+  auto it = m.find(k);
+  return it != m.end() && valorDeLista(k, it->second->eval(s), {"linear", "log"}) == 1;
 }
 
 // --- Cámara y planos de la escena (plan_pseudo3d.md §4) ----------------------
@@ -3009,24 +3039,6 @@ struct GridStmt : Stmt {
 // (§14), n=0 → "1" (estilo del libro). `minor=true` añade marcas 2·10ⁿ..9·10ⁿ
 // sin rótulo. `strip_zero=true` (solo eje lineal) pule "0.30"→".30".
 
-// Mapeo de nombre → código de alineación de texto (mismos códigos que las
-// sentencias `align`/`valign`, parserv3.cpp §4.8): sirven para el override
-// label_align=/label_valign= de axis (plan_plot.md Fase 1.5). -1 = no reconocido
-// (deja el default derivado del lado).
-static int alignCodeFromStr(const std::string &v) {
-  if (v == "left")   return 0;
-  if (v == "center") return 1;
-  if (v == "right")  return 2;
-  return -1;
-}
-static int valignCodeFromStr(const std::string &v) {
-  if (v == "baseline") return 0;
-  if (v == "top")      return 1;
-  if (v == "middle")   return 2;
-  if (v == "bottom")   return 3;
-  return -1;
-}
-
 // Renombre a la nomenclatura de §13.0 (2026-07-16). Los nombres viejos FALLAN en
 // compilación apuntando al nuevo, para que nadie los use por inercia ni queden
 // aceptándose en silencio dos vocabularios.
@@ -3069,7 +3081,12 @@ struct AxisStmt : Stmt {
     double from = namedNum(s, named, "from", 0), to = namedNum(s, named, "to", 1);
     double step = namedNum(s, named, "step", 1);
     double startv = named.count("start") ? namedNum(s, named, "start", from) : from;
-    std::string tdir = namedStr(s, named, "ticks"); if (tdir.empty()) tdir = "out";
+    std::string tdir = "out";
+    if (named.count("ticks")) {
+      Value tv = named.at("ticks")->eval(s);
+      valorDeLista("ticks", tv, {"out", "in", "both", "none", "grid"});
+      tdir = tv.str;
+    }
     bool tickLabels = named.count("tick_labels") ? namedNum(s, named, "tick_labels", 1) != 0.0 : true;
     int decimals = named.count("decimals")
                  ? (int)namedNum(s, named, "decimals", 0)
@@ -3099,7 +3116,7 @@ struct AxisStmt : Stmt {
 
     // scale="log": from/to en valores (no exponentes); step = décadas enteras
     // entre marcas mayores (default 1). minor/strip_zero: ver comentario arriba.
-    bool isLog = namedStr(s, named, "scale") == "log";
+    bool isLog = escalaLog(s, named, "scale");
     bool minorTicks = named.count("minor") ? namedNum(s, named, "minor", 0) != 0.0 : false;
     bool stripZero = named.count("strip_zero") ? namedNum(s, named, "strip_zero", 0) != 0.0 : false;
     int stepDec = 1;
@@ -3240,12 +3257,10 @@ struct AxisStmt : Stmt {
       // tick_label_align=/tick_label_valign= (nombres = sentencias align/valign, §4.8).
       int alignCode  = horiz ? 1 : 2;    // 1=center, 2=right
       int valignCode = horiz ? 1 : 2;    // 1=top,    2=middle
-      if (named.count("tick_label_align")) {
-        int c = alignCodeFromStr(namedStr(s, named, "tick_label_align")); if (c >= 0) alignCode = c;
-      }
-      if (named.count("tick_label_valign")) {
-        int c = valignCodeFromStr(namedStr(s, named, "tick_label_valign")); if (c >= 0) valignCode = c;
-      }
+      if (named.count("tick_label_align"))
+        alignCode = ::alignCode("tick_label_align", named.at("tick_label_align")->eval(s));
+      if (named.count("tick_label_valign"))
+        valignCode = ::valignCode("tick_label_valign", named.at("tick_label_valign")->eval(s));
       // tick_label_font/tick_label_size: cara y tamaño de los RÓTULOS DE MARCA, hermanos
       // de label_font/label_size (que son los del NOMBRE DEL EJE, §13.0). Sin
       // tick_label_font, FN_NOFACE = hereda la cara ambiente. tick_label_size se acota con
@@ -3746,9 +3761,8 @@ struct TableStmt : Stmt {
     }
 
     // --- Texto ---------------------------------------------------------------
-    std::string alignS = namedStr(s, named, "align");
-    int alignCode = alignS.empty() ? 1 : alignCodeFromStr(alignS);   // 1 = center (cellLoc del original)
-    if (alignCode < 0) alignCode = 1;
+    int alignCode = 1;                              // 1 = center (cellLoc del original)
+    if (named.count("align")) alignCode = ::alignCode("table: align", named.at("align")->eval(s));
     if (alignCode != 0) g_flags.using_textalign = true;
     std::string labFont = namedStr(s, named, "label_font");
     FontFace labFace = labFont.empty() ? FN_NOFACE
@@ -3823,7 +3837,7 @@ struct PlotStmt : Stmt {
     double x0 = xr.x, x1 = xr.y, y0 = yr.x, y1 = yr.y;
     std::string xscale = namedStr(s, named, "xscale");
     std::string yscale = namedStr(s, named, "yscale");
-    bool xlog = xscale == "log", ylog = yscale == "log";
+    bool xlog = escalaLog(s, named, "xscale"), ylog = escalaLog(s, named, "yscale");
 
     // Caja física en world coords: box=(bx0,by0, bx1,by1); default = ventana vigente.
     double bx0, by0, bx1, by1;

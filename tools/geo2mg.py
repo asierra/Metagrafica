@@ -79,7 +79,7 @@ ap.add_argument('--min-feature', type=float, default=0.05, help='Umbral de exten
 ap.add_argument('--simplify', type=float, default=0.0, help='Douglas-Peucker POST-proyección, en fracción del radio del disco (default 0 = solo quita colineales exactos y duplicados, sin pérdida). 0.001 para los mapas de lib/; ver el encabezado.')
 ap.add_argument('--grid', action=argparse.BooleanOptionalAction, default=True, help='Meridianos y paralelos (default sí)')
 ap.add_argument('--grid-paso', type=float, default=30.0, help='Paso de la retícula en grados (default 30)')
-ap.add_argument('--grid-color', type=str, default='gray', help='Color de la retícula (default gray)')
+ap.add_argument('--grid-color', type=str, default='black', help='Color de la retícula (default black)')
 ap.add_argument('--grid-width', type=float, default=0.25, help='Grosor de la retícula en pt (default 0.25)')
 ap.add_argument('--costas', type=str, default='ne_110m_ocean/ne_110m_ocean.shp', help='Fuente line-art: líneas de costa o polígono de océano')
 ap.add_argument('--land', type=str, default='ne_110m_land/ne_110m_land.shp', help='Polígonos de tierra (modo --fill)')

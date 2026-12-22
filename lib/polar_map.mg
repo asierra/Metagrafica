@@ -11,7 +11,7 @@
 %   (eliminó 62 de 88 features chicas) + DP 0.001·R post-proyección (4439 -> 2337 vértices).
 % 25 polígonos de tierra, 14 de retícula.
 
-struct PolarMap(grid=true, limb=true, ocean="steelblue", land="#e6d3a3", grid_color="gray", grid_width=0.25) {
+struct PolarMap(grid=true, limb=true, ocean="steelblue", land="#e6d3a3", grid_color="black", grid_width=0.25) {
   circle(1, fill=ocean) { 0 0 }        % disco de océano
 
   % --- continentes rellenos ---

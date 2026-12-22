@@ -348,7 +348,8 @@ contorneado. `fill="none"` apaga el relleno.
 > salía **relleno de negro** (y sin `color=`, además sin contorno).
 
 **Colores:** los **148 nombres CSS** (`"steelblue"`, `"orange"`…), `"#rrggbb"`, o
-`gray(0.4)`. Sin excepciones: `green` y `orange` valen lo que valen en CSS.
+`gray(0.4)`. Sin excepciones: `green` y `orange` valen lo que valen en CSS. La forma con `#` lleva
+siempre seis dígitos: `"#f00"` no vale.
 
 **Líneas:** `line_width` en pt. `dash` acepta `"solid"`, `"dashed"`, `"dotted"`,
 `"longdashed"`, `"shortdashed"`, `"dashdot"`, `"dashdotdot"`.
@@ -388,6 +389,8 @@ text("masa del electrón", align="center") { 5 1 }
 
 Argumentos: `align` (`"left"`/`"center"`/`"right"`), `valign`
 (`"baseline"`/`"top"`/`"middle"`/`"bottom"`), `font_size` (alias `size`), `color`, `font`.
+Las familias de `font` son `"roman"`, `"sanserif"` y `"courier"`, solas o con `bold` e `italic`
+(`"sanserif italic"`); `"bold"` o `"italic"` a secas son de la romana.
 
 **Markup dentro de la cadena:**
 
@@ -917,7 +920,7 @@ plot(x=(0,10), y=(0,100), box=(0,0, 9,4.5), frame=true) {
 ```
 
 **`plot`**: `x=(de,a)`, `y=(de,a)`, `box=(x0,y0,x1,y1)` (mundo; default = la ventana),
-`xscale`/`yscale="log"`, `grid=`, `grid_dash=`, `frame=`.
+`xscale`/`yscale` (`"linear"`, `"log"`), `grid=`, `grid_dash=`, `frame=`.
 
 **Ejes** (`xaxis`/`yaxis` dentro de `plot`, o `axis` suelto con su bloque de dos puntos):
 
@@ -1239,7 +1242,8 @@ que reordenar a mano: sin z-buffer, eso es **modelado**, y ninguna biblioteca pu
 ## 14. Cómo falla el compilador
 
 MG **aborta** en vez de producir una figura a medias: un error de evaluación, un `include`
-que no resuelve o un conteo impar de coordenadas terminan la compilación con código 1. Los
+que no resuelve, un conteo impar de coordenadas o un valor que no está en su lista
+(`align="centre"`, `yscale="lgo"`) terminan la compilación con código 1. Los
 **avisos** no fatales sí siguen, y salen por `stderr`: un color desconocido (cae a negro), un
 carácter sin glifo (se descarta) o una figura cuyo dibujo entero quedó fuera del lienzo
 ([§15](#15-errores-comunes)) — ahí no hay nada que corregir por el compilador, pero sí algo

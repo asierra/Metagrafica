@@ -463,7 +463,8 @@ FontFace get_font_face_from_string(string s, bool& using_fontcmmi) {
   if (s.find("italic") != std::string::npos)
     out += 'i';
   if (out.empty()) {
-    fprintf(stderr, "Warning: font face style unknown <%s>.\n", s.c_str());
+    fprintf(stderr, "Aviso: fuente desconocida (se queda la vigente): %s; las familias son "
+                    "roman, sanserif y courier, con bold e italic\n", s.c_str());
     return FN_NOFACE;
   }
   for (auto &cff : out) {

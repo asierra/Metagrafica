@@ -5361,3 +5361,26 @@ como valor y las asignaciones a nombres de sentencia, configuración o transform
 final, con los `include` ya leídos: la lectura puede venir después o en otro archivo. Se escapa
 quien asigna esperando fijar el estado y además lee ese nombre en otro sitio; se prefiere a las
 falsas alarmas. Fixtures: `estado_asignado` y `estado_asignado_legitimo`.
+
+## 2026-12-22 (sexies) — Un valor fuera de su lista es error, y `color c` con una cadena
+
+`yscale="lgo"` sacaba un eje lineal; `align="centre"`, texto a la izquierda. Cada sitio comparaba
+por su cuenta y lo desconocido caía al default. Ahora pasan por `valorDeLista`, que aborta y dice
+cuáles valen: `align`, `valign`, `dash`, `hatch`, `ticks`, `scale`, `xscale`, `yscale`,
+`tick_label_align`, `tick_label_valign` y el `align` de `table`. Los que ya eran error (`label_at`,
+`marker_orient`, `dir`, `type`, `at`) no se tocaron. Se retira el alias `"dash-dot"`, que no estaba
+documentado ni en uso.
+
+Color y fuente desconocidos **siguen siendo aviso**, que es lo que promete la §14 de la referencia.
+Se añade ahí el `#` que no lleva seis dígitos: `strtol` leía `#f00` como 0x000f00, casi negro.
+
+📌 **Lo que apareció al probarlo.** `StateStmt` convertía a número todo valor que no fuera un
+literal, así que `c = "red"` y luego `color c` dibujaba en negro. Con el error nuevo, `align a`
+habría abortado acusando a un valor correcto. `gradient` ya se había topado con esto y lo resolvió
+solo para él. Ahora todas reciben el valor completo.
+
+⚠️ **Y ya estaba publicado.** Los tres mapas de `lib/` hacen `color grid_color` con `"gray"` por
+default, y la retícula salía negra en `elevacion_solar` y `gravitacion_orbita`. Al corregirlo, ese
+gris casi no se distingue del océano y la retícula desaparecía. Como las figuras se aprobaron
+viéndola negra, el default pasa a `"black"`, también en `tools/geo2mg.py`: la salida no se mueve, y
+`grid_color=` funciona por primera vez.
