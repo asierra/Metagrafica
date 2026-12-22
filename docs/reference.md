@@ -389,7 +389,7 @@ Arguments: `align` (`"left"`/`"center"`/`"right"`), `valign` (`"baseline"`/`"top
 
 | | |
 |---|---|
-| `/b` `/i` | bold, italic |
+| `/b` `/i` | bold, italic — of the current family (the one set by `font`) |
 | `/r` `/s` `/c` | roman, sans-serif, monospaced |
 | `/n` | **break the line** |
 | `$…$` | math mode |
@@ -1397,4 +1397,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ a4fedb93fc75ab6309aef25fb2fa53fd8b71d8a8 -->
+<!-- translated-from: referencia.md @ 689fd1f8d0ae85ffebbd09858c78c9dccbf640cd -->

@@ -5292,3 +5292,28 @@ fuera a propósito una Bézier con los controles escritos a mano en un literal, 
 distingue de unos vértices. Costo aceptado: quien dibuje adrede el polígono de control de una
 curva verá el aviso. Fixtures: `polygon_curva_generada`, `polyline_curva_generada` y
 `polygon_path_legitimo`.
+
+## 2026-12-22 (ter) — `/b` e `/i` sobre la cara que puso `font`
+
+Con `font "sanserif"`, `text("sans {/bnegrita}")` sacaba «negrita» en Times-Bold, en los tres
+backends. El marcado se resuelve al compilar, cuando la ambiente aún no se conoce, y caía a la
+serif. Ahora el trozo guarda el estilo **relativo**: `FN_NOFACE` pasó de -1 a -4, que deja
+libres los dos bits bajos, de modo que `FN_NOFACE|FN_BOLD` es «la ambiente, en negrita». Con -1
+el bit se perdía, porque -1 ya los tiene todos prendidos. `resolve_face` la vuelve concreta en
+`Text::draw`; los backends no cambiaron.
+
+📌 **La medición tenía el mismo defecto y nadie lo había visto.** `TextLine::width()` no conocía
+la ambiente y medía como Times: con `font "courier"`, un texto de 14 letras con marcado y
+alineado a la derecha se pasaba 33 pt de su sitio. Arreglar solo la cara habría dejado la
+negrita en Helvetica y centrada con anchos de Times. Ahora `width`, `childWidth` e `itemWidth`
+reciben la ambiente y usan la misma `resolve_face`: quien mide y quien dibuja comparten regla.
+
+Ningún golden se movió con el cambio del motor, porque las figuras del corpus que usan `font`
+piden romana. Por eso la red es un bloque nuevo de `texto.mg`, con sans, mono y cursiva alineadas a la
+derecha.
+
+**Y la Times negrita itálica se medía como redonda**, con cualquier forma de pedirla: su tabla
+de anchos estaba en `text.cpp`, pero el `switch` de `text_width` no la usaba y caía al `default`.
+La de Helvetica negrita oblicua tampoco se usaba, aunque ahí no se notaba porque sus anchos son
+los de la negrita. Conectadas las dos, tras comprobar las ocho tablas contra las AFM de Adobe
+(216 caracteres por cara, todos iguales).

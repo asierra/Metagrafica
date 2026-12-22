@@ -431,6 +431,9 @@ double text_width(TextState ts, string s) {
   case FN_SERIF_ITALIC:
     fmmap = serifitalic_metrics_map;
     break;
+  case FN_SERIF_ITALIC_BOLD:
+    fmmap = serifitalicbold_metrics_map;
+    break;
   case FN_SYMBOL:
     fmmap = symbol_metrics_map;
     break;
@@ -443,9 +446,11 @@ double text_width(TextState ts, string s) {
   case FN_SANSERIF_ITALIC:
     fmmap = sanserifitalic_metrics_map;
     break;
-  case FN_SANSERIF_ITALIC_BOLD:
   case FN_SANSERIF_BOLD:
     fmmap = sanserifbold_metrics_map;
+    break;
+  case FN_SANSERIF_ITALIC_BOLD:
+    fmmap = sanserifitalicbold_metrics_map;
     break;
   }
   for (auto &ch : s) {
@@ -482,10 +487,11 @@ void Text::draw(Display &g) {
   // Los dos últimos eslabones son nuevos: sin ellos un trozo FN_NOFACE fuera de una
   // TextLine —un rótulo de eje sin marcado, que parse_text devuelve como Text pelón—
   // se saltaba setFontFace y salía con la fuente que hubiera dejado el texto anterior.
-  FontFace face = textstate.font_face;
-  if (face == FN_NOFACE) face = g.getInheritedFace();
-  if (face == FN_NOFACE) face = ambient;
-  if (face == FN_NOFACE) face = FN_TIMES_ROMAN;
+  // El marcado `/b` `/i` sobre la ambiente llega como FN_NOFACE + bits: pide un estilo
+  // de la familia heredada, sea cual sea.
+  const FontFace inherited = g.getInheritedFace();
+  const FontFace face = resolve_face(textstate.font_face,
+                                     inherited != FN_NOFACE ? inherited : ambient);
   g.setRelFontSize(textstate.font_size);
   g.setFontFace(face);
   // valign para texto SIMPLE (parse_text devuelve un Text pelón, sin TextLine):
@@ -512,7 +518,7 @@ void TextLine::draw(Display &g) {
     // dx solo cuando hay alineación horizontal: con align=0 (left) el factor
     // width*fs/(3-align) NO es cero (=width*fs/3), colaría un corrimiento espurio
     // si valign viene solo. dy (valign) sale del helper centralizado del Display.
-    double dx = (text_align > 0) ? width() * g.getFontSize() / (3 - text_align) : 0.0;
+    double dx = (text_align > 0) ? width(g.getFontFace()) * g.getFontSize() / (3 - text_align) : 0.0;
     g.rmoveto(-dx, g.valignShift());
     g.setTextAlign(0);
     g.setTextValign(0);   // se puso a 0 para que los Text hijos no re-apliquen valign
@@ -632,27 +638,28 @@ void TextBlock::draw(Display &g) {
 // Ancho em de un item de línea. Sin RTTI (-fno-rtti): despacho por getType() + cast.
 // Text mide con su TextState (incluye la entradilla pre_space, Parte B); un Fraction
 // reporta el suyo. La misma tabla la usan width() y draw() para no divergir.
-double TextLine::itemWidth(GraphicsItem *g) {
+double TextLine::itemWidth(GraphicsItem *g, FontFace ambient) {
   if (g->getType() == GI_TEXT) {
     Text *t = static_cast<Text *>(g);
     TextState ts = t->getState();
+    ts.font_face = resolve_face(ts.font_face, ambient);
     return ts.pre_space * ts.font_size + text_width(ts, t->getText());
   }
   if (g->getType() == GI_FRACTION) {
     Fraction *f = static_cast<Fraction *>(g);
-    return f->preSpace() + f->width();     // entradilla math + ancho de la fracción
+    return f->preSpace() + f->width(ambient);     // entradilla math + ancho de la fracción
   }
   if (g->getType() == GI_ACCENT) {
     Accent *ac = static_cast<Accent *>(g);
-    return ac->preSpace() + ac->width();
+    return ac->preSpace() + ac->width(ambient);
   }
   return 0;   // otros tipos: fuera del modelo de línea
 }
 
-double TextLine::width() {
+double TextLine::width(FontFace ambient) {
   double w = 0;
   for (const auto &item : textline)
-    w += itemWidth(item.get());
+    w += itemWidth(item.get(), ambient);
   return w;
 }
 
@@ -722,21 +729,23 @@ void Fraction::vExtent(double &ascent, double &descent) {
 }
 
 // Ancho em de un hijo. Sin RTTI (-fno-rtti): se decide por getType() + cast.
-double Fraction::childWidth(GraphicsItem *g) {
+double Fraction::childWidth(GraphicsItem *g, FontFace ambient) {
   if (!g) return 0;
-  if (g->getType() == GI_TEXTLINE) return static_cast<TextLine *>(g)->width();
+  if (g->getType() == GI_TEXTLINE) return static_cast<TextLine *>(g)->width(ambient);
   if (g->getType() == GI_TEXT) {
     Text *t = static_cast<Text *>(g);
-    return text_width(t->getState(), t->getText());
+    TextState ts = t->getState();
+    ts.font_face = resolve_face(ts.font_face, ambient);
+    return text_width(ts, t->getText());
   }
   return 0;   // TextBlock u otros: fuera del spike
 }
 
 // Ancho em de la fracción = el del hijo más ancho, EN scriptstyle (num/den se dibujan a
 // kFracScript del tamaño, así que su ancho real es ese factor del hijo más ancho).
-double Fraction::width() {
-  double wn = childWidth(num.get());
-  double wd = childWidth(den.get());
+double Fraction::width(FontFace ambient) {
+  double wn = childWidth(num.get(), ambient);
+  double wd = childWidth(den.get(), ambient);
   return kFracScript * ((wn > wd) ? wn : wd);
 }
 
@@ -750,8 +759,8 @@ double Fraction::width() {
 void Fraction::draw(Display &g) {
   double baseFs = g.getFontSize();
   double fs = baseFs * kFracScript;         // num/den en scriptstyle (más chicos que el texto)
-  double wn = childWidth(num.get()) * fs;   // a puntos de dispositivo, ya al tamaño reducido
-  double wd = childWidth(den.get()) * fs;
+  double wn = childWidth(num.get(), g.getFontFace()) * fs;   // a puntos de dispositivo, ya al tamaño reducido
+  double wd = childWidth(den.get(), g.getFontFace()) * fs;
   double W  = (wn > wd) ? wn : wd;
   double dxn = (W - wn) / 2.0;              // centra el más angosto sobre W
   double dxd = (W - wd) / 2.0;
@@ -803,7 +812,7 @@ static constexpr double kAccHeight = 0.14;   // alto del pico del circunflejo (e
 static constexpr double kAccWidth  = 0.85;   // ancho de la marca, en fracción de la base
 static constexpr double kAccHead   = 0.28;   // largo de las barbas de \vec, en fracción del ancho
 
-double Accent::width() { return Fraction::childWidth(base.get()); }
+double Accent::width(FontFace ambient) { return Fraction::childWidth(base.get(), ambient); }
 
 // Altura (em) a la que empieza la marca. Sale del extent MEDIDO de la base, con una
 // corrección: `childVExtent` usa kGlyphAscent, que es altura de MAYÚSCULA, porque no
@@ -842,7 +851,7 @@ void Accent::vExtent(double &ascent, double &descent) {
 
 void Accent::draw(Display &g) {
   double fs = g.getFontSize();
-  double wb = Fraction::childWidth(base.get()) * fs;
+  double wb = Fraction::childWidth(base.get(), g.getFontFace()) * fs;
 
   // La base se dibuja tal cual y avanza la pluma; se vuelve con neto cero, igual que
   // hace Fraction con cada uno de sus dos hijos.

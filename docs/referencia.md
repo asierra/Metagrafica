@@ -390,7 +390,7 @@ Argumentos: `align` (`"left"`/`"center"`/`"right"`), `valign`
 
 | | |
 |---|---|
-| `/b` `/i` | negrita, itálica |
+| `/b` `/i` | negrita, itálica — de la familia vigente (la de `font`) |
 | `/r` `/s` `/c` | romana, sans-serif, monoespaciada |
 | `/n` | **rompe el renglón** |
 | `$…$` | modo matemático |

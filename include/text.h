@@ -54,8 +54,21 @@ enum FontFace {
   FN_TIMES_ITALIC=FN_SERIF_ITALIC,
   FN_TIMES_ROMAN_BOLD=FN_SERIF_BOLD,
   FN_TIMES_ITALIC_BOLD=FN_SERIF_ITALIC_BOLD,
-  FN_NOFACE=-1,
+  // «Hereda la cara AMBIENTE»: la familia se conoce al dibujar, no al compilar. Es -4
+  // para que los dos bits bajos queden libres: FN_NOFACE|FN_BOLD es «la ambiente, en
+  // negrita» y sigue siendo negativo. Lo resuelve resolve_face.
+  FN_NOFACE=-4,
 };
+
+// Cara concreta de un trozo dada la ambiente (Times-Roman si nadie fijó ninguna). La
+// usan por igual quien DIBUJA y quien MIDE: si difieren, la alineación se va de sitio.
+inline FontFace resolve_face(FontFace face, FontFace ambient) {
+  if (face >= 0) return face;
+  const int bits = face & (FN_ITALIC | FN_BOLD);
+  if (ambient < 0) ambient = FN_TIMES_ROMAN;
+  if (bits && ambient >= FN_SYMBOL) ambient = FN_TIMES_ROMAN;   // sin variantes de estilo
+  return (FontFace)(ambient | bits);
+}
 
 
 using FontMetricsMap = std::map<unsigned char, int>;
@@ -155,7 +168,7 @@ public:
   // suelta). No cede propiedad.
   GraphicsItem *itemAt(size_t i) const { return i < textline.size() ? textline[i].get() : nullptr; }
 
-  double width();
+  double width(FontFace ambient);
 
   // Extensión vertical (em, relativa al tamaño base): cuánto sube (ascent) y baja
   // (descent) el renglón de su línea base, contando el corrimiento de sub/superíndice.
@@ -166,7 +179,7 @@ public:
 private:
   // Ancho em de un item de línea: por getType() (sin RTTI, -fno-rtti). Text mide con
   // su TextState; Fraction reporta el suyo. Compartido por width() y draw().
-  static double itemWidth(GraphicsItem *g);
+  static double itemWidth(GraphicsItem *g, FontFace ambient);
 
   std::vector<std::unique_ptr<GraphicsItem>> textline;
 };
@@ -219,7 +232,7 @@ public:
 
   // Ancho em de la fracción = el del hijo más ancho (num/den centrados sobre él).
   // Lo consulta TextLine para medir y avanzar la pluma cuando la fracción va inline.
-  double width();
+  double width(FontFace ambient);
 
   // Extensión vertical (em) de la fracción completa: del tope del numerador al fondo
   // del denominador. Permite anidar (\frac dentro de \frac) midiendo su altura real.
@@ -234,7 +247,7 @@ public:
 
   // Ancho em de un hijo (Text/TextLine). Público porque `Accent` compone con la misma
   // mecánica y mide igual; no hay razón para dos copias.
-  static double childWidth(GraphicsItem *g);
+  static double childWidth(GraphicsItem *g, FontFace ambient);
 
 private:
   std::unique_ptr<GraphicsItem> num, den;
@@ -260,7 +273,7 @@ public:
   void setBase(std::unique_ptr<GraphicsItem> b) { base = std::move(b); }
   void setKind(Kind k) { kind = k; }
 
-  double width();                                    // = el ancho de la base (la marca no avanza)
+  double width(FontFace ambient);                                    // = el ancho de la base (la marca no avanza)
   void vExtent(double &ascent, double &descent);     // el de la base, con la marca sumada arriba
   void setPreSpace(double p) { pre_space = p; }
   double preSpace() const { return pre_space; }
@@ -285,7 +298,7 @@ class TextStruct : public GraphicsItem {public:
 
   size_t length(); 
 
-  double width();
+  double width(FontFace ambient);
 
 private:
   std::list<TextLine*> textlines;

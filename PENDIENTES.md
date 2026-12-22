@@ -448,7 +448,9 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         Helvetica de `text.cpp` exactamente en lo mismo que Nimbus Roman de la de Times —puras
         diferencias de CODIFICACIÓN, ver el ítem siguiente—, o sea que sus anchos coinciden;
         Courier no se midió. ~330 KB de binario las once caras.
-- [ ] 🐞 **El marcado `/b` y `/e` sobre la cara AMBIENTE cae a Times** (2026-11-24, hallado
+- [x] ~~🐞 **El marcado `/b` y `/e` sobre la cara AMBIENTE cae a Times**~~ — **CERRADO
+      2026-12-22**: el trozo lleva el estilo relativo a la ambiente (`FN_NOFACE` + bits) y lo
+      resuelve `resolve_face`, tanto al dibujar como al medir. Texto original: (2026-11-24, hallado
       preparando la cobertura de caras en `texto.mg`). `font "sanserif"` seguido de
       `text("sans {/bnegrita}")` dibuja «negrita» en **Times-Bold**, en los tres backends; con
       `text(..., font="sanserif")` sale bien en Helvetica-Bold. Causa: `parse_text` resuelve el
