@@ -993,6 +993,9 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
       (2024-02-07 «Falta logging», 2024-05-09 «hay que poner y borrar muchos printf en cada
       caso», 2024-08-01 «una versión práctica de mensajes de debug»). Sin figura que lo pida.
       **Plan en BORRADOR: `plan_verbose.md`** (2026-11-25), con cinco decisiones abiertas.
+      ⏸️ **En espera desde el 2026-12-22:** a un usuario inexperto casi no le sirve, porque tendría
+      que saber que existe; lo que necesita debe salir solo, como aviso. Quedaría para quien
+      mantiene. Si en el taller preguntan cuánto vale una variable, lo que falta es un `print`.
 - [ ] 🔤 **Fuente por defecto desde la línea de comandos**, romana o matemática (diario,
       2023-12-07: «y así no se tienen que modificar los mgs»). Sin figura que lo pida.
 - [ ] 📐 **Catálogo de curvas** (diario, 2024-05-28: senoidales, cuadráticas, «cuadrado con

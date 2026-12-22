@@ -177,6 +177,9 @@ datos quepa en la ventana. Le pasa hasta a quien conoce el lenguaje.
 > Cuando **todo** cae fuera, MG sí avisa (`la figura sale EN BLANCO`) y te dice en cm dónde
 > quedó el dibujo y dónde el lienzo. Si se sale solo en parte, se calla: salirse por un borde
 > es a menudo deliberado.
+>
+> También avisa si **nada** dibujó (`la figura sale VACÍA`), y nombra las `struct` y los `path` que
+> definiste sin usar: definir una `struct` no la dibuja, hay que invocarla.
 
 Y el caso hermano, que no es un recorte sino una **proporción**: los datos caben en la
 ventana y aun así la figura sale como una tira ilegible. El motor es isométrico ([§2](#2-el-lienzo-y-las-unidades)),

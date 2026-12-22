@@ -14,6 +14,10 @@
 // AST guarda el puntero para los errores de evaluación.
 MetaGrafica *buildFromSource(const std::string &src, const char *archivo = "");
 
+// Avisa que la figura no dibujó nada y nombra lo definido sin usar. Lo llama el entry
+// point cuando el backend termina sin tinta (`Display::hasInk`).
+void avisaFiguraVacia();
+
 // Directorio del archivo principal: usado por include "..." (§15) para resolver
 // rutas relativas. Vive en parserv3.cpp; el entry point (main.cpp) lo fija antes
 // de llamar a buildFromSource().

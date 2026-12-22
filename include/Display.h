@@ -217,6 +217,7 @@ public:
   /// Diagnóstico de lienzo en blanco (§3.1). Lo llama MetaGrafica::draw tras
   /// end(); ver el comentario de `inkPoint` para qué se mide y por qué.
   void warnIfOffCanvas() const;
+  bool hasInk() const { return has_ink; }
 
   /// Aviso de ventana desproporcionada (2026-11-28): world_window escrita en las
   /// unidades de los DATOS. Lo llama MetaGrafica::draw, junto al anterior.

@@ -38,10 +38,8 @@ void abortOutputOpen(const std::string &filename, int err) {
 // callan a propósito: en un aviso, un falso negativo cuesta mucho menos que
 // enseñar a ignorarlo.
 //
-// Y NO se avisa cuando no hubo tinta ninguna: un .mg que no dibuja nada suele
-// ser deliberado (`examples/curvas3.mg` es una biblioteca de datos y compila en
-// blanco, y está en el corpus del golden). "No dibujé nada" es una decisión;
-// "dibujé fuera del papel" es un accidente.
+// Cuando no hubo tinta ninguna calla: ese caso es de `avisaFiguraVacia`
+// (parserv3.cpp), que sabe si el archivo es una figura o una biblioteca.
 void Display::warnIfOffCanvas() const {
   if (!has_ink) return;
   if (inkx1 >= 0 && inkx0 <= dvx && inky1 >= 0 && inky0 <= dvy) return;

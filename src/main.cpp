@@ -183,10 +183,12 @@ int main(int argc, char **argv) {
   if (fmt == FMT_PDF) {
     PDFDisplay g(outname);
     mg->draw(g);
+    if (!g.hasInk()) avisaFiguraVacia();
   } else if (fmt == FMT_SVG) {
     SVGDisplay g(outname);
     g.flags = g_flags;
     mg->draw(g);
+    if (!g.hasInk()) avisaFiguraVacia();
   } else {
     EPSDisplay g(outname);
     g.flags = g_flags;
@@ -196,6 +198,7 @@ int main(int argc, char **argv) {
     size_t sep = inname.find_last_of("/\\");
     g.source_name = (sep == std::string::npos) ? inname : inname.substr(sep + 1);
     mg->draw(g);
+    if (!g.hasInk()) avisaFiguraVacia();
   }
 
   std::printf("render -> %s\n", outname.c_str());

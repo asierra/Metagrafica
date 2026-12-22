@@ -250,6 +250,41 @@ static void avisaEstadoAsignado() {
   }
 }
 
+// Figura VACÍA: quien empieza define una struct o un path y olvida dibujarlo, y la salida
+// quedaba en blanco sin una palabra. Solo se avisa si el documento fija su lienzo: una
+// biblioteca (`lib/`, `curvas3.mg`) también compila en blanco, y no lo hace.
+struct Definida { SrcPos pos; std::string clave, texto; };
+static std::vector<Definida> g_definidas;          // solo las del archivo principal
+static std::set<std::string> g_usadas;             // claves: "S()" una struct, "&p" un path
+static const char *g_principal = "";
+static bool g_fijaLienzo = false;
+
+static void anotaDefinida(const SrcPos &pos, const std::string &clave, const std::string &texto) {
+  if (pos.file != g_principal) return;
+  for (const Definida &d : g_definidas) if (d.clave == clave) return;
+  g_definidas.push_back({pos, clave, texto});
+}
+
+void avisaFiguraVacia() {
+  if (!g_fijaLienzo) return;
+  std::vector<const Definida *> sin;
+  for (const Definida &d : g_definidas) if (!g_usadas.count(d.clave)) sin.push_back(&d);
+  std::fprintf(stderr, "Aviso: la figura sale VACÍA: ninguna sentencia dibujó nada.\n");
+  if (sin.empty()) {
+    std::fprintf(stderr, "  Si esperabas un dibujo, revisa que se cumplan los `if` y que los `for` "
+                 "den alguna vuelta.\n");
+    return;
+  }
+  const size_t tope = 3;
+  for (size_t i = 0; i < sin.size() && i < tope; i++) {
+    const bool esPath = sin[i]->clave[0] == '&';
+    std::fprintf(stderr, "  %s: %s nunca se usa; se dibuja con %s\n", lugar(sin[i]->pos).c_str(),
+                 sin[i]->texto.c_str(),
+                 esPath ? ("polyline(" + sin[i]->clave + ")").c_str() : sin[i]->clave.c_str());
+  }
+  if (sin.size() > tope) std::fprintf(stderr, "  … y %zu más\n", sin.size() - tope);
+}
+
 // --- Gramática de expresiones (§2) ------------------------------------------
 static ExprPtr parseExpression(Lexer &);
 static ExprPtr parseUnary(Lexer &);   // adelantada: parsePower la necesita
@@ -1200,7 +1235,7 @@ struct ConfigStmt : Stmt {
   ExprPtr stretchE;                        // world_window ... stretch= (null = meet)
   void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &) override {
     auto n = [&](size_t i) { return args[i]->eval(s).numero(); };
-    if (which == "display_size")      mg.setDimension(n(0), n(1));
+    if (which == "display_size")      { g_fijaLienzo = true; mg.setDimension(n(0), n(1)); }
     else if (which == "max_depth") {           // §18: tope de expansión recursiva
       int d = (int)n(0);
       if (d < 1) { evalError("max_depth debe ser al menos 1, se dio: ", std::to_string(d)); return; }
@@ -1296,6 +1331,8 @@ static Box path_bbox(const Path &path) {
 
 // Registro global (§15: nombres globales). Posee las definiciones.
 static std::map<std::string, std::unique_ptr<StructDef>> g_structs;
+static std::string claveDe(const StructDef &d) { return d.name + (d.params.empty() ? "()" : "(…)"); }
+static void usaStruct(const StructDef &d) { g_usadas.insert(claveDe(d)); }
 
 // --- Profundidad de recursión (§18) -----------------------------------------
 // Una struct puede invocarse a sí misma (§8.1). Sin límite, una recursión sin
@@ -1352,6 +1389,7 @@ static bool logPlotBlocksStruct(const char *what) {
 struct StructDefStmt : Stmt {
   std::unique_ptr<StructDef> def;
   void exec(Scope &, MetaGrafica &, GraphicsItemList &) override {
+    anotaDefinida(pos, claveDe(*def), "la struct `" + def->name + "`");
     g_structs[def->name] = std::move(def);   // registra; el registro pasa a poseerla
   }
 };
@@ -1595,6 +1633,7 @@ struct PathRef : PathExpr {
   Path evalPath(Scope &s) const override {
     const PathValue *p = s.findPath(name);
     if (!p) { evalError("path no definido: ", name); return Path(); }
+    g_usadas.insert("&" + name);
     return p->pts;
   }
   bool isBezier(Scope &s) const override {
@@ -1690,6 +1729,7 @@ struct PathDeclStmt : Stmt {
   PathExprPtr expr;
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &) override {
     s.setPath(name, evalPathValue(*expr, s));
+    anotaDefinida(pos, "&" + name, "el path `" + name + "`");
   }
 };
 
@@ -1711,6 +1751,7 @@ struct PathAppendStmt : Stmt {
     if (expr->esBloque()) acc.pts.insert(acc.pts.end(), add.pts.begin(), add.pts.end());
     else                  acc.pts = concat_paths(acc.pts, add.pts);
     s.setPath(name, std::move(acc));
+    anotaDefinida(pos, "&" + name, "el path `" + name + "`");
   }
 };
 
@@ -1722,6 +1763,7 @@ struct InvokeStmt : Stmt {
     if (logPlotBlocksStruct("invoke")) return;
     auto it = g_structs.find(name);
     if (it == g_structs.end()) { evalError("struct no definida: ", name); return; }
+    usaStruct(*it->second);
     StructDef *def = it->second.get();
     // Ámbito de la struct: hijo del GLOBAL (léxico), con los parámetros ligados
     // (bindStructParams: args en el ámbito del llamador, defaults en el local).
@@ -1966,6 +2008,7 @@ struct RepeatStmt : Stmt {
     if (logPlotBlocksStruct("repeat")) return;
     auto it = g_structs.find(structName);
     if (it == g_structs.end()) { evalError("struct no definida (repeat): ", structName); return; }
+    usaStruct(*it->second);
     StructDef *def = it->second.get();
 
     int   count = (int)namedNum(caller, named, "count", 1);
@@ -2060,6 +2103,7 @@ struct FitStmt : Stmt {
     if (logPlotBlocksStruct("fit")) return;   // solo la rama struct (fit-de-path arriba ya retornó)
     auto it = g_structs.find(structName);
     if (it == g_structs.end()) { evalError("struct no definida (fit): ", structName); return; }
+    usaStruct(*it->second);
     StructDef *def = it->second.get();
     // at=/rotate=/scale= de la invocación interior competirían con la matriz del
     // propio fit (decisión 5 de plan_struct_params.md): error, no se ignoran.
@@ -2122,6 +2166,7 @@ struct PlaceStmt : Stmt {
     if (logPlotBlocksStruct("place")) return;
     auto it = g_structs.find(structName);
     if (it == g_structs.end()) { evalError("struct no definida (place): ", structName); return; }
+    usaStruct(*it->second);
     Structure *s = buildStructure(it->second.get(), mg, caller);
 
     double scale = namedNum(caller, named, "scale", 1.0);
@@ -2302,6 +2347,7 @@ static bool markerShapeFromStruct(Scope &s, MetaGrafica &mg, const std::string &
                                   std::vector<Path> &subpaths, bool &fillable) {
   auto it = g_structs.find(name);
   if (it == g_structs.end()) return false;
+  usaStruct(*it->second);
   StructDef *def = it->second.get();
   Scope local(s.root());
   for (size_t i = 0; i < def->params.size(); i++)
@@ -5418,7 +5464,7 @@ MetaGrafica *buildFromSource(const std::string &src, const char *archivo) {
   // Los mensajes nombran también el archivo PRINCIPAL, no solo un include: hasta el
   // 2026-12-08 el principal salía con `4:8` a secas. Así los dos se leen igual y
   // tienen la forma `archivo:línea:col` que un editor sabe seguir.
-  yyarchivo = archivo;
+  yyarchivo = g_principal = archivo;
   Lexer lx;
   lx.tokenize(src.c_str());
   std::vector<StmtPtr> prog = parseProgram(lx);

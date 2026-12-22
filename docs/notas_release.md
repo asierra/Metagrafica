@@ -89,7 +89,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   `include`. Si el fallo está en una `struct` o en un `path`, añaden desde dónde se usó.
 - **Sugieren el arreglo** en los tropiezos frecuentes: comentarios de otro lenguaje (`#`, `//`),
   un `&trayecto` fuera de lugar, los índices sobre una lista literal.
-- **Avisos nuevos**, que no detienen la compilación: una `world_window` que deja casi todo el
+- **Avisos nuevos**, que no detienen la compilación: una figura que no dibuja nada, con la `struct`
+  o el `path` que se definió y no se usó, una `world_window` que deja casi todo el
   lienzo en blanco, un `polygon` o `polyline` que recibe una curva de `sine` o `smooth` (la
   curva se dibuja con `bezier`), un `color = "red"` que crea una variable en vez de fijar el
   color (la sentencia va sin el signo igual) y un `exit` que corta la figura.

@@ -1315,6 +1315,9 @@ engine, check that your data range fits in the window. It happens even to those 
 > When **everything** falls outside, MG does warn (`la figura sale EN BLANCO`) and tells you, in cm, where
 > the drawing ended up and where the canvas is. If it only sticks out in part, it stays quiet: running off
 > one edge is often deliberate.
+>
+> It also warns if **nothing** drew (`la figura sale VACÍA`), and names the `struct`s and `path`s you defined
+> without using: defining a `struct` does not draw it, you have to invoke it.
 
 And the sibling case, which is not a crop but a **proportion**: the data fits in the window and the figure
 still comes out as an unreadable strip. The engine is isometric ([§2](#2-the-canvas-and-the-units)), so a
@@ -1454,4 +1457,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 42a3f68adaf1fbb04846a2591fe7f21451c226b6 -->
+<!-- translated-from: referencia.md @ 3b09c3af93615b958ab985fa613ceb84444df1e2 -->

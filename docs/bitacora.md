@@ -5481,3 +5481,14 @@ los nombres de `font`, que se reconocían por subcadenas y dejaban pasar `"sanse
 📌 En `polyline`, `marker=` a secas estampa todos los vértices de una vez y no mira los ajustes por
 extremo; en los arcos sí los mira. Por eso `marker_start_orient=` con solo `marker=` es error en la
 primera y válido en los segundos.
+
+## 2026-12-22 (terdecies) — Aviso de figura vacía, y `--verbose` en espera
+
+Definir una `struct` o un `path` y olvidar dibujarlos daba una figura en blanco sin una palabra. Era a
+propósito: el aviso de lienzo en blanco callaba cuando no había tinta, porque `curvas3.mg` y las
+bibliotecas compilan así. Pero una biblioteca no fija su lienzo y una figura sí, de modo que
+`display_size` las distingue: cero avisos en el corpus, `lib/` y `docs/img`, en los tres formatos. El
+aviso nombra lo definido sin usar y cómo se dibuja; solo mira el archivo principal, no los `include`.
+
+Salió de discutir si `--verbose` ayudaría a quien empieza. Casi no: hay que saber que existe,
+sospechar que algo va mal e interpretar lo que imprime. Lo que necesita debe salir solo.

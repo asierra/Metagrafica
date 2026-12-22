@@ -298,5 +298,10 @@ sobre un perfil de terreno (siguen la curva pero quedan verticales).
 escribe primero con el lenguaje actual, para ver qué tendría que aportar `place`. Se
 reconstruyen con composición propia y la procedencia en las NOTAS, sin calcar el original.
 
+**Lo que dejó la primera figura (celdas atmosféricas de Ahrens, 2026-12-22):** salió sin `place`.
+Los dientes del frente son una struct como marcador sobre `sample(&curva)`, y las celdas, una
+struct con la latitud como parámetro. Apoya el recorte de este plan, que espera a que Alejandro
+revise los archivos del curso.
+
 **Límite de tiempo:** las formas que se retiren deben salir antes de congelar la gramática;
 añadir capacidades puede esperar.
