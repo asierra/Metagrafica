@@ -742,6 +742,19 @@ También como argumento al colocar una struct: `Cuadro(transform=scale(2))`. (Un
 > Bajo un `transform`, el texto mueve su **ancla**; los glifos no se deforman (salvo
 > `rotate`, que sí los gira).
 
+> ⚠️ **Una reflexión (`scale 1 -1`) refleja el trayecto, pero no la forma de sus marcadores.** La
+> flecha sigue bien la curva reflejada, porque es simétrica. Una forma con un **lado**, como el
+> diente de un frente frío, queda del lado contrario al del reflejo. Se arregla recorriendo el
+> trayecto al revés en la copia reflejada:
+
+```octave
+struct Diente() { polygon { -1 0  1 0  0 1.4 } }
+path frente = { 1 1  4 1 }
+marker(sample(&frente, 5), size=6, shape="Diente", marker_orient="auto")
+{ scale 1 -1
+  marker(reverse(sample(&frente, 5)), size=6, shape="Diente", marker_orient="auto") }
+```
+
 > ⚠️ **`scale` con dos factores VARIABLES: paréntesis en el segundo si sigue otra sentencia en
 > el mismo renglón.** `scale` es la única transformación de aridad variable (uno o dos
 > factores), así que un identificador suelto detrás es ambiguo: puede ser su segundo factor o

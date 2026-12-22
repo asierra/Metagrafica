@@ -734,6 +734,19 @@ juxtaposed only in `repeat`.) Primitives don't take it: they go inside a block,
 > Under a `transform`, text moves its **anchor**; the glyphs are not deformed (except `rotate`, which does
 > turn them).
 
+> ⚠️ **A reflection (`scale 1 -1`) reflects the path, but not the shape of its markers.** An arrow still
+> follows the reflected curve correctly, because it is symmetric. A shape with a **side**, such as the tooth
+> of a cold front, ends up on the opposite side from the mirror image. The fix is to run the path backwards
+> in the reflected copy:
+
+```octave
+struct Tooth() { polygon { -1 0  1 0  0 1.4 } }
+path front = { 1 1  4 1 }
+marker(sample(&front, 5), size=6, shape="Tooth", marker_orient="auto")
+{ scale 1 -1
+  marker(reverse(sample(&front, 5)), size=6, shape="Tooth", marker_orient="auto") }
+```
+
 > ⚠️ **`scale` with two VARIABLE factors: parentheses on the second one if another statement follows on the
 > same line.** `scale` is the only transformation of variable arity (one or two factors), so a bare
 > identifier behind it is ambiguous: it may be its second factor or it may be the start of the next
@@ -1419,4 +1432,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 53943ac35dc2ad71282137e5d0813fb68fb4087c -->
+<!-- translated-from: referencia.md @ 12a3ad5243c2d3837ad6e9efd338b38861b3f128 -->
