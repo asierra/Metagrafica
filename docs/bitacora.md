@@ -5451,3 +5451,21 @@ congelar y va marcado en las notas del release. En el árbol solo lo usaban así
 variante de `docs/img`, que quedaron más simples: acumulan `{ xv Vv }` y ya no llevan la resta con el
 valor previo ni el `translate` final. Lo guarda `test/errors/path_acumula_bloque.mg`, que mide el ancho
 de los trayectos y falla si vuelve la regla anterior.
+
+## 2026-12-22 (undecies) — `path =` se evalúa donde se escribe, y con ámbito de variable
+
+`path p = { 0 0  a 1 }` guardaba la expresión y la evaluaba al dibujar: con `a = 5` en medio, usaba el 5.
+Las variables y `path +=` evaluaban en el acto; solo `path =` esperaba, y de ahí salían la regla de «la
+semilla tiene que ser un literal» y el círculo de `path n = smooth(&n)`. Se midió antes con una copia
+que evaluaba en el acto: 538 `.mg` y ningún dibujo distinto; un caso hecho a propósito sí cambiaba.
+
+⚠️ **La medición no bastaba.** Los trayectos vivían en un registro global, `g_paths`, y la espera
+disimulaba el defecto: en una struct recursiva cada nivel volvía a evaluar su `path q` en su ámbito.
+Evaluando en el acto, el nivel de abajo se lo cambiaba al de arriba, sin error; ninguna figura lo hacía.
+Y una struct que declaraba `path w` ya pisaba el `w` del documento, la misma fuga que se cerró para las
+variables el 2026-08-03. Ahora los trayectos viven en `Scope`, y los parámetros `&p` también, ya evaluados.
+
+La diferencia con una variable es deliberada: un `path` creado dentro de un `for` o un `if` se ve fuera
+(`Scope::setPath` sube hasta la struct o el documento), porque `path p += …` puede sembrar en el lazo.
+Lo que se perdió es que un `path` del documento use los parámetros de la struct que lo dibuja; da
+«variable no definida». Lo guardan `path_ambito_legitimo` y `path_ambito_param`.

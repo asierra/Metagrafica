@@ -1,9 +1,6 @@
-% EXPECT_NO_WARN: en términos de sí mismo
-% El reverso de `path_circular.mg`. Una struct recursiva que transforma el trayecto que
-% recibe y se lo pasa a sí misma evalúa `q` DENTRO de `q`, pero en otro ámbito: cada nivel
-% llega al `p` de su llamador y la cadena termina. Fija que la guarda compare también el
-% ámbito y no solo el nombre.
-
+% EXPECT_NO_WARN: Aviso
+% Un trayecto se puede redefinir a partir de sí mismo, directo o pasando por otro. Hasta
+% el 2026-12-22 `path` guardaba la expresión y esto era un círculo.
 display_size 8 6
 world_window -4 4 -3 3
 struct Gira(&p, n) {
@@ -15,5 +12,9 @@ struct Gira(&p, n) {
 }
 path base = { 0 0  1 2  3 1 }
 Gira(&base, 3)
+path base = reverse(&base)
+path m = flip_x(&base)
+path base = flip_y(&m)
 polyline(&base)
-polyline(&base)
+path base = smooth(&base)
+bezier(&base)

@@ -3801,8 +3801,7 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 <span class="p">text</span>(<span class="s">&quot;Primitivos gráficos&quot;</span>) { <span class="n">0</span> <span class="n">1</span> }
 
 <span class="c">% El pentágono se dibuja dos veces (contorno y tramado): se construye UNA vez</span>
-<span class="c">% como path. `+=` evalúa ya, así que lee la k del lazo; la semilla, en</span>
-<span class="c">% cambio, es diferida y por eso va vacía (un literal, sin variables).</span>
+<span class="c">% como path, un vértice por vuelta del lazo, a partir de una semilla vacía.</span>
 <span class="a">pcx</span> = -<span class="n">0.5</span>   <span class="c">% centro</span>
 <span class="a">pcy</span> = -<span class="n">0.5</span>
 <span class="a">pr</span>  = <span class="n">0.3</span>    <span class="c">% radio (el vértice k=0 cae en -0.2 -0.5)</span>

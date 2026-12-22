@@ -835,9 +835,8 @@ smooth(&nodos, color="blue")         % o la dibuja directamente
 
 `smooth` conserva tus nodos y mete **dos puntos de control** entre cada par: *n* nodos dan
 3(*n*−1)+1 puntos. Por eso lo que devuelve se dibuja con `bezier(&curva)`; volver a pasarlo por
-`smooth` trataría los controles como nodos. Y guárdala con **otro nombre**: `path n = smooth(&n)`
-es un error, aquí y en toda el álgebra, porque el trayecto quedaría definido en términos de sí
-mismo.
+`smooth` trataría los controles como nodos. Si no necesitas los nodos, la curva puede quedarse con el
+mismo nombre: `path n = smooth(&n)`.
 
 > ⚠️ **Un bloque `{ }` es siempre literal.** `smooth { &nodos }` no vale: dentro de las llaves van
 > coordenadas, no trayectos. Un trayecto que ya tienes va entre paréntesis, `smooth(&nodos)`.
@@ -871,7 +870,7 @@ de una fórmula, no de coordenadas medidas— y tiene su propia forma, porque un
 ```octave
 A = 1   tau = 4   T = 1.5   n = 200
 
-path onda = { 0 A }                       % semilla: el primer punto, literal
+path onda = { 0 A }                       % semilla: el primer punto
 for i = 1 to n {
     t = i * 10 / n
     path onda += { t A*exp(-t/tau)*cos(2*pi*t/T) }
@@ -896,8 +895,9 @@ hace [`examples/tiro_parabolico.mg`](../examples/tiro_parabolico.mg).
 > es error de sintaxis: el bloque `{ }` es una lista de coordenadas, no un cuerpo de
 > sentencias. Para generar puntos con un lazo, se acumulan en un `path` como arriba.
 
-> ⚠️ **`path x = …` se evalúa al DIBUJAR; `path x += …` en el acto.** Por eso la semilla de un
-> acumulador tiene que ser un literal, sin variables que el lazo vaya a pisar ([detalle](#15-errores-comunes)).
+> 🔑 **Un `path` se evalúa donde se escribe**, como una variable: cambiar después `A` o `n` no lo
+> mueve. Y lo que declara el cuerpo de una `struct` es suyo: puede usar los trayectos del documento,
+> pero no los cambia, y los que cree no se ven fuera.
 
 **Reducciones trayecto→número** — leen una medida de un trayecto: `path_width(&p)`,
 `path_x_min_at_y(&p, y [, expand])`, `path_x_max_at_y(&p, y [, expand])`. Operan sobre el
@@ -1390,10 +1390,12 @@ contorno sobre un relleno se pide dando `color=` junto a `fill=`, que ya implica
 `&otra` se trasladan para continuar donde acabó lo anterior. Un bloque de puntos `{ … }` no se
 traslada: se añade en las coordenadas que escribiste. Si calculas los puntos tú, usa el bloque.
 
-**Un acumulador `path` da valores raros dentro de un lazo.** `path x = …` es **diferido**:
-guarda la expresión y la evalúa al dibujar, así que si la semilla lleva variables que el lazo
-pisa, leerá los valores finales. `path x += …` evalúa en el acto. La semilla, por tanto, tiene
-que ser un literal. Y al reasignar dentro del lazo se repite la palabra `path`.
+**Dentro de un lazo, el trayecto se queda solo con la última pieza.** `path x = …` lo empieza de
+nuevo en cada vuelta: la semilla va **antes** del `for`, y dentro, `path x += …`.
+
+**«variable no definida» en un `path` que usa una `struct`.** El `path` se evalúa donde se escribe, y
+ahí los parámetros de la `struct` no existen. Decláralo dentro de ella, o pásalo como argumento
+(`struct S(&p)`).
 
 **`place` me dibujó una línea que yo no pedí.** Con **dos** puntos `place` no es «una copia
 por punto» sino una **línea guía con algo encima** —la flecha con etiqueta de toda la vida— y

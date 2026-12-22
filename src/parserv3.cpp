@@ -1337,12 +1337,17 @@ struct PathExpr {
   virtual Path evalPath(Scope &s) const = 0;
   // ¿Trae puntos de CONTROL de Bézier (sine/smooth) en vez de vértices? Se sabe por
   // la PROCEDENCIA, no por contar 3k+1 puntos: un cuadrilátero también tiene cuatro.
-  // Llamar después de evalPath, que es quien ataja los paths circulares.
   virtual bool isBezier(Scope &) const { return false; }
   // ¿Es un bloque de puntos escrito { … }? `path +=` lo añade tal cual; lo demás lo suelda.
   virtual bool esBloque() const { return false; }
 };
 using PathExprPtr = std::unique_ptr<PathExpr>;
+static PathValue evalPathValue(const PathExpr &e, Scope &s) {
+  PathValue v;
+  v.pts = e.evalPath(s);
+  v.bezier = e.isBezier(s);
+  return v;
+}
 
 // path_width(&p) (§8.x/§9, decisión 6 de plan_struct_params.md): reducción
 // path→número (extensión en x del bbox), no un CallExpr más — su argumento es
@@ -1424,10 +1429,8 @@ struct Arg { ExprPtr e; PathExprPtr p; };
 
 // Liga los parámetros de una struct al ámbito local — compartido por
 // InvokeStmt y FitStmt (§8.x, §10.2): ambos colocan una invocación, solo
-// cambia cómo se posiciona el resultado después. Un parámetro &path liga
-// {expr, ámbito del LLAMADOR} en pathBindings en vez de evaluarse aquí
-// (decisión 2 de plan_struct_params.md: el PathExpr no se evalúa al ligar,
-// PathRef::evalPath lo resuelve diferido cada vez que el cuerpo lo usa); el
+// cambia cómo se posiciona el resultado después. Todo se evalúa
+// AQUÍ, una vez: un parámetro &path queda como PathValue y el
 // resto evalúa a Value en el ámbito del llamador, o el default en el ámbito
 // local (los defaults ya pueden referirse a parámetros anteriores).
 //
@@ -1487,7 +1490,7 @@ static void bindStructParams(Scope &local, Scope &caller, StructDef *def,
     const Arg *arg = argFor(i, pn);
     if (!arg)    { evalError("falta el argumento path del parámetro &", pn); return; }
     if (!arg->p) { evalError("se esperaba un path (&nombre) para el parámetro ", pn); return; }
-    local.pathBindings[pn] = PathBinding{arg->p.get(), &caller};
+    local.paths[pn] = evalPathValue(*arg->p, caller);
   }
   for (size_t i = 0; i < def->params.size(); i++) {
     if (i < def->paramIsPath.size() && def->paramIsPath[i]) continue;
@@ -1505,9 +1508,6 @@ static void bindStructParams(Scope &local, Scope &caller, StructDef *def,
     }
   }
 }
-
-// Registro global de paths nombrados (§9), calcado de g_structs.
-static std::map<std::string, PathExprPtr> g_paths;
 
 // Evalúa las coordenadas [from, to) de un bloque a sus puntos. Cada término es un
 // ESCALAR, que se empareja con el siguiente, o un PUNTO ya hecho —una lista de 2, como
@@ -1549,7 +1549,7 @@ static Path dosPuntos(Scope &s, const std::vector<ExprPtr> &coords, const std::s
   return p;
 }
 
-// Literal de puntos { x y  x y … }: los pares se evalúan a la hora de usar el path.
+// Literal de puntos { x y  x y … }.
 struct PathLiteral : PathExpr {
   std::vector<ExprPtr> coords;                 // pares x y (Term)
   Path evalPath(Scope &s) const override {
@@ -1558,23 +1558,19 @@ struct PathLiteral : PathExpr {
   bool esBloque() const override { return true; }
 };
 
-// Referencia &ID a un path nombrado; se resuelve en g_paths al evaluar (diferido,
-// para que un path pueda referir a otro declarado antes). Un parámetro path de
-// struct (§8.x) ENSOMBRECE un path global del mismo nombre dentro del cuerpo
-// (decisión 3 de plan_struct_params.md): por eso pathBindings se consulta
-// PRIMERO, subiendo por la cadena de ámbitos como las variables.
+// Referencia &ID a un path nombrado. Un parámetro path de struct (§8.x) ENSOMBRECE
+// uno del documento con el mismo nombre (decisión 3 de plan_struct_params.md): sale solo,
+// porque los dos viven en el ámbito y se busca de dentro hacia fuera.
 struct PathRef : PathExpr {
   std::string name;
   Path evalPath(Scope &s) const override {
-    if (PathBinding *b = s.findPath(name)) return b->expr->evalPath(*b->scope);
-    auto it = g_paths.find(name);
-    if (it == g_paths.end()) { evalError("path no definido: ", name); return Path(); }
-    return it->second->evalPath(s);
+    const PathValue *p = s.findPath(name);
+    if (!p) { evalError("path no definido: ", name); return Path(); }
+    return p->pts;
   }
   bool isBezier(Scope &s) const override {
-    if (PathBinding *b = s.findPath(name)) return b->expr->isBezier(*b->scope);
-    auto it = g_paths.find(name);
-    return it != g_paths.end() && it->second->isBezier(s);
+    const PathValue *p = s.findPath(name);
+    return p && p->bezier;
   }
 };
 
@@ -1657,87 +1653,35 @@ struct PathSmooth : PathExpr {
   bool isBezier(Scope &) const override { return true; }
 };
 
-// Delegado NO-propietario: g_paths[name] apunta al árbol que POSEE un PathDeclStmt,
-// sin moverlo. Así la declaración es RE-EJECUTABLE (necesario cuando `path w = …`
-// vive dentro de un `for` — p.ej. el sembrado del acumulador §9). El AST sobrevive a
-// todo el exec/draw, así que el puntero crudo es seguro.
-struct PathAlias : PathExpr {
-  PathExpr *target;
-  std::string name;
-  SrcPos decl;                 // el `path ID = …` que lo declaró
-  PathAlias(PathExpr *t, const std::string &n, const SrcPos &d)
-      : target(t), name(n), decl(d) {}
-  // La evaluación es diferida: un fallo aquí está en la DECLARACIÓN, no en la
-  // sentencia que usa el path, que pasa a ser el marco «usado desde».
-  Path evalPath(Scope &s) const override {
-    // `path n = smooth(&n)`: &n vuelve a esta misma declaración y no hay fondo.
-    // Se compara también el ÁMBITO: una struct recursiva que pasa `path q = op(&p)`
-    // a sí misma reentra aquí legítimamente, con el `p` de otro nivel.
-    static std::vector<std::pair<const PathExpr *, const Scope *>> enCurso;
-    const std::pair<const PathExpr *, const Scope *> yo(target, &s);
-    if (std::find(enCurso.begin(), enCurso.end(), yo) != enCurso.end())
-      evalError("el path '", name + "' está definido en términos de sí mismo; "
-                "guarda el resultado con otro nombre");
-    enCurso.push_back(yo);
-    const SrcPos uso = g_evalPos;
-    g_callStack.push_back(CallFrame{"en el path " + name + ", usado desde", uso});
-    g_evalPos = decl;
-    Path p = target->evalPath(s);
-    g_evalPos = uso;
-    g_callStack.pop_back();
-    enCurso.pop_back();
-    return p;
-  }
-  bool isBezier(Scope &s) const override { return target->isBezier(s); }
-};
-
-// path ID = <PathExpr>: registra la definición (diferida) en g_paths. El Stmt POSEE
-// el árbol; g_paths guarda un alias, para no moverlo y poder re-ejecutar (ver arriba).
+// path ID = <PathExpr>: evalúa ya y guarda los puntos, como una variable. Hasta el
+// 2026-12-22 guardaba la expresión y la evaluaba al dibujar: leía las variables con el
+// valor que tuvieran entonces, y `path n = smooth(&n)` era un círculo.
 struct PathDeclStmt : Stmt {
   std::string name;
   PathExprPtr expr;
-  void exec(Scope &, MetaGrafica &, GraphicsItemList &) override {
-    g_paths[name] = std::make_unique<PathAlias>(expr.get(), name, pos);
+  void exec(Scope &s, MetaGrafica &, GraphicsItemList &) override {
+    s.setPath(name, evalPathValue(*expr, s));
   }
 };
 
-// Path YA evaluado a puntos concretos (sin dependencia de ámbito). Lo produce `+=`.
-struct FrozenPath : PathExpr {
-  Path pts;
-  bool bezier = false;
-  Path evalPath(Scope &) const override { return pts; }
-  bool isBezier(Scope &) const override { return bezier; }
-};
-
-// path ID += <PathExpr>: acumulación (§9). Evalúa YA (no diferido, a diferencia de
-// `=`): lee el path actual, le concatena la pieza en el ámbito vigente y CONGELA el
-// resultado en g_paths. Así un `for` construye una curva pieza a pieza con su propia
-// variable de lazo (envolvente WKB, amplitud por lóbulo…). Decide el TIPO de
-// pieza: un bloque { … } son puntos de la figura y se añaden tal cual, sean uno o veinte;
-// una curva (sine, smooth, &otra…) se suelda con concat_paths (join C0: se traslada al final
-// de la anterior). Hasta el 2026-12-22 lo decidía el NÚMERO de puntos, y escribir un
-// segundo punto en el bloque cambiaba el significado del primero. Si el nombre no
-// existe aún, `+=` lo CREA con la pieza (permite sembrar sin un `=` previo).
+// path ID += <PathExpr>: acumulación (§9). Un `for` construye así una curva pieza a pieza
+// (envolvente WKB, amplitud por lóbulo…). Decide el TIPO de pieza: un bloque { … } son
+// puntos de la figura y se añaden tal cual, sean uno o veinte; una curva (sine, smooth,
+// &otra…) se suelda con concat_paths (join C0: se traslada al final de la anterior). Hasta
+// el 2026-12-22 lo decidía el NÚMERO de puntos, y escribir un segundo punto en el bloque
+// cambiaba el significado del primero. Si el nombre no existe aún, `+=` lo CREA con la
+// pieza (permite sembrar sin un `=` previo).
 struct PathAppendStmt : Stmt {
   std::string name;
   PathExprPtr expr;
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &) override {
-    Path base;
-    auto it = g_paths.find(name);
-    auto fr = std::make_unique<FrozenPath>();
-    if (it != g_paths.end()) {
-      base = it->second->evalPath(s);
-      fr->bezier = it->second->isBezier(s);
-    }
-    Path add = expr->evalPath(s);
-    fr->bezier = fr->bezier || expr->isBezier(s);
-    if (expr->esBloque()) {
-      fr->pts = base;
-      fr->pts.insert(fr->pts.end(), add.begin(), add.end());
-    } else {
-      fr->pts = concat_paths(base, add);
-    }
-    g_paths[name] = std::move(fr);
+    PathValue acc;
+    if (const PathValue *p = s.findPath(name)) acc = *p;
+    const PathValue add = evalPathValue(*expr, s);
+    acc.bezier = acc.bezier || add.bezier;
+    if (expr->esBloque()) acc.pts.insert(acc.pts.end(), add.pts.begin(), add.pts.end());
+    else                  acc.pts = concat_paths(acc.pts, add.pts);
+    s.setPath(name, std::move(acc));
   }
 };
 

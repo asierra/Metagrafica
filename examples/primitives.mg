@@ -56,8 +56,7 @@ align "center"
 text("Primitivos gráficos") { 0 1 }
 
 % El pentágono se dibuja dos veces (contorno y tramado): se construye UNA vez
-% como path. `+=` evalúa ya, así que lee la k del lazo; la semilla, en
-% cambio, es diferida y por eso va vacía (un literal, sin variables).
+% como path, un vértice por vuelta del lazo, a partir de una semilla vacía.
 pcx = -0.5   % centro
 pcy = -0.5
 pr  = 0.3    % radio (el vértice k=0 cae en -0.2 -0.5)

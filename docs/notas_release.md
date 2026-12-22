@@ -49,6 +49,11 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   primero se descartaba y los demás eran desplazamientos desde el final de `p`. **No da error:** un
   `+= { 0 0  dx dy }` escrito con la regla anterior dibuja ahora otra cosa. Las curvas (`sine`,
   `smooth`, `&otra`) se siguen soldando; para soldar un bloque, dale nombre y usa `+= &tramo`.
+- **`path p = …` se evalúa donde se escribe**, como una variable; antes, al dibujar. Cambia el dibujo
+  si reasignas una variable entre el `path` y su uso, y un `path` del documento ya no puede usar los
+  parámetros de una `struct` (da error). A cambio, `path n = smooth(&n)` funciona.
+- **Los trayectos que declara una `struct` son suyos**, como sus variables. Antes, uno con el mismo
+  nombre que otro del documento lo reemplazaba sin aviso.
 - **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
   valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
   es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como
@@ -96,8 +101,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   EPS y en PDF.
 - Varias caras negritas e itálicas salían en EPS en otra fuente y con los acentos cambiados.
 - Los índices matemáticos sin llaves perdían en silencio los escapes y las funciones como `\sin`.
-- El compilador se cerraba sin mensaje cuando un `path` se definía en términos de sí mismo
-  (`path n = reverse(&n)`) o cuando no podía escribir el SVG. Ahora son errores normales.
+- El compilador se cerraba sin mensaje con `path n = reverse(&n)`, que ahora funciona, y cuando no
+  podía escribir el SVG, que ahora es un error normal.
 
 ### Ejemplos y herramientas
 

@@ -825,9 +825,8 @@ smooth(&nodes, color="blue")         % or draws it directly
 
 `smooth` keeps your nodes and inserts **two control points** between each pair: *n* nodes give
 3(*n*−1)+1 points. That is why its result is drawn with `bezier(&curve)`; passing it through
-`smooth` again would treat the control points as nodes. And store it under **another name**:
-`path n = smooth(&n)` is an error, here and across the whole algebra, because the path would be
-defined in terms of itself.
+`smooth` again would treat the control points as nodes. If you don't need the nodes, the curve can keep
+the same name: `path n = smooth(&n)`.
 
 > ⚠️ **A `{ }` block is always literal.** `smooth { &nodes }` is invalid: inside the braces go
 > coordinates, not paths. A path you already have goes in parentheses, `smooth(&nodes)`.
@@ -861,7 +860,7 @@ as-is**, in the figure's coordinates:
 ```octave
 A = 1   tau = 4   T = 1.5   n = 200
 
-path wave = { 0 A }                       % seed: the first point, literal
+path wave = { 0 A }                       % seed: the first point
 for i = 1 to n {
     t = i * 10 / n
     path wave += { t A*exp(-t/tau)*cos(2*pi*t/T) }
@@ -886,8 +885,9 @@ want (`polyline` for a polygonal line, `bezier` or `smooth` for a curve). It's w
 > block is a list of coordinates, not a body of statements. To generate points with a loop, accumulate them
 > in a `path` as above.
 
-> ⚠️ **`path x = …` is evaluated at DRAW time; `path x += …` on the spot.** That's why the seed of an
-> accumulator must be a literal, with no variables the loop will overwrite ([details](#15-common-mistakes)).
+> 🔑 **A `path` is evaluated where it is written**, like a variable: changing `A` or `n` afterwards does not
+> move it. And what a `struct` body declares is its own: it can use the document's paths but not change them,
+> and those it creates are not visible outside.
 
 **Path→number reductions** — read a measure from a path: `path_width(&p)`, `path_x_min_at_y(&p, y [, expand])`,
 `path_x_max_at_y(&p, y [, expand])`. They operate on the control polygon, so they are exact on monotone
@@ -1358,10 +1358,12 @@ alongside `fill=`, which already implies outlining.
 translated to continue where the previous piece ended. A block of points `{ … }` is not translated: it is
 added at the coordinates you wrote. If you compute the points yourself, use the block.
 
-**A `path` accumulator gives strange values inside a loop.** `path x = …` is **deferred**: it stores the
-expression and evaluates it at draw time, so if the seed carries variables the loop overwrites, it will read
-the final values. `path x += …` evaluates on the spot. The seed, therefore, must be a literal. And when
-reassigning inside the loop you repeat the word `path`.
+**Inside a loop, the path ends up with only the last piece.** `path x = …` starts it over on every turn: the
+seed goes **before** the `for`, and inside, `path x += …`.
+
+**"variable no definida" (undefined variable) in a `path` used by a `struct`.** The `path` is evaluated where
+it is written, and the `struct`'s parameters don't exist there. Declare it inside, or pass it as an argument
+(`struct S(&p)`).
 
 **`place` drew me a line I didn't ask for.** With **two** points `place` is not "one copy per point" but a
 **guide line with something on top** —the good old labeled arrow— and it draws the line: `shift` moves the
@@ -1448,4 +1450,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 4a3d0465efad01f1c44dbfe1ba8decb93cc3b50c -->
+<!-- translated-from: referencia.md @ 1c344e3b7e0966af6b2bfe6cd648e460878f723c -->

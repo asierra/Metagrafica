@@ -225,10 +225,12 @@ contorno sobre un relleno se pide dando `color=` junto a `fill=`, que ya implica
 `&otra` se trasladan para continuar donde acabó lo anterior. Un bloque de puntos `{ … }` no se
 traslada: se añade en las coordenadas que escribiste. Si calculas los puntos tú, usa el bloque.
 
-**Un acumulador `path` da valores raros dentro de un lazo.** `path x = …` es **diferido**:
-guarda la expresión y la evalúa al dibujar, así que si la semilla lleva variables que el lazo
-pisa, leerá los valores finales. `path x += …` evalúa en el acto. La semilla, por tanto, tiene
-que ser un literal. Y al reasignar dentro del lazo se repite la palabra `path`.
+**Dentro de un lazo, el trayecto se queda solo con la última pieza.** `path x = …` lo empieza de
+nuevo en cada vuelta: la semilla va **antes** del `for`, y dentro, `path x += …`.
+
+**«variable no definida» en un `path` que usa una `struct`.** El `path` se evalúa donde se escribe, y
+ahí los parámetros de la `struct` no existen. Decláralo dentro de ella, o pásalo como argumento
+(`struct S(&p)`).
 
 **`place` me dibujó una línea que yo no pedí.** Con **dos** puntos `place` no es «una copia
 por punto» sino una **línea guía con algo encima** —la flecha con etiqueta de toda la vida— y
@@ -406,8 +408,7 @@ align "center"
 text("Primitivos gráficos") { 0 1 }
 
 % El pentágono se dibuja dos veces (contorno y tramado): se construye UNA vez
-% como path. `+=` evalúa ya, así que lee la k del lazo; la semilla, en
-% cambio, es diferida y por eso va vacía (un literal, sin variables).
+% como path, un vértice por vuelta del lazo, a partir de una semilla vacía.
 pcx = -0.5   % centro
 pcy = -0.5
 pr  = 0.3    % radio (el vértice k=0 cae en -0.2 -0.5)

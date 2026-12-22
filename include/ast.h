@@ -13,6 +13,7 @@
 #include <cstdlib>   // std::exit (evalError es fatal)
 
 #include "tokens.h"   // códigos de operador (T_PLUS, T_MINUS, …)
+#include "primitives.h"  // point
 #include "matrix.h"   // deg2rad: la MISMA constante que usa el motor, no una copia
 
 // --- Valor V3: número, cadena o lista (una tupla es una lista de 2) ---------
@@ -137,29 +138,17 @@ inline void warn(const char *msg, const std::string &extra = "") {
   std::fprintf(stderr, "Aviso: %s%s\n", msg, extra.c_str());
 }
 
-// Adelantadas: el álgebra de paths (§9, PathExpr) vive en parserv3.cpp, fuera
-// de esta jerarquía (un Path no es un Value, ver el comentario allá). Scope
-// solo necesita ligar {expr, ámbito del llamador} sin conocer su AST completo.
-struct PathExpr;
-struct Scope;
-
-// Ligadura de un parámetro path de struct (§8.x: `struct Nivel(&onda, w)`).
-// `scope` es el ámbito del LLAMADOR, no el de la struct que declara el
-// parámetro: PathRef::evalPath reenvía el ámbito VIGENTE, así que sin guardar
-// el del llamador aparte, un path pasado como argumento resolvería sus propias
-// referencias (p.ej. un `sine(amplitude=a)` con `a` local del llamador) en el
-// ámbito equivocado. El PathExpr no muta ni se posee aquí: vive en g_paths o
-// en el AST de quien invocó (InvokeStmt/FitStmt), y ese nodo sobrevive a la
-// ejecución del cuerpo (dueño del marco de exec del llamador).
-struct PathBinding {
-  const PathExpr *expr = nullptr;
-  Scope *scope = nullptr;
+// Un trayecto con nombre, ya evaluado: `path p = …`, `path p += …` o el argumento de un
+// parámetro &p de struct. `bezier` dice si son puntos de CONTROL (sine/smooth) o vértices.
+struct PathValue {
+  std::vector<point> pts;
+  bool bezier = false;
 };
 
 // --- Ámbito léxico: variables encadenadas al padre --------------------------
 struct Scope {
   std::map<std::string, Value> vars;
-  std::map<std::string, PathBinding> pathBindings;   // parámetros &onda (§8.x)
+  std::map<std::string, PathValue> paths;   // trayectos con nombre y parámetros &onda (§8.x)
   Scope *parent = nullptr;
   // Frontera de ámbito, que marca el cuerpo de una struct (la pone execStructBody).
   // Las LECTURAS la cruzan —una struct ve las variables del archivo—; las ESCRITURAS
@@ -188,12 +177,21 @@ struct Scope {
     return nullptr;
   }
 
-  PathBinding *findPath(const std::string &name) {
+  const PathValue *findPath(const std::string &name) {
     for (Scope *s = this; s; s = s->parent) {
-      auto it = s->pathBindings.find(name);
-      if (it != s->pathBindings.end()) return &it->second;
+      auto it = s->paths.find(name);
+      if (it != s->paths.end()) return &it->second;
     }
     return nullptr;
+  }
+
+  // Guarda un trayecto en el cuerpo de struct vigente, o en el documento si no hay
+  // ninguna. Como una variable, no alcanza al llamador; a diferencia de ella, no se queda
+  // en el for/if donde se creó: `path p += …` puede sembrar el trayecto dentro del lazo.
+  void setPath(const std::string &name, PathValue v) {
+    Scope *s = this;
+    while (s->parent && !s->barrier) s = s->parent;
+    s->paths[name] = std::move(v);
   }
 
   // Ámbito global (raíz de la cadena): el cuerpo de una struct es hijo de éste
