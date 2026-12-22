@@ -828,7 +828,7 @@ paréntesis, tanto para guardar la curva como para dibujarla:
 
 ```octave
 path nodos = { 0 0 }
-for k = 1 to 6 { path nodos += { 0 0  1 sin(k) } }
+for k = 1 to 6 { path nodos += { k sin(k) } }
 path curva = smooth(&nodos)          % la guarda, para combinarla o rellenarla
 smooth(&nodos, color="blue")         % o la dibuja directamente
 ```
@@ -861,12 +861,12 @@ for k = 0 to n {
 }
 ```
 
-> ⚠️ **`+=` SUELDA piezas relativas**: cada una se traslada para continuar donde acabó la
-> anterior, así que se escriben relativas, no absolutas ([detalle](#15-errores-comunes)).
+Una curva se **suelda**: se traslada para que su inicio caiga donde acabó la anterior. Por eso da
+igual en qué `x` se escriba cada `sine`.
 
 **Una curva calculada, punto por punto.** Es el caso más común del lenguaje —la curva sale
-de una fórmula, no de coordenadas medidas— y tiene su propia forma, porque una pieza de **un
-solo punto se añade tal cual, en coordenadas absolutas**:
+de una fórmula, no de coordenadas medidas— y tiene su propia forma, porque un
+**bloque de puntos se añade tal cual**, en las coordenadas de la figura:
 
 ```octave
 A = 1   tau = 4   T = 1.5   n = 200
@@ -883,13 +883,14 @@ Cada vuelta calcula su punto y lo añade; al final el trayecto se dibuja **una v
 primitiva que quieras (`polyline` para quebrada, `bezier` o `smooth` para curva). Es lo que
 hace [`examples/tiro_parabolico.mg`](../examples/tiro_parabolico.mg).
 
-> 🔑 **Las dos reglas de `+=`, que no son la misma:**
-> - Pieza de **un punto** → se añade **absoluto**. Es la forma de arriba, la de una curva
->   muestreada: tú calculas cada punto en el sistema de la figura.
-> - Pieza de **dos o más** → el primer punto es un **ancla**: se pega al final de lo
->   acumulado y no se duplica, y los demás son **desplazamientos desde él**. El valor del
->   ancla da igual: `+= { 5 5  6 6 }` y `+= { 0 0  1 1 }` producen exactamente lo mismo.
->   Por eso las piezas de varios puntos se escriben empezando en `{ 0 0 … }`.
+> 🔑 **Qué hace `+=` lo decide el tipo de pieza:**
+> - Un **bloque de puntos** `{ … }` se añade **tal cual**, sean uno o veinte: `+= { 3 4  5 6 }` pasa
+>   por (3, 4) y por (5, 6).
+> - Una **curva** —`sine`, `smooth`, `&otra`, cualquier operación del álgebra— se **suelda**: se
+>   traslada hasta el final de lo acumulado y el punto de unión no se repite.
+>
+> `concat` suelda siempre, también los bloques. Para soldar un bloque con `+=`, dale nombre:
+> `path tramo = { 0 0  1 1 }` y luego `path p += &tramo`.
 
 > ⚠️ **Un `for` NO puede ir dentro de un bloque de coordenadas.** `polyline { for i = … }`
 > es error de sintaxis: el bloque `{ }` es una lista de coordenadas, no un cuerpo de
@@ -1385,10 +1386,9 @@ en `text()` —`text("m", align="center", font_size=9) { 5 1 }` es correcto—. 
 como **sentencia de estado**. `outlinefill` no vale como atributo en ninguna primitiva: el
 contorno sobre un relleno se pide dando `color=` junto a `fill=`, que ya implica contornear.
 
-**Una curva acumulada con `+=` sale desplazada o encimada.** `+=` **suelda piezas
-relativas**: cada una se traslada para que su primer punto continúe donde acabó la anterior.
-Por eso las piezas se escriben relativas (`{ 0 0  … }`) y no con coordenadas absolutas — si
-las escribes absolutas esperando que se acumulen tal cual, la pieza se desplaza.
+**Una curva acumulada con `+=` sale desplazada.** `+=` **suelda** las curvas: `sine`, `smooth` y
+`&otra` se trasladan para continuar donde acabó lo anterior. Un bloque de puntos `{ … }` no se
+traslada: se añade en las coordenadas que escribiste. Si calculas los puntos tú, usa el bloque.
 
 **Un acumulador `path` da valores raros dentro de un lazo.** `path x = …` es **diferido**:
 guarda la expresión y la evalúa al dibujar, así que si la semilla lleva variables que el lazo

@@ -45,6 +45,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
     dejaba `nan` en la salida. Aborta aunque el valor se reemplace después;
   - `grid`, `axis`, `fit` y `sine` con un número de puntos distinto de dos: `grid` y `axis` no
     dibujaban nada, y los puntos de más se perdían.
+- **⚠️ `path p += { … }` añade los puntos tal cual, sean uno o varios.** Antes, con dos o más, el
+  primero se descartaba y los demás eran desplazamientos desde el final de `p`. **No da error:** un
+  `+= { 0 0  dx dy }` escrito con la regla anterior dibuja ahora otra cosa. Las curvas (`sine`,
+  `smooth`, `&otra`) se siguen soldando; para soldar un bloque, dale nombre y usa `+= &tramo`.
 - **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
   valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
   es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como

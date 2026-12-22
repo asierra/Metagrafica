@@ -1339,6 +1339,8 @@ struct PathExpr {
   // la PROCEDENCIA, no por contar 3k+1 puntos: un cuadrilátero también tiene cuatro.
   // Llamar después de evalPath, que es quien ataja los paths circulares.
   virtual bool isBezier(Scope &) const { return false; }
+  // ¿Es un bloque de puntos escrito { … }? `path +=` lo añade tal cual; lo demás lo suelda.
+  virtual bool esBloque() const { return false; }
 };
 using PathExprPtr = std::unique_ptr<PathExpr>;
 
@@ -1553,6 +1555,7 @@ struct PathLiteral : PathExpr {
   Path evalPath(Scope &s) const override {
     return puntosDe(s, coords, "el literal de path");
   }
+  bool esBloque() const override { return true; }
 };
 
 // Referencia &ID a un path nombrado; se resuelve en g_paths al evaluar (diferido,
@@ -1709,8 +1712,11 @@ struct FrozenPath : PathExpr {
 // path ID += <PathExpr>: acumulación (§9). Evalúa YA (no diferido, a diferencia de
 // `=`): lee el path actual, le concatena la pieza en el ámbito vigente y CONGELA el
 // resultado en g_paths. Así un `for` construye una curva pieza a pieza con su propia
-// variable de lazo (envolvente WKB, amplitud por lóbulo…). El empalme es el de
-// concat_paths (join C0: traslada cada pieza al final de la anterior). Si el nombre no
+// variable de lazo (envolvente WKB, amplitud por lóbulo…). Decide el TIPO de
+// pieza: un bloque { … } son puntos de la figura y se añaden tal cual, sean uno o veinte;
+// una curva (sine, smooth, &otra…) se suelda con concat_paths (join C0: se traslada al final
+// de la anterior). Hasta el 2026-12-22 lo decidía el NÚMERO de puntos, y escribir un
+// segundo punto en el bloque cambiaba el significado del primero. Si el nombre no
 // existe aún, `+=` lo CREA con la pieza (permite sembrar sin un `=` previo).
 struct PathAppendStmt : Stmt {
   std::string name;
@@ -1725,7 +1731,12 @@ struct PathAppendStmt : Stmt {
     }
     Path add = expr->evalPath(s);
     fr->bezier = fr->bezier || expr->isBezier(s);
-    fr->pts = concat_paths(base, add);
+    if (expr->esBloque()) {
+      fr->pts = base;
+      fr->pts.insert(fr->pts.end(), add.begin(), add.end());
+    } else {
+      fr->pts = concat_paths(base, add);
+    }
     g_paths[name] = std::move(fr);
   }
 };

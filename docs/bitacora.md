@@ -5437,3 +5437,17 @@ ahora el sitio exacto, cosa que antes no hacía.
 
 `grid` y `axis` sin sus dos puntos no dibujaban nada, en silencio; ahora son error, como los puntos de
 más en `sine` y `fit`.
+
+## 2026-12-22 (decies) — `path +=`: decide el tipo de pieza, no el número de puntos
+
+`+= { 3 4 }` añadía el punto (3, 4), pero en `+= { 3 4  5 6 }` el 3 4 se descartaba y quedaba un
+desplazamiento de (2, 2): escribir un segundo punto cambiaba el significado del primero. La regla nació
+de parchear `concat_paths` para que un punto suelto no se perdiera. Ahora un bloque `{ … }` se añade tal
+cual y una curva (`sine`, `smooth`, `&otra`) se suelda, que es para lo que sirve soldar. `concat` no
+cambia: soldar es su definición.
+
+⚠️ **Es un cambio que no da error** en un `.mg` escrito con la regla anterior; por eso se hizo antes de
+congelar y va marcado en las notas del release. En el árbol solo lo usaban así `turning_points` y su
+variante de `docs/img`, que quedaron más simples: acumulan `{ xv Vv }` y ya no llevan la resta con el
+valor previo ni el `translate` final. Lo guarda `test/errors/path_acumula_bloque.mg`, que mide el ancho
+de los trayectos y falla si vuelve la regla anterior.

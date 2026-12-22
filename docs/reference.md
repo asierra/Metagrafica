@@ -818,7 +818,7 @@ parentheses, both to store the curve and to draw it:
 
 ```octave
 path nodes = { 0 0 }
-for k = 1 to 6 { path nodes += { 0 0  1 sin(k) } }
+for k = 1 to 6 { path nodes += { k sin(k) } }
 path curve = smooth(&nodes)          % stores it, to combine it or fill it
 smooth(&nodes, color="blue")         % or draws it directly
 ```
@@ -851,12 +851,12 @@ for k = 0 to n {
 }
 ```
 
-> ⚠️ **`+=` WELDS relative pieces**: each is translated to continue where the previous ended, so they are
-> written relative, not absolute ([details](#15-common-mistakes)).
+A curve is **welded**: it is translated so its start falls where the previous one ended. That is why it
+doesn't matter at which `x` each `sine` is written.
 
 **A computed curve, point by point.** It is the most common case in the language —the curve comes from a
-formula, not from measured coordinates— and has its own form, because a **single-point piece is added
-as-is, in absolute coordinates**:
+formula, not from measured coordinates— and has its own form, because a **block of points is added
+as-is**, in the figure's coordinates:
 
 ```octave
 A = 1   tau = 4   T = 1.5   n = 200
@@ -873,13 +873,14 @@ Each turn computes its point and adds it; at the end the path is drawn **once**,
 want (`polyline` for a polygonal line, `bezier` or `smooth` for a curve). It's what
 [`examples/tiro_parabolico.mg`](../examples/tiro_parabolico.mg) does.
 
-> 🔑 **The two rules of `+=`, which are not the same:**
-> - A **single-point** piece → added **absolute**. It's the form above, that of a sampled curve: you compute
->   each point in the figure's system.
-> - A **two-or-more-point** piece → the first point is an **anchor**: it attaches to the end of what's
->   accumulated and is not duplicated, and the rest are **offsets from it**. The anchor's value doesn't
->   matter: `+= { 5 5  6 6 }` and `+= { 0 0  1 1 }` produce exactly the same. That's why multi-point pieces
->   are written starting at `{ 0 0 … }`.
+> 🔑 **What `+=` does depends on the kind of piece:**
+> - A **block of points** `{ … }` is added **as-is**, whether one or twenty: `+= { 3 4  5 6 }` goes through
+>   (3, 4) and (5, 6).
+> - A **curve** —`sine`, `smooth`, `&other`, any operation of the algebra— is **welded**: it is translated to
+>   the end of what's accumulated and the joining point is not repeated.
+>
+> `concat` always welds, blocks included. To weld a block with `+=`, name it: `path leg = { 0 0  1 1 }` and
+> then `path p += &leg`.
 
 > ⚠️ **A `for` CANNOT go inside a coordinate block.** `polyline { for i = … }` is a syntax error: the `{ }`
 > block is a list of coordinates, not a body of statements. To generate points with a loop, accumulate them
@@ -1353,10 +1354,9 @@ align="center", font_size=9) { 5 1 }` is correct—. Elsewhere they go as a **st
 is not valid as an attribute on any primitive: the outline over a fill is requested by giving `color=`
 alongside `fill=`, which already implies outlining.
 
-**A curve accumulated with `+=` comes out shifted or overlapped.** `+=` **welds relative pieces**: each is
-translated so its first point continues where the previous ended. That's why pieces are written relative
-(`{ 0 0  … }`) and not with absolute coordinates — if you write them absolute expecting them to accumulate
-as-is, the piece shifts.
+**A curve accumulated with `+=` comes out shifted.** `+=` **welds** curves: `sine`, `smooth` and `&other` are
+translated to continue where the previous piece ended. A block of points `{ … }` is not translated: it is
+added at the coordinates you wrote. If you compute the points yourself, use the block.
 
 **A `path` accumulator gives strange values inside a loop.** `path x = …` is **deferred**: it stores the
 expression and evaluates it at draw time, so if the seed carries variables the loop overwrites, it will read
@@ -1448,4 +1448,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ be5ee68dc47c0137c93b2b7dfb26f8d63b95cf6a -->
+<!-- translated-from: referencia.md @ 4a3d0465efad01f1c44dbfe1ba8decb93cc3b50c -->

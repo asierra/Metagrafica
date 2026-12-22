@@ -102,21 +102,18 @@ for i = 1 to NQ {
 C = (nodos+0.5)*pi/Sq
 
 % ── la curva del potencial ───────────────────────────────────────────────────
-% Se acumula como segmentos rectos con `path +=`: cada pieza es RELATIVA,
-% y el empalme de concat (inicio de la siguiente = final de la anterior) las
-% encadena en la curva absoluta. Es la vía para dibujar una función cuando el
-% nº de puntos depende de una variable — un bloque de coordenadas no lleva `for`.
+% Se acumula punto a punto con `path +=`. Es la vía para dibujar una función
+% cuando el nº de puntos depende de una variable — un bloque de coordenadas no
+% lleva `for`.
 NV = 300
 hv = (xmax-xmin)/NV
-Vprev = Vl - (Vl-Vm)*exp(0 - (((xm-xmin)/wl)^pl))
-Vini = Vprev
-path curvaV = { 0 0 }
+Vini = Vl - (Vl-Vm)*exp(0 - (((xm-xmin)/wl)^pl))
+path curvaV = { xmin Vini }
 for i = 1 to NV {
     xv = xmin + i*hv
     Vv = Vr - (Vr-Vm)*exp(0 - ((abs(xv-xm)/wr)^qr))
     if xv < xm { Vv = Vl - (Vl-Vm)*exp(0 - (((xm-xv)/wl)^pl)) }
-    path curvaV += { 0 0  hv Vv-Vprev }
-    Vprev = Vv
+    path curvaV += { xv Vv }
 }
 
 % ── mobiliario: niveles, asíntotas y verticales de los retornos ──────────────
@@ -137,8 +134,7 @@ polyline { x1 -3.5  x1 Ec }
 polyline { x2 -3.5  x2 Ec }
 
 line_width 0.8
-tvx = xmin   tvy = Vini
-{ translate tvx tvy   polyline(&curvaV) }
+polyline(&curvaV)
 
 % ── las tres funciones de onda ───────────────────────────────────────────────
 % Un solo lazo para las tres (listas), así la construcción WKB aparece UNA

@@ -221,10 +221,9 @@ en `text()` —`text("m", align="center", font_size=9) { 5 1 }` es correcto—. 
 como **sentencia de estado**. `outlinefill` no vale como atributo en ninguna primitiva: el
 contorno sobre un relleno se pide dando `color=` junto a `fill=`, que ya implica contornear.
 
-**Una curva acumulada con `+=` sale desplazada o encimada.** `+=` **suelda piezas
-relativas**: cada una se traslada para que su primer punto continúe donde acabó la anterior.
-Por eso las piezas se escriben relativas (`{ 0 0  … }`) y no con coordenadas absolutas — si
-las escribes absolutas esperando que se acumulen tal cual, la pieza se desplaza.
+**Una curva acumulada con `+=` sale desplazada.** `+=` **suelda** las curvas: `sine`, `smooth` y
+`&otra` se trasladan para continuar donde acabó lo anterior. Un bloque de puntos `{ … }` no se
+traslada: se añade en las coordenadas que escribiste. Si calculas los puntos tú, usa el bloque.
 
 **Un acumulador `path` da valores raros dentro de un lazo.** `path x = …` es **diferido**:
 guarda la expresión y la evalúa al dibujar, así que si la semilla lleva variables que el lazo

@@ -1030,21 +1030,18 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 <span class="a">C</span> = (nodos+<span class="n">0.5</span>)*<span class="n">pi</span>/Sq
 
 <span class="c">% ── la curva del potencial ───────────────────────────────────────────────────</span>
-<span class="c">% Se acumula como segmentos rectos con `path +=`: cada pieza es RELATIVA,</span>
-<span class="c">% y el empalme de concat (inicio de la siguiente = final de la anterior) las</span>
-<span class="c">% encadena en la curva absoluta. Es la vía para dibujar una función cuando el</span>
-<span class="c">% nº de puntos depende de una variable — un bloque de coordenadas no lleva `for`.</span>
+<span class="c">% Se acumula punto a punto con `path +=`. Es la vía para dibujar una función</span>
+<span class="c">% cuando el nº de puntos depende de una variable — un bloque de coordenadas no</span>
+<span class="c">% lleva `for`.</span>
 <span class="a">NV</span> = <span class="n">300</span>
 <span class="a">hv</span> = (xmax-xmin)/NV
-<span class="a">Vprev</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xmin)/wl)^pl))
-<span class="a">Vini</span> = Vprev
-<span class="k">path</span> <span class="a">curvaV</span> = { <span class="n">0</span> <span class="n">0</span> }
+<span class="a">Vini</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xmin)/wl)^pl))
+<span class="k">path</span> <span class="a">curvaV</span> = { xmin Vini }
 <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> NV {
     <span class="a">xv</span> = xmin + i*hv
     <span class="a">Vv</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xv-xm)/wr)^qr))
     <span class="k">if</span> xv &lt; xm { <span class="a">Vv</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xv)/wl)^pl)) }
-    <span class="k">path</span> curvaV += { <span class="n">0</span> <span class="n">0</span>  hv Vv-Vprev }
-    <span class="a">Vprev</span> = Vv
+    <span class="k">path</span> curvaV += { xv Vv }
 }
 
 <span class="c">% ── mobiliario: niveles, asíntotas y verticales de los retornos ──────────────</span>
@@ -1065,8 +1062,7 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 <span class="p">polyline</span> { x2 -<span class="n">3.5</span>  x2 Ec }
 
 <span class="e">line_width</span> <span class="n">0.8</span>
-<span class="a">tvx</span> = xmin   <span class="a">tvy</span> = Vini
-{ <span class="e">translate</span> tvx tvy   <span class="p">polyline</span>(<span class="r">&amp;curvaV</span>) }
+<span class="p">polyline</span>(<span class="r">&amp;curvaV</span>)
 
 <span class="c">% ── las tres funciones de onda ───────────────────────────────────────────────</span>
 <span class="c">% Un solo lazo para las tres (listas), así la construcción WKB aparece UNA</span>
