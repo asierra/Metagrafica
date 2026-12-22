@@ -1449,12 +1449,22 @@ struct PathAlias : PathExpr {
   // La evaluación es diferida: un fallo aquí está en la DECLARACIÓN, no en la
   // sentencia que usa el path, que pasa a ser el marco «usado desde».
   Path evalPath(Scope &s) const override {
+    // `path n = smooth(&n)`: &n vuelve a esta misma declaración y no hay fondo.
+    // Se compara también el ÁMBITO: una struct recursiva que pasa `path q = op(&p)`
+    // a sí misma reentra aquí legítimamente, con el `p` de otro nivel.
+    static std::vector<std::pair<const PathExpr *, const Scope *>> enCurso;
+    const std::pair<const PathExpr *, const Scope *> yo(target, &s);
+    if (std::find(enCurso.begin(), enCurso.end(), yo) != enCurso.end())
+      evalError("el path '", name + "' está definido en términos de sí mismo; "
+                "guarda el resultado con otro nombre");
+    enCurso.push_back(yo);
     const SrcPos uso = g_evalPos;
     g_callStack.push_back(CallFrame{"en el path " + name + ", usado desde", uso});
     g_evalPos = decl;
     Path p = target->evalPath(s);
     g_evalPos = uso;
     g_callStack.pop_back();
+    enCurso.pop_back();
     return p;
   }
 };

@@ -781,7 +781,9 @@ smooth(&nodes, color="blue")         % or draws it directly
 
 `smooth` keeps your nodes and inserts **two control points** between each pair: *n* nodes give
 3(*n*−1)+1 points. That is why its result is drawn with `bezier(&curve)`; passing it through
-`smooth` again would treat the control points as nodes.
+`smooth` again would treat the control points as nodes. And store it under **another name**:
+`path n = smooth(&n)` is an error, here and across the whole algebra, because the path would be
+defined in terms of itself.
 
 > ⚠️ **A `{ }` block is always literal.** `smooth { &nodes }` is invalid: inside the braces go
 > coordinates, not paths. A path you already have goes in parentheses, `smooth(&nodes)`.
@@ -1394,4 +1396,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 57eb935f11b2f43c403dfd8005d9399f13154c4b -->
+<!-- translated-from: referencia.md @ 93ac675877d0a99c0045dbcf20e74c8a01ca105e -->

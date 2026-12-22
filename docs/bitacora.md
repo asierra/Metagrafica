@@ -5267,3 +5267,13 @@ la forma que dibuja sí funcionaba. `docfail` no podía verlo: compila los ejemp
 prosa dice que NO se puede. Ahora hay un ejemplo con las dos formas, en los dos idiomas, y
 la explicación de qué devuelve `smooth` (3(*n*−1)+1 puntos de control). `sine` sigue
 aceptando solo su bloque. Fixture nuevo: `test/errors/smooth_de_path.mg`.
+
+**Addendum, el mismo día: el trayecto circular ya no tumba el compilador.** Lo encontró la
+revisión del cambio: `path n = smooth(&n)` agotaba la pila (exit 139, sin mensaje), porque `path`
+guarda la expresión y `&n` se resuelve a la declaración nueva. `reverse` y las demás ya caían
+igual, también dando la vuelta por otro path. Ahora es un error con línea y consejo. La guarda
+(`PathAlias::evalPath`) compara la declaración **y el ámbito**: una struct recursiva que pasa
+`path q = reverse(&p)` a sí misma reentra en `q` legítimamente, y compararla solo por nombre
+la habría roto. Que funcionara tomando el valor anterior de `n` se descartó por ahora: exige
+evaluar al declarar, y el error se puede volver válido más adelante. Fixtures:
+`path_circular`, `path_circular_indirecto`, `path_circular_legitimo`.

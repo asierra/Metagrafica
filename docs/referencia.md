@@ -793,7 +793,9 @@ smooth(&nodos, color="blue")         % o la dibuja directamente
 
 `smooth` conserva tus nodos y mete **dos puntos de control** entre cada par: *n* nodos dan
 3(*n*−1)+1 puntos. Por eso lo que devuelve se dibuja con `bezier(&curva)`; volver a pasarlo por
-`smooth` trataría los controles como nodos.
+`smooth` trataría los controles como nodos. Y guárdala con **otro nombre**: `path n = smooth(&n)`
+es un error, aquí y en toda el álgebra, porque el trayecto quedaría definido en términos de sí
+mismo.
 
 > ⚠️ **Un bloque `{ }` es siempre literal.** `smooth { &nodos }` no vale: dentro de las llaves van
 > coordenadas, no trayectos. Un trayecto que ya tienes va entre paréntesis, `smooth(&nodos)`.
