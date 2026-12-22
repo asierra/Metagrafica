@@ -244,8 +244,10 @@ orden de la lista es la ejecución.
 
 ## 📥 Silencios que quedan (crítica de la gramática, 2026-12-22)
 
-- [ ] Argumentos que una primitiva acepta e ignora: `dot(r=2)` dibuja con radio 1. La lista de
-  `isKnownPrimAttr` es común a todas las primitivas; habría que afinarla por primitiva.
+- [x] ~~Argumentos que una primitiva acepta e ignora (`dot(r=2)`)~~ — CERRADO 2026-12-22: tabla por
+  primitiva (`primArgs`). Queda `marker_size=` y similares sin ningún `marker=`, que no hacen nada.
+- [ ] Marcadores en `bezier`, `smooth` y `sine`: hoy son error con la salida de `sample`. Falta una
+  figura que pida construirlos.
 - [ ] Tipos equivocados: `circle(xs)` con una lista o `circle("3")` dan radio 0; `xs + [3]` da algo
   de longitud 0.
 - [ ] `color "none"` está en la especificación (§7.3) como «sin trazo» y no está construido: avisa.

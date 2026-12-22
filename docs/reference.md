@@ -164,8 +164,8 @@ polyline { 0 0  (p)  5 5 }                     % scalars and a point p mixed
 the name of your own `struct`. `dot(r)` is the disc shortcut and carries no `shape=`.
 
 **Arrows and markers ON a line.** This is what you almost always want, and it is **not** done by
-stamping a separate `marker` at the tip: every path primitive takes them as attributes and places
-and **orients** them by itself.
+stamping a separate `marker` at the tip: `polyline`, `arc`, `ellipse` and `circle` take them as
+attributes and place and **orient** them by themselves.
 
 ```octave
 polyline(marker_end="arrow") { 1 2  4 2 }                       % head at the end
@@ -183,6 +183,14 @@ polyline(marker_end="arrow", marker_end_shift=0.3) { 5 2  7 2 }  % pulled back a
 | `marker_orient` | `"auto"` (tangent, the default), `"reverse"`, `"fixed"`, or an angle |
 | `marker_start_orient` / `marker_end_orient` | the same, for one end only |
 | `marker_start_shift` / `marker_end_shift` | slide the marker along the line |
+
+`marker_mid` and the `_shift` ones belong to `polyline` only. **Curves** (`bezier`, `smooth`, `sine`) take
+no markers: put them on a fine polyline over the same curve, which also draws it.
+
+```octave
+path curve1 = smooth { 1 1  2 2  3 1  4 2 }
+polyline(sample(&curve1, 60, curve=true), marker_end="arrow")
+```
 
 The arrow is **oriented to the local tangent** without being asked, so a polyline or an arc gets
 it properly turned — which is why stamping a loose `marker` at the tip is worse: you have to
@@ -1215,7 +1223,8 @@ to reorder by hand: with no z-buffer that is **modelling**, and no library can g
 ## 14. How the compiler fails
 
 MG **aborts** rather than producing a half-figure: an evaluation error, an `include` that doesn't resolve,
-an odd count of coordinates or a value that isn't in its list (`align="centre"`, `yscale="lgo"`) end compilation with code 1. **Non-fatal warnings** do continue, and go to
+an odd count of coordinates, an argument the primitive doesn't use (`dot(r=2)`: the radius of `dot` is
+`size=`) or a value that isn't in its list (`align="centre"`, `yscale="lgo"`) end compilation with code 1. **Non-fatal warnings** do continue, and go to
 `stderr`: an unknown color (falls back to black), a character with no glyph (dropped), or a figure whose
 entire drawing landed off the canvas ([§15](#15-common-mistakes)) — there the compiler has nothing to fix,
 but you do have something to look at.
@@ -1410,4 +1419,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 7c42bf7560d058813c6297052ace18c96d537289 -->
+<!-- translated-from: referencia.md @ 53943ac35dc2ad71282137e5d0813fb68fb4087c -->

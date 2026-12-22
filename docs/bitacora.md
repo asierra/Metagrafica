@@ -5384,3 +5384,21 @@ default, y la retícula salía negra en `elevacion_solar` y `gravitacion_orbita`
 gris casi no se distingue del océano y la retícula desaparecía. Como las figuras se aprobaron
 viéndola negra, el default pasa a `"black"`, también en `tools/geo2mg.py`: la salida no se mueve, y
 `grid_color=` funciona por primera vez.
+
+## 2026-12-22 (septies) — Cada primitiva con su lista de argumentos
+
+La lista de nombres válidos era común a todas, así que un argumento de otra primitiva pasaba mudo:
+`dot(r=2)` dibujaba con radio 1 y `circle(1, from=0, to=90)`, el círculo entero. Ahora hay una tabla
+por primitiva (`primArgs`), y el error distingue un nombre que no existe de uno que es de otra, donde
+casi siempre se sabe qué se quería: «el radio, en puntos, va en `size=`».
+
+Entraron las otras formas de perder un argumento: posicionales de más (`grid(1, 1)` no dibujaba
+retícula, `rectangle(2, 1)`), un valor dado con nombre y sin él, un nombre repetido, y `compound`,
+que no validaba ninguno.
+
+📌 **El hallazgo fue de la documentación.** `bezier`, `smooth`, `sine` y `polygon` aceptaban
+`marker_end="arrow"` y no dibujaban la flecha, mientras la referencia prometía que «cualquier
+primitiva de trayecto» la lleva. La implementación siempre fue solo de `polyline` y los arcos. No se
+construyó —ninguna figura lo pide—: el error da la salida, una polilínea sobre `sample`, y la
+referencia ya dice la verdad. Fixtures: nueve `arg_*` que deben fallar y
+`arg_por_primitiva_legitimo`, con cada primitiva y todos los suyos.

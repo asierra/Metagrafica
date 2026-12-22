@@ -163,8 +163,8 @@ polyline { 0 0  (p)  5 5 }                     % escalares y un punto p mezclado
 lleva `shape=`.
 
 **Flechas y marcadores SOBRE una línea.** Esto es lo que se busca casi siempre, y **no** se
-hace estampando un `marker` aparte en la punta: cualquier primitiva de trayecto los lleva como
-atributo y los coloca y **orienta sola**.
+hace estampando un `marker` aparte en la punta: `polyline`, `arc`, `ellipse` y `circle` los llevan
+como atributo y los colocan y **orientan solas**.
 
 ```octave
 polyline(marker_end="arrow") { 1 2  4 2 }                       % punta al final
@@ -182,6 +182,14 @@ polyline(marker_end="arrow", marker_end_shift=0.3) { 5 2  7 2 }  % retrasada sob
 | `marker_orient` | `"auto"` (tangente, default), `"reverse"`, `"fixed"`, o un ángulo |
 | `marker_start_orient` / `marker_end_orient` | lo mismo, para un solo extremo |
 | `marker_start_shift` / `marker_end_shift` | correr el marcador a lo largo de la línea |
+
+`marker_mid` y los `_shift` son solo de `polyline`. Las **curvas** (`bezier`, `smooth`, `sine`) no
+llevan marcadores: se ponen en una polilínea fina sobre la misma curva, que además la dibuja.
+
+```octave
+path curva = smooth { 1 1  2 2  3 1  4 2 }
+polyline(sample(&curva, 60, curve=true), marker_end="arrow")
+```
 
 La flecha se **orienta a la tangente local** sin que se lo pidas, así que una línea quebrada o
 un arco la reciben bien girada — por eso estampar un `marker` suelto en la punta es peor: hay
@@ -1242,7 +1250,8 @@ que reordenar a mano: sin z-buffer, eso es **modelado**, y ninguna biblioteca pu
 ## 14. Cómo falla el compilador
 
 MG **aborta** en vez de producir una figura a medias: un error de evaluación, un `include`
-que no resuelve, un conteo impar de coordenadas o un valor que no está en su lista
+que no resuelve, un conteo impar de coordenadas, un argumento que la primitiva no usa
+(`dot(r=2)`: el radio de `dot` es `size=`) o un valor que no está en su lista
 (`align="centre"`, `yscale="lgo"`) terminan la compilación con código 1. Los
 **avisos** no fatales sí siguen, y salen por `stderr`: un color desconocido (cae a negro), un
 carácter sin glifo (se descarta) o una figura cuyo dibujo entero quedó fuera del lienzo

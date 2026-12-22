@@ -35,7 +35,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   - una `world_window` invertida o de ancho o alto cero;
   - un valor que no está en su lista: `yscale="lgo"` sacaba un eje lineal. Vale para `align`,
     `valign`, `dash`, `hatch`, `ticks`, `xscale`, `yscale` y los de los rótulos y las tablas. El
-    mensaje dice cuáles valen.
+    mensaje dice cuáles valen;
+  - un argumento que esa primitiva no usa: `dot(r=2)` dibujaba con radio 1 (es `size=`), y
+    `bezier(marker_end="arrow")` salía sin flecha. También los valores sin nombre que sobran
+    (`grid(1, 1)`) y los repetidos (`dot(3, size=2)`).
 - **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
   valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
   es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como

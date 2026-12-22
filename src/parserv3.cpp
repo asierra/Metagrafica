@@ -657,36 +657,120 @@ static void emitGradient(const Value &v, double angle, GraphicsItemList &out) {
   out.push_back(std::make_unique<GraphicsState>(GS_FILL));
 }
 
-// Atributos nombrados que una primitiva reconoce (§7.5 + los propios de cada
-// forma). Lo que no esté aquí se DESCARTABA EN SILENCIO: `marker(rotate=90)`,
-// `dot(tamano=5)`, `polyline(colour="red")` compilaban sin hacer nada y sin avisar,
-// que es el peor destino de un typo — el atributo *parece* estar puesto.
-//
-// La lista es COMÚN a todas las primitivas, no por forma: `circle(closed=true)`
-// sigue pasando. Se cierra el caso que duele (un nombre que no existe en NINGUNA)
-// sin arriesgar falsos positivos en el corpus; afinar por primitiva es una vuelta
-// posterior, cuando exista la referencia que diga qué acepta cada una.
-static bool isKnownPrimAttr(const std::string &k) {
-  static const char *ok[] = {
-    // estilo (emitPrimStyle / emitStyleAttr)
-    "color", "fill", "line_width", "dash", "hatch", "hatch_gap", "hatch_angle",
-    "gradient", "gradient_angle",
-    // forma
-    "closed",                                   // polyline/polygon §4.1
-    "w", "h", "at",                             // rectangle(w,h,at) §4.4 (centro+tamaño)
-    "r", "rx", "ry",                            // circle §4.3 / ellipse §4.9 / arc §4.5
-    "from", "to",                               // arc §4.5
-    "width", "dir",                             // polybar §4.12
-    "depth", "tip",                             // brace §4.15 (depth en PUNTOS)
-    "shape", "size",                            // marker/dot §4.6
-    // marcadores sobre la ruta (§B)
-    "marker", "marker_at", "marker_orient", "marker_size", "marker_color", "marker_fill",
-    "marker_start", "marker_mid", "marker_end",
-    "marker_start_shift", "marker_end_shift",
-    "marker_start_orient", "marker_end_orient",   // §4.5/§B: sobreescriben el global
+// Qué argumentos admite cada primitiva (§7.5 + los propios de cada forma). Lo que no
+// esté aquí se DESCARTABA EN SILENCIO, que es el peor destino de un typo: el atributo
+// *parece* estar puesto. Hasta el 2026-12-22 la lista era COMÚN a todas, así que un
+// nombre de otra primitiva seguía pasando mudo: `dot(r=2)` dibujaba con radio 1, y
+// `bezier(marker_end="arrow")` salía sin flecha.
+struct PrimArgs {
+  const char *prim;
+  size_t maxPos;                      // cuántos posicionales LEE
+  const char *posNames[2];            // y cómo se llaman, para cazar `dot(3, size=2)`
+  std::vector<const char *> propios;  // además de los de estilo, comunes a todas
+};
+static const char *const kStyleArgs[] = {
+  "color", "fill", "line_width", "dash", "hatch", "hatch_gap", "hatch_angle",
+  "gradient", "gradient_angle",
+};
+static const PrimArgs *primArgs(const std::string &prim) {
+  static const std::vector<PrimArgs> tabla = {
+    {"polyline",  0, {}, {"closed", "marker", "marker_start", "marker_mid", "marker_end",
+                          "marker_size", "marker_color", "marker_fill", "marker_orient",
+                          "marker_start_orient", "marker_end_orient",
+                          "marker_start_shift", "marker_end_shift"}},
+    {"polygon",   0, {}, {"closed"}},
+    {"bezier",    0, {}, {"closed"}},
+    {"smooth",    0, {}, {"closed"}},
+    {"sine",      0, {}, {"closed"}},               // la geometría la aparta parseSine
+    {"rectangle", 0, {}, {"w", "h", "at"}},
+    {"circle",    1, {"r"}, {"r", "rx", "marker", "marker_at", "marker_start", "marker_end",
+                          "marker_size", "marker_color", "marker_fill", "marker_orient",
+                          "marker_start_orient", "marker_end_orient"}},
+    {"ellipse",   2, {"rx", "ry"}, {"r", "rx", "ry", "marker", "marker_at", "marker_start",
+                          "marker_end", "marker_size", "marker_color", "marker_fill",
+                          "marker_orient", "marker_start_orient", "marker_end_orient"}},
+    {"arc",       2, {"rx", "ry"}, {"r", "rx", "ry", "from", "to", "marker", "marker_at",
+                          "marker_start", "marker_end", "marker_size", "marker_color",
+                          "marker_fill", "marker_orient", "marker_start_orient",
+                          "marker_end_orient"}},
+    {"dot",       1, {"size"}, {"size"}},
+    {"marker",    1, {"size"}, {"size", "shape", "marker_orient"}},
+    {"polybar",   1, {"width"}, {"width", "dir"}},
+    {"brace",     1, {"depth"}, {"depth", "tip"}},
   };
-  for (const char *n : ok) if (k == n) return true;
-  return false;
+  for (const PrimArgs &a : tabla) if (prim == a.prim) return &a;
+  return nullptr;
+}
+
+// Un nombre que existe en OTRA primitiva pide una respuesta distinta a la de un typo:
+// casi siempre se sabe qué se quería. Vacío = sin pista particular.
+static std::string pistaArg(const std::string &prim, const std::string &k) {
+  const bool curva = prim == "bezier" || prim == "smooth" || prim == "sine";
+  if (k.compare(0, 6, "marker") == 0) {
+    if (prim == "dot" && k == "marker") return "para otra forma usa marker(r, shape=…)";
+    if (prim == "marker" && k == "marker") return "la forma va en `shape=`";
+    if (prim == "marker" || prim == "dot") return "el radio va en `size=` y el color en `color=`/`fill=`";
+    if (curva) return "las curvas no llevan marcadores; ponlos en una polilínea sobre ella: "
+                      "polyline(sample(&curva, 60, curve=true), marker_end=\"arrow\")";
+    if (prim == "polygon") return "los marcadores van en polyline; un contorno cerrado es "
+                                  "polyline(closed=true)";
+    if (prim == "polyline" && k == "marker_at") return "es de arc, ellipse y circle; aquí usa "
+                                  "`marker_start=`, `marker_mid=` o `marker_end=`";
+  }
+  if ((k == "r" || k == "width") && (prim == "dot" || prim == "marker"))
+    return "el radio, en puntos, va en `size=`";
+  if (k == "shape" && prim == "dot") return "para otra forma usa marker(r, shape=…)";
+  if (k == "ry" && prim == "circle") return "un radio distinto en y es ellipse o arc";
+  if ((k == "size" || k == "width") && (prim == "circle" || prim == "ellipse" || prim == "arc"))
+    return "el radio va en `r=`, o en `rx=` y `ry=`";
+  if ((k == "from" || k == "to") && (prim == "circle" || prim == "ellipse"))
+    return "para dibujar un tramo usa arc";
+  if (k == "width" && prim == "rectangle") return "el ancho va en `w=`";
+  if (k == "width") return "el grosor de la línea va en `line_width=`";
+  return "";
+}
+
+static void checkPrimArgs(const std::string &prim, const std::map<std::string, ExprPtr> &named,
+                          size_t nPos) {
+  const PrimArgs *a = primArgs(prim);
+  if (!a) return;
+  auto esDe = [](const PrimArgs &p, const std::string &k) {
+    for (const char *n : kStyleArgs) if (k == n) return true;
+    for (const char *n : p.propios)  if (k == n) return true;
+    return false;
+  };
+  for (const auto &kv : named) {
+    const std::string &k = kv.first;
+    if (esDe(*a, k)) continue;
+    const std::string pista = pistaArg(prim, k);
+    bool deOtra = !pista.empty();
+    for (const char *otra : {"polyline", "rectangle", "arc", "marker", "polybar", "brace"})
+      deOtra = deOtra || esDe(*primArgs(otra), k);
+    if (!deOtra)
+      evalError("atributo desconocido en la primitiva: ",
+                prim + " — `" + k + "=` no existe (¿mal escrito?)");
+    std::string m = prim + " no usa `" + k + "=`";
+    if (!pista.empty()) m += ": " + pista;
+    evalError(m.c_str());
+  }
+  if (nPos > a->maxPos) {
+    std::string m = prim + (a->maxPos == 0 ? " no lleva valores sin nombre"
+                          : a->maxPos == 1 ? " lleva un solo valor sin nombre"
+                                           : " lleva a lo más dos valores sin nombre");
+    m += "; sobra" + std::string(nPos - a->maxPos > 1 ? "n " : " ") +
+         std::to_string(nPos - a->maxPos);
+    if (prim == "rectangle") m += ": el tamaño va en `w=` y `h=`, con el centro en `at=`";
+    evalError(m.c_str());
+  }
+  // Ganaba el posicional y el nombrado se perdía. `r` es el otro nombre del primero.
+  for (size_t i = 0; i < nPos; i++) {
+    const char *n = a->posNames[i];
+    const bool porR = i == 0 && !std::strcmp(n, "rx") && named.count("r");
+    const bool porRx = i == 0 && !std::strcmp(n, "r") && named.count("rx");
+    if (named.count(n) || porR || porRx)
+      evalError((prim + ": `" + (porR ? "r" : porRx ? "rx" : n) +
+                 "=` repite un valor que ya se dio sin nombre").c_str());
+  }
 }
 
 // Compuerta contra el typo silencioso en los GENERADORES (§13) y en los
@@ -2238,8 +2322,6 @@ struct PrimStmt : Stmt {
       out = it->second->eval(s).num;
       return true;
     };
-    if (circular && named.count("ry"))
-      evalError((name + ": `ry=` no aplica a una forma circular; usa ellipse o arc").c_str());
     if (!pos.empty())
       rx = pos[0]->eval(s).num;
     else if (!namedNum("r", rx) && !namedNum("rx", rx))
@@ -2283,10 +2365,7 @@ struct PrimStmt : Stmt {
   void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &out) override {
     // Un atributo que la primitiva no conoce era un no-op MUDO (§7.5): el typo
     // parecía puesto y no hacía nada. Se valida antes de dibujar nada.
-    for (const auto &kv : named)
-      if (!isKnownPrimAttr(kv.first))
-        evalError("atributo desconocido en la primitiva: ",
-                  name + " — `" + kv.first + "=` no existe (¿mal escrito?)");
+    checkPrimArgs(name, named, pos.size());
     // §4: `polygon` RELLENA POR DEFINICIÓN —es justo lo que lo distingue de una
     // polilínea cerrada—, así que `fill="none"` no es una opción sino una
     // contradicción, y hasta el 2026-08-06 se aceptaba EN SILENCIO saliendo del
@@ -2431,12 +2510,6 @@ struct PrimStmt : Stmt {
         // igual que marker_start/mid/end de polyline (§B). No hay forma "disk": el
         // disco es `circle` RELLENO — la forma y el relleno son ejes independientes
         // (§4), y duplicar el catálogo por relleno sería redundante.
-        if (named.count("marker"))
-          evalError(name == "dot"
-                    ? "dot no lleva forma; usa `marker(r, shape=…)` (§4.6)"
-                    : "marker: `marker=` se renombró a `shape=` (§4.6)");
-        if (name == "dot" && named.count("shape"))
-          evalError("dot es el atajo del disco y no lleva `shape=`; usa `marker(r, shape=…)` (§4.6)");
         MarkerId mid = MK_CIRCLE;
         bool builtin = true;
         auto mit = named.find("shape");
@@ -2790,7 +2863,7 @@ struct TextStmt : Stmt {
   std::vector<ExprPtr> coords;            // coordenadas (Term), en pares x y
 
   // Atributos que text() reconoce. Lista PROPIA y no la de las primitivas
-  // (isKnownPrimAttr): los ejes no se solapan —`align`/`valign`/`font` no tienen
+  // (primArgs): los ejes no se solapan —`align`/`valign`/`font` no tienen
   // sentido en un polyline, ni `hatch`/`closed`/`marker_*` en un text— y
   // compartirla dejaría pasar sinsentidos en las dos direcciones.
   static bool isKnownAttr(const std::string &k) {
@@ -3375,6 +3448,7 @@ struct CompoundStmt : Stmt {
   std::map<std::string, ExprPtr> named;
   std::vector<StmtPtr> body;               // sub-primitivas (polyline/arc/…)
   void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &out) override {
+    checkKnownArgs("compound", named, kStyleArgs);
     GraphicsItemList attrs;
     emitPrimStyle(named, s, attrs);
     out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
@@ -4276,20 +4350,39 @@ static bool attrNameHere(const Lexer &lx, std::string &out) {
 
 // Lista de args ( … ): posicionales (Expression) y nombrados (nombre = Expression).
 // Asume que '(' ya se consumió; consume hasta ')'.
+// `maxPos`: cuántos posicionales sabe leer `quien`; los de más se evaluaban y se perdían
+// (`grid(1, 1)` no dibujaba retícula). -1 = lo valida quien llama, al ejecutar.
 static void parseArgList(Lexer &lx, std::vector<ExprPtr> &pos,
-                         std::map<std::string, ExprPtr> &named) {
+                         std::map<std::string, ExprPtr> &named,
+                         const char *quien = "", int maxPos = -1) {
   if (lx.peek().type != T_RPAREN) {
     do {
       std::string k;
       if (attrNameHere(lx, k)) {
+        if (named.count(k)) {
+          std::fprintf(stderr, "Error de sintaxis en %s: `%s=` está dos veces\n",
+                       lugar(lx.peek().line, lx.peek().col).c_str(), k.c_str());
+          std::exit(1);
+        }
         lx.next(); lx.next();                 // nombre y '='
         named[k] = parseExpression(lx);
       } else {
+        if (maxPos >= 0 && (int)pos.size() >= maxPos) {
+          std::fprintf(stderr, "Error de sintaxis en %s: sobra un valor sin nombre en %s; %s\n",
+                       lugar(lx.peek().line, lx.peek().col).c_str(), quien,
+                       maxPos == 0 ? "todos sus argumentos van con nombre (nombre=valor)"
+                                   : "solo el primero va sin nombre");
+          std::exit(1);
+        }
         pos.push_back(parseExpression(lx));
       }
     } while (lx.accept(T_COMMA));
   }
   if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
+}
+static void parseNamedArgs(Lexer &lx, std::map<std::string, ExprPtr> &named, const char *quien) {
+  std::vector<ExprPtr> ninguno;
+  parseArgList(lx, ninguno, named, quien, 0);
 }
 
 // Lista de args mixta (§8.x): como parseArgList, pero cada arg es Expression O
@@ -4480,7 +4573,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     auto st = std::make_unique<TextStmt>();
     if (!lx.accept(T_LPAREN)) parseError(lx, "'(' tras text");
     std::vector<ExprPtr> pos;
-    parseArgList(lx, pos, st->named);          // 1er posicional = contenido; resto nombrado
+    parseArgList(lx, pos, st->named, "text", 1);   // 1er posicional = contenido; resto nombrado
     if (pos.empty()) parseError(lx, "el contenido del texto");
     st->content = std::move(pos[0]);
     if (lx.accept(T_LBRACE)) {
@@ -4502,19 +4595,18 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   if (name == "numbers") {                    // numbers(from=, by=, count=, …) (§13.2)
     auto st = std::make_unique<NumbersStmt>();
     if (!lx.accept(T_LPAREN)) parseError(lx, "'(' tras numbers");
-    std::vector<ExprPtr> pos;
-    parseArgList(lx, pos, st->named);
+    parseNamedArgs(lx, st->named, "numbers");
     return st;
   }
   if (name == "ticks") {                       // ticks(count, mark=, at=, advance=) (§13.1)
     auto st = std::make_unique<TicksStmt>();
     if (!lx.accept(T_LPAREN)) parseError(lx, "'(' tras ticks");
-    parseArgList(lx, st->pos, st->named);
+    parseArgList(lx, st->pos, st->named, "ticks", 1);
     return st;
   }
   if (name == "compound") {                    // compound(…) { sub-primitivas } (§9.4)
     auto st = std::make_unique<CompoundStmt>();
-    if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, st->named); }
+    if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "compound");
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_NEWLINE)) continue;
@@ -4526,7 +4618,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   }
   if (name == "axis") {                        // axis(from=, to=, step=, …) { p1 p2 } (§13.5)
     auto st = std::make_unique<AxisStmt>();
-    if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, st->named); }
+    if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "axis");
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
@@ -4541,12 +4633,12 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   // estado y `plane3d` empuja una matriz; lo que se dibuje va después.
   if (name == "view3d") {
     auto st = std::make_unique<View3dStmt>();
-    if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, st->named); }
+    if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "view3d");
     return st;
   }
   if (name == "plane3d") {
     auto st = std::make_unique<Plane3dStmt>();
-    if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, st->named); }
+    if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "plane3d");
     return st;
   }
   if (name == "plot") return parsePlot(lx);    // plot(x=, y=, box=, …) { contenido + xaxis/yaxis } (§13.7)
@@ -4555,7 +4647,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   if (name == "table") return parseTableBody(lx);
   if (name == "grid") {                        // grid(xstep=, ystep=, …) { rect } (§13.6)
     auto st = std::make_unique<GridStmt>();
-    if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, st->named); }
+    if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "grid");
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
@@ -4753,7 +4845,7 @@ static StmtPtr parseBlock(Lexer &lx, const char *bodyOf) {
 // Válida dentro de plot (ancla a su caja) y suelta (at=(x,y)); `row` solo aquí.
 static std::unique_ptr<TableStmt> parseTableBody(Lexer &lx) {
   auto st = std::make_unique<TableStmt>();
-  if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, st->named); }
+  if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "table");
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' tras table(...)");
   while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
     if (lx.accept(T_NEWLINE)) continue;
@@ -4773,7 +4865,7 @@ static std::unique_ptr<TableStmt> parseTableBody(Lexer &lx) {
 
 static std::unique_ptr<LegendStmt> parseLegendBody(Lexer &lx) {
   auto st = std::make_unique<LegendStmt>();
-  if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, st->named); }
+  if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "legend");
   // Sin bloque: leyenda 100% AUTOMÁTICA (§13.9 fuente 1) — `legend(at="top-left")`
   // solo declara DÓNDE va, y sus entradas las ponen los `rule` con label_at="legend".
   // Es la forma que quiere una figura de varios paneles, donde lo único que cambia
@@ -4804,7 +4896,7 @@ static std::unique_ptr<LegendStmt> parseLegendBody(Lexer &lx) {
 
 static StmtPtr parsePlot(Lexer &lx) {
   auto st = std::make_unique<PlotStmt>();
-  if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, st->named); }
+  if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "plot");
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' tras plot(...)");
   while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
     if (lx.accept(T_NEWLINE)) continue;
@@ -4815,7 +4907,7 @@ static StmtPtr parsePlot(Lexer &lx) {
       lx.next();
       auto ax = std::make_unique<AxisStmt>();
       ax->pos = pos;
-      if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, ax->named); }
+      if (lx.accept(T_LPAREN)) parseNamedArgs(lx, ax->named, "un eje");
       // Sin bloque { }: plot suministra coords y from/to. Un bloque aquí es error.
       if (lx.peek().type == T_LBRACE) parseError(lx, "xaxis/yaxis dentro de plot no llevan bloque { }");
       if (isX) st->xaxis = std::move(ax); else st->yaxis = std::move(ax);
@@ -4841,7 +4933,7 @@ static StmtPtr parsePlot(Lexer &lx) {
       lx.next();
       auto r = std::make_unique<RuleStmt>();
       r->pos = pos;
-      if (lx.accept(T_LPAREN)) { std::vector<ExprPtr> p; parseArgList(lx, p, r->named); }
+      if (lx.accept(T_LPAREN)) parseNamedArgs(lx, r->named, "rule");
       if (lx.peek().type == T_LBRACE) parseError(lx, "rule no lleva bloque { } (el valor va en x=/y=)");
       r->bodyIndex = st->content.size();          // su sitio en el cuerpo (§11)
       st->rules.push_back(std::move(r));
@@ -5199,7 +5291,7 @@ static void parseSineArgs(Lexer &lx, std::map<std::string, ExprPtr> &named,
 // cerrado dos veces para las demás primitivas, y de la que `sine` se libró por tener
 // parser propio. Enrutándola por PrimStmt hereda de una vez el estilo por-primitiva
 // con su alcance (gsave/grestore), el `closed=` y —lo que más importa— la validación
-// `isKnownPrimAttr`, que ahora también caza un `half_cicles=` mal escrito: los
+// `checkPrimArgs`, que ahora también caza un `half_cicles=` mal escrito: los
 // argumentos de GEOMETRÍA se apartan aquí, así que cualquier nombre que sobre llega
 // a la lista blanca y se rechaza por su nombre.
 static StmtPtr parseSine(Lexer &lx) {
