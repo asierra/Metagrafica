@@ -117,7 +117,8 @@ salir sabiendo cómo lo habría encontrado.
 
 ### 1:40–1:55 · Trabajo
 
-Corto: aplicar a su figura lo que acaban de ver.
+Corto: aplicar a su figura lo que acaban de ver. Para quien no tenga figura, los ejercicios cortos de
+`taller_ejercicios.md`, que trae también un reparto por sesión.
 
 ### 1:55–2:00 · Cierre
 
