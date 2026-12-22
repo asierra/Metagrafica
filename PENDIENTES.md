@@ -40,9 +40,6 @@ orden de ejecución es 2 → 5 (borrador) → 4 → 1 → 5 (final).
 
 ## 🐞 Defectos conocidos
 
-- [ ] **Un dato ≤ 0 en escala log da coordenadas `nan`** (`mapAxis`). Solo se valida el rango del eje.
-  Si es lo único que se dibuja, sale el aviso de lienzo en blanco, con `nan` en el mensaje.
-- [ ] **Un segundo `xaxis` o `yaxis` en el mismo `plot` reemplaza al primero sin avisar** (`parsePlot`).
 - [ ] **La conversión de pt a mundo que enseña la referencia es frágil**: `retiro = 5/72*2.54 / (12/10)`
   supone que el eje x fija la escala, y la real es `min(W/wdx, H/wdy)`. Ver `plan_metricas_texto.md`.
 - [ ] **Los sub/superíndices sin llaves tienen su propio escáner**, más pobre que el principal

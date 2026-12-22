@@ -40,6 +40,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
     `bezier(marker_end="arrow")` salía sin flecha. También los valores sin nombre que sobran
     (`grid(1, 1)`) y los repetidos (`dot(3, size=2)`), y los ajustes de un marcador que no se
     pidió (`marker_size=` sin `marker=`);
+  - en un `plot`, un segundo `xaxis`, `yaxis` o `legend`, que reemplazaba al primero, y un dato en
+    cero o negativo sobre un eje logarítmico, que dejaba `nan` en la salida;
   - `color "none"`, que avisaba y dibujaba el trazo, y un `font` mal escrito: `"sanserif bolt"`
     salía sin negrita;
   - un texto o una lista donde va un número: valían 0, así que `circle("3")` salía de radio 0 y

@@ -5492,3 +5492,11 @@ aviso nombra lo definido sin usar y cómo se dibuja; solo mira el archivo princi
 
 Salió de discutir si `--verbose` ayudaría a quien empieza. Casi no: hay que saber que existe,
 sospechar que algo va mal e interpretar lo que imprime. Lo que necesita debe salir solo.
+
+## 2026-12-22 (quaterdecies) — Dos silencios de `plot`
+
+Un dato ≤ 0 en escala logarítmica dejaba `nan` en la salida: se validaba el rango del eje, no los
+datos. Ahora es error y señala la sentencia del contenido que lo trae, no el `plot` entero. Y un segundo
+`xaxis`, `yaxis` o `legend` en el mismo `plot` reemplazaba al primero; ahora pide juntar los argumentos.
+
+El mismo día `PENDIENTES.md` se redujo a lo que falta. Lo cerrado se cuenta aquí y se borra de allá.

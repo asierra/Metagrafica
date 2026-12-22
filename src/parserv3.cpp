@@ -3989,6 +3989,11 @@ struct PlotStmt : Stmt {
     // t interpola en el exponente (log no es afín → ninguna Matrix 3×3 lo expresa).
     auto mapAxis = [](double v, double from, double to, double b0, double b1, bool log) {
       double t;
+      // El rango ya se validó; un DATO ≤ 0 daba nan en la salida, sin aviso.
+      if (log && v <= 0)
+        evalError("un eje logarítmico no llega a 0 ni a valores negativos, y aquí hay un ",
+                  valueToStr(Value(v)) + "; usa valores positivos, o el extremo del eje si querías "
+                  "bajar hasta el borde");
       if (log) { double lf = std::log10(from), lt = std::log10(to);
                  t = (lt == lf) ? 0 : (std::log10(v) - lf) / (lt - lf); }
       else     { t = (to == from) ? 0 : (v - from) / (to - from); }
@@ -4067,7 +4072,8 @@ struct PlotStmt : Stmt {
       GraphicsItemList tmp;
       bool prevLogCtx = g_plotLogContext;   // save/restore (soporta plots anidados)
       g_plotLogContext = true;
-      for (auto &st : content) st->run(s, mg, tmp);
+      std::vector<size_t> hasta;             // dónde acaba en tmp cada sentencia del contenido
+      for (auto &st : content) { st->run(s, mg, tmp); hasta.push_back(tmp.size()); }
       g_plotLogContext = prevLogCtx;
       // Acota el estado del contenido (fill/color/line_width/dash) con push/pop, como
       // la ruta lineal lo hace vía el envoltorio de matriz. Sin esto un `fill "black"`
@@ -4075,7 +4081,13 @@ struct PlotStmt : Stmt {
       // líneas del eje salen rellenas sin trazo = invisibles (EPS lo toleraba).
       out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
       bool sawBareTicks = false;
+      const SrcPos plotPos = g_evalPos;
+      size_t nItem = 0, nSt = 0;
       for (auto &it : tmp) {
+        while (nSt < hasta.size() && nItem >= hasta[nSt]) nSt++;
+        // Un dato imposible se señala en su sentencia, no en el plot entero.
+        g_evalPos = nSt < hasta.size() && content[nSt]->pos.line ? content[nSt]->pos : plotPos;
+        nItem++;
         switch (it->getType()) {
           case GI_POLYLINE: case GI_POLYGON: case GI_BEZIER: case GI_DOT:
           case GI_RECTANGLE: case GI_ARC: case GI_CIRCLE: case GI_ELLIPSE:
@@ -4102,6 +4114,7 @@ struct PlotStmt : Stmt {
           default: break;                        // Attribute/HatchAttr/Transform/glifos: intactos
         }
       }
+      g_evalPos = plotPos;
       if (sawBareTicks)
         evalError("plot log: grid()/ticks()/axis() en el contenido corrompe coords; usa grid= o xaxis/yaxis");
       for (auto &it : tmp) {
@@ -4910,6 +4923,14 @@ static std::unique_ptr<LegendStmt> parseLegendBody(Lexer &lx) {
   return st;
 }
 
+// Un segundo xaxis/yaxis/legend reemplazaba al primero, sin aviso.
+static void soloUnoPorPlot(const std::string &que, bool yaHay, const SrcPos &pos) {
+  if (!yaHay) return;
+  std::fprintf(stderr, "Error de sintaxis en %s: este plot ya tiene %s; pon todos sus argumentos en "
+               "una sola llamada\n", lugar(pos).c_str(), que.c_str());
+  std::exit(1);
+}
+
 static StmtPtr parsePlot(Lexer &lx) {
   auto st = std::make_unique<PlotStmt>();
   if (lx.accept(T_LPAREN)) parseNamedArgs(lx, st->named, "plot");
@@ -4920,6 +4941,7 @@ static StmtPtr parsePlot(Lexer &lx) {
     if (tk.type == T_IDENTIFIER && (tk.str == "xaxis" || tk.str == "yaxis")) {
       bool isX = tk.str == "xaxis";
       const SrcPos pos = posAqui(lx);
+      soloUnoPorPlot(isX ? "un xaxis" : "un yaxis", (isX ? st->xaxis : st->yaxis) != nullptr, pos);
       lx.next();
       auto ax = std::make_unique<AxisStmt>();
       ax->pos = pos;
@@ -4931,6 +4953,7 @@ static StmtPtr parsePlot(Lexer &lx) {
     }
     if (tk.type == T_IDENTIFIER && tk.str == "legend") {
       const SrcPos pos = posAqui(lx);
+      soloUnoPorPlot("una legend", st->legend != nullptr, pos);
       lx.next();
       st->legend = parseLegendBody(lx);
       st->legend->pos = pos;
