@@ -91,7 +91,7 @@ sale lo comprueban las pruebas; que se entiende no lo ha medido nadie.
 |---|---|---|
 | `r1_coordenadas` | espacios en una suma, entre coordenadas | error: pégalo o usa paréntesis |
 | `r2_puntos` | el radio de un punto con el nombre del de un círculo | error: va en `size=` |
-| `r3_lazo` | un lazo dentro de las coordenadas | error: esperaba una expresión. **No dice qué hacer** |
+| `r3_lazo` | un lazo dentro de las coordenadas | error: arma antes el trayecto y dibújalo después |
 | `r4_vacia` | una pieza que se define y no se coloca | aviso: la figura sale vacía |
 | `r5_datos` | el color escrito como variable | aviso: va sin el signo igual |
 

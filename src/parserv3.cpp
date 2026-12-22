@@ -387,6 +387,16 @@ static ExprPtr parseAtom(Lexer &lx) {
                    "argumento ni dentro de un bloque de coordenadas\n",
                    lugar(t.line, t.col).c_str());
       std::exit(1);
+    case T_FOR:
+    case T_IF: {
+      // Lo natural al dibujar una curva calculada es meter el lazo en las coordenadas.
+      const char *que = t.type == T_FOR ? "for" : "if";
+      std::fprintf(stderr, "Error de sintaxis en %s: un `%s` no va dentro de las coordenadas ni de "
+                   "una expresión; arma antes el trayecto —path p = { }, y dentro del `%s` "
+                   "path p += { x y }— y dibújalo después con polyline(&p)\n",
+                   lugar(t.line, t.col).c_str(), que, que);
+      std::exit(1);
+    }
     default:
       parseError(lx, "una expresión (número, variable, '(' o '[')");
       return nullptr;

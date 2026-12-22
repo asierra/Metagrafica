@@ -173,6 +173,16 @@ polyline(&cut, dash="dashed")
 **`marker` shapes:** `circle`, `square`, `diamond`, `cross`, `x`, `triangle`, `arrow`, `circle-dot`. Also
 the name of your own `struct`. `dot(r)` is the disc shortcut and carries no `shape=`.
 
+⚠️ **Ask for a coloured dot with `fill=`, not `color=`.** As everywhere in the language, `color` is the
+line and `fill` the interior; in `dot` and `marker`, `color=` alone gives the **open** symbol, useful for
+telling two series apart:
+
+```octave
+dot(3) { 1 1 }                             % black disc, even after a color "red"
+dot(3, fill="red") { 2 1 }                 % red disc
+dot(3, color="red") { 3 1 }                % OPEN red circle
+```
+
 **Arrows and markers ON a line.** This is what you almost always want, and it is **not** done by
 stamping a separate `marker` at the tip: `polyline`, `arc`, `ellipse` and `circle` take them as
 attributes and place and **orient** them by themselves.
@@ -1457,4 +1467,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 3b09c3af93615b958ab985fa613ceb84444df1e2 -->
+<!-- translated-from: referencia.md @ 89dcb1cb29b5eff8e57c8215dd6ec5ce0b598240 -->

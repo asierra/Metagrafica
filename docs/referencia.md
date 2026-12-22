@@ -172,6 +172,16 @@ polyline(&corte, dash="dashed")
 `circle-dot`. También el nombre de un `struct` propio. `dot(r)` es el atajo del disco y no
 lleva `shape=`.
 
+⚠️ **Un punto de color se pide con `fill=`, no con `color=`.** Como en todo el lenguaje, `color` es la
+línea y `fill` el relleno; en `dot` y `marker`, `color=` solo da el símbolo **abierto**, que sirve para
+distinguir dos series:
+
+```octave
+dot(3) { 1 1 }                             % disco negro, aunque antes haya un color "red"
+dot(3, fill="red") { 2 1 }                 % disco rojo
+dot(3, color="red") { 3 1 }                % círculo rojo ABIERTO
+```
+
 **Flechas y marcadores SOBRE una línea.** Esto es lo que se busca casi siempre, y **no** se
 hace estampando un `marker` aparte en la punta: `polyline`, `arc`, `ellipse` y `circle` los llevan
 como atributo y los colocan y **orientan solas**.

@@ -5500,3 +5500,12 @@ datos. Ahora es error y señala la sentencia del contenido que lo trae, no el `p
 `xaxis`, `yaxis` o `legend` en el mismo `plot` reemplazaba al primero; ahora pide juntar los argumentos.
 
 El mismo día `PENDIENTES.md` se redujo a lo que falta. Lo cerrado se cuenta aquí y se borra de allá.
+
+## 2026-12-22 (quindecies) — Un `for` dentro de las coordenadas
+
+Salió al escribir los ejercicios del taller: lo más natural al dibujar una curva calculada es meter el
+lazo en las coordenadas, y el mensaje solo decía que esperaba una expresión. Ahora da la receta, para
+`for` y para `if`: armar antes el trayecto con `+=` y dibujarlo después.
+
+De los mismos ejercicios: `dot(5, color="red")` sale hueco. Es a propósito (`color` es la línea, `fill` el
+relleno) y se queda así, pero la referencia no lo decía; ahora sí.
