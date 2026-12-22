@@ -1426,7 +1426,9 @@ static Path smoothPath(const Path &p) {
 
 struct PathSmooth : PathExpr {
   std::vector<ExprPtr> coords;                 // pares x y
+  PathExprPtr arg;                             // smooth(<PathExpr>): los nodos ya son un path
   Path evalPath(Scope &s) const override {
+    if (arg) return smoothPath(arg->evalPath(s));
     Path p;
     for (size_t i = 0; i + 1 < coords.size(); i += 2)
       p.push_back(point(coords[i]->eval(s).num, coords[i + 1]->eval(s).num));
@@ -4893,10 +4895,15 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
       return sp;
     }
-    if (n == "smooth") {                         // smooth { pts } (§9.2)
+    if (n == "smooth") {                         // smooth { pts } | smooth(<PathExpr>) (§9.2)
       lx.next();
-      if (!lx.accept(T_LBRACE)) parseError(lx, "'{' de los puntos de smooth");
       auto sm = std::make_unique<PathSmooth>();
+      if (lx.accept(T_LPAREN)) {
+        sm->arg = parsePathExpr(lx);
+        if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
+        return sm;
+      }
+      if (!lx.accept(T_LBRACE)) parseError(lx, "'{' de los puntos de smooth, o '(' y un path: smooth(&nodos)");
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
         sm->coords.push_back(parseTerm(lx));

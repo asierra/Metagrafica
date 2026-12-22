@@ -769,13 +769,23 @@ path wave  = sine(half_cycles=2, amplitude=1) { 0 0  4 0 }   % half-cycle betwee
 path curve  = smooth { 0 0  1 2  3 1  4 3 }                   % passes through those NODES
 ```
 
-> ⚠️ **A `{ }` block is always literal, and the generators take nothing but a block.**
-> `smooth { &nodes }` is invalid —inside the braces go coordinates, not paths— and
-> `smooth(&nodes)` is invalid **too**: `smooth` and `sine` require their points written right
-> there. The parenthesized `&` form belongs to the primitives that CONSUME a path
-> —`polyline(&p)`, `polygon(&p)`, `bezier(&p)`, as in §3—, not to the ones that generate it.
-> Smoothing a path you already hold in a variable **is not possible today**; its nodes have to
-> be written literally.
+If the nodes are already in a path —computed in a loop, for instance—, `smooth` takes it in
+parentheses, both to store the curve and to draw it:
+
+```octave
+path nodes = { 0 0 }
+for k = 1 to 6 { path nodes += { 0 0  1 (sin(k)) } }
+path curve = smooth(&nodes)          % stores it, to combine it or fill it
+smooth(&nodes, color="blue")         % or draws it directly
+```
+
+`smooth` keeps your nodes and inserts **two control points** between each pair: *n* nodes give
+3(*n*−1)+1 points. That is why its result is drawn with `bezier(&curve)`; passing it through
+`smooth` again would treat the control points as nodes.
+
+> ⚠️ **A `{ }` block is always literal.** `smooth { &nodes }` is invalid: inside the braces go
+> coordinates, not paths. A path you already have goes in parentheses, `smooth(&nodes)`.
+> `sine` is the exception: it only accepts its block, with the two endpoints written right there.
 
 > ⚠️ **To FILL a generated curve use `bezier(&p, fill=)`, not `polygon(&p, fill=)`.** `sine` and
 > `smooth` return Bézier **control** points, and `polygon` reads them as vertices: the fill comes
@@ -1384,4 +1394,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ ecaec127cd229e3a48a8d024415827e7336756a7 -->
+<!-- translated-from: referencia.md @ 57eb935f11b2f43c403dfd8005d9399f13154c4b -->

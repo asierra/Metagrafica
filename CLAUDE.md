@@ -157,8 +157,8 @@ re-captúralo** si el cambio era intencional.
   lector copia con confianza. Compila los bloques ```octave de `docs/referencia.md` y
   `docs/reference.md`. Nació preguntándose qué contexto necesita un **agente externo** para
   escribir una figura, y en su primera corrida encontró un ⚠️ de §10 que enseñaba
-  `smooth(&nodos)` como **la** forma de partir de un trayecto que ya tienes —y no compila: los
-  generadores exigen bloque literal—; llevaba ahí, en los dos idiomas, sin que nada lo viera.
+  `smooth(&nodos)` como **la** forma de partir de un trayecto que ya tienes —y no compilaba (hoy sí, desde el 2026-12-22): los
+  generadores exigían bloque literal—; llevaba ahí, en los dos idiomas, sin que nada lo viera.
   ⚠️ **Un humano tropieza y desconfía del documento; un modelo de lenguaje obedece**, así que
   para él la referencia es la única fuente de verdad y un error ahí se vuelve código roto con
   seguridad. Cada bloque declara **en el propio `.md`** lo que espera (`<!-- mg-noexec: … -->` =

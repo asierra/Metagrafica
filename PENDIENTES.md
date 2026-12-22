@@ -1324,7 +1324,10 @@ PDF/SVG propios, Windows, `\prime`, Unicode, `make install`.
       `{ }` no acepta `&path`, la misma divergencia que `place(Struct) { &path }` de §10.1. El
       mensaje («se esperaba una expresión, se encontró `&`») **no orienta** a poner el path
       primero. Dato de ergonomía de superficie: resolver o mejorar el mensaje antes de congelar.
-- [ ] 🐞 **`smooth(&p)` funciona como PRIMITIVA pero no como EXPRESIÓN de path** (matiz
+- [x] ~~🐞 **`smooth(&p)` funciona como PRIMITIVA pero no como EXPRESIÓN de path**~~ —
+      **CERRADO 2026-12-22**: `path s = smooth(&p)` vale, y también anidado con el resto del
+      álgebra (`smooth(flip_y(&p))`). Fixture `smooth_de_path`; referencia corregida en los dos
+      idiomas. `sine` sigue aceptando solo su bloque. Texto original: (matiz
       afinado 2026-07-21 al suavizar `parabolic`). `smooth(&parabola)` que DIBUJA compila y
       suaviza bien (6 curveto, pasa por los nodos); pero `polyline(smooth(&parabola))` y
       `path s = smooth(&parabola)` fallan con «se esperaba '{' de los puntos de smooth». Es

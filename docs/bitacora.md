@@ -5252,3 +5252,18 @@ arma pegando aristas a mano.
 
 Cadena al cerrar: `ok=105 … humofail=0 (err_ok=97)`, traductor `ok=14`. Ningún golden previo
 se movió.
+
+## 2026-12-22 — `smooth(&nodos)` también como expresión de trayecto
+
+`smooth(&nodos)` dibujaba, pero `path s = smooth(&nodos)` fallaba: como expresión, `smooth`
+solo aceptaba un bloque literal. Ahora toma cualquier expresión de trayecto entre paréntesis
+(`PathSmooth::arg`), así que se anida con el resto del álgebra. Verificado: dibujar
+`smooth(&n)`, guardarlo y pasarlo por `bezier`, y escribir los nodos en el bloque dan el mismo
+SVG byte a byte.
+
+📌 **La referencia se había pasado de corrección.** El 2026-07-29 se quitó de ella la
+forma-expresión, que no compilaba, y el texto nuevo negaba `smooth(&nodos)` en general, cuando
+la forma que dibuja sí funcionaba. `docfail` no podía verlo: compila los ejemplos, no lo que la
+prosa dice que NO se puede. Ahora hay un ejemplo con las dos formas, en los dos idiomas, y
+la explicación de qué devuelve `smooth` (3(*n*−1)+1 puntos de control). `sine` sigue
+aceptando solo su bloque. Fixture nuevo: `test/errors/smooth_de_path.mg`.

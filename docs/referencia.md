@@ -781,12 +781,23 @@ path onda = sine(half_cycles=2, amplitude=1) { 0 0  4 0 }   % media entre dos ex
 path suave = smooth { 0 0  1 2  3 1  4 3 }                   % pasa por esos NODOS
 ```
 
-> ⚠️ **Un bloque `{ }` es siempre literal, y los generadores solo aceptan bloque.**
-> `smooth { &nodos }` no vale —dentro de las llaves van coordenadas, no trayectos— y
-> `smooth(&nodos)` **tampoco**: `smooth` y `sine` exigen sus puntos escritos ahí mismo. La
-> forma de paréntesis con `&` es de las primitivas que CONSUMEN un trayecto —`polyline(&p)`,
-> `polygon(&p)`, `bezier(&p)`, como en §3—, no de las que lo generan. Suavizar un trayecto que
-> ya tienes en una variable **no se puede hoy**; sus nodos hay que escribirlos literales.
+Si los nodos ya están en un trayecto —calculados en un lazo, por ejemplo—, `smooth` lo toma entre
+paréntesis, tanto para guardar la curva como para dibujarla:
+
+```octave
+path nodos = { 0 0 }
+for k = 1 to 6 { path nodos += { 0 0  1 (sin(k)) } }
+path curva = smooth(&nodos)          % la guarda, para combinarla o rellenarla
+smooth(&nodos, color="blue")         % o la dibuja directamente
+```
+
+`smooth` conserva tus nodos y mete **dos puntos de control** entre cada par: *n* nodos dan
+3(*n*−1)+1 puntos. Por eso lo que devuelve se dibuja con `bezier(&curva)`; volver a pasarlo por
+`smooth` trataría los controles como nodos.
+
+> ⚠️ **Un bloque `{ }` es siempre literal.** `smooth { &nodos }` no vale: dentro de las llaves van
+> coordenadas, no trayectos. Un trayecto que ya tienes va entre paréntesis, `smooth(&nodos)`.
+> `sine` es la excepción: solo acepta su bloque, con los dos extremos escritos ahí mismo.
 
 > ⚠️ **Para RELLENAR una curva generada va `bezier(&p, fill=)`, no `polygon(&p, fill=)`.**
 > `sine` y `smooth` devuelven puntos de **control** de Bézier, y `polygon` los lee como
