@@ -791,10 +791,11 @@ defined in terms of itself.
 
 > ⚠️ **To FILL a generated curve use `bezier(&p, fill=)`, not `polygon(&p, fill=)`.** `sine` and
 > `smooth` return Bézier **control** points, and `polygon` reads them as vertices: the fill comes
-> out with straight corners —a kite instead of the lobe— and nothing warns you, because both are
-> legitimate readings of the same list of points. `bezier` interprets them as what they are, and
+> out with straight corners —a kite instead of the lobe—. MG **warns** about it (`polygon une con
+> rectas los puntos de control…`) and draws what you asked for. `bezier` interprets them as what they are, and
 > the fill closes itself along the chord joining the ends. It is what
-> `onda_electromagnetica` does to paint each half-cycle.
+> `onda_electromagnetica` does to paint each half-cycle. The same happens with `polyline(&p)`,
+> which warns too: the curve is drawn with `bezier(&p)`.
 
 **Accumulate in a loop** — for a curve whose number of pieces depends on a variable, something `concat`
 doesn't cover, because its pieces must be written one by one:
@@ -1396,4 +1397,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 93ac675877d0a99c0045dbcf20e74c8a01ca105e -->
+<!-- translated-from: referencia.md @ a4fedb93fc75ab6309aef25fb2fa53fd8b71d8a8 -->

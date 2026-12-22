@@ -5277,3 +5277,18 @@ igual, también dando la vuelta por otro path. Ahora es un error con línea y co
 la habría roto. Que funcionara tomando el valor anterior de `n` se descartó por ahora: exige
 evaluar al declarar, y el error se puede volver válido más adelante. Fixtures:
 `path_circular`, `path_circular_indirecto`, `path_circular_legitimo`.
+
+## 2026-12-22 (bis) — `polygon` y `polyline` avisan cuando les llega una curva generada
+
+`polygon(&p)` con un `p` de `sine` o `smooth` une con rectas los puntos de control y sale una
+cometa; `polyline(&p)`, una quebrada. La idea del aviso se había aparcado el 2026-08-01 por sus falsos positivos: contar 3k+1
+puntos acusa a cualquier cuadrilátero. **La salida fue no contar, sino preguntar de dónde
+viene el trayecto:** `PathExpr::isBezier` es verdadero en `sine` y `smooth` y se propaga por
+referencias, parámetros de struct, `reverse`/`flip`/`transpose`, `concat` y `+=`; `sample` lo
+corta, porque devuelve puntos sobre la curva.
+
+No es fatal y no cambia el dibujo. Sale una vez por sentencia, aunque esté en un lazo. Queda
+fuera a propósito una Bézier con los controles escritos a mano en un literal, que no se
+distingue de unos vértices. Costo aceptado: quien dibuje adrede el polígono de control de una
+curva verá el aviso. Fixtures: `polygon_curva_generada`, `polyline_curva_generada` y
+`polygon_path_legitimo`.

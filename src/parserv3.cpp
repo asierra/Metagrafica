@@ -1168,6 +1168,10 @@ struct StructDefStmt : Stmt {
 struct PathExpr {
   virtual ~PathExpr() {}
   virtual Path evalPath(Scope &s) const = 0;
+  // ¿Trae puntos de CONTROL de Bézier (sine/smooth) en vez de vértices? Se sabe por
+  // la PROCEDENCIA, no por contar 3k+1 puntos: un cuadrilátero también tiene cuatro.
+  // Llamar después de evalPath, que es quien ataja los paths circulares.
+  virtual bool isBezier(Scope &) const { return false; }
 };
 using PathExprPtr = std::unique_ptr<PathExpr>;
 
@@ -1358,6 +1362,11 @@ struct PathRef : PathExpr {
     if (it == g_paths.end()) { evalError("path no definido: ", name); return Path(); }
     return it->second->evalPath(s);
   }
+  bool isBezier(Scope &s) const override {
+    if (PathBinding *b = s.findPath(name)) return b->expr->isBezier(*b->scope);
+    auto it = g_paths.find(name);
+    return it != g_paths.end() && it->second->isBezier(s);
+  }
 };
 
 // Ops unarias (§9): transpose/flip_x/flip_y/reverse. La geometría vive en
@@ -1373,6 +1382,7 @@ struct PathUnary : PathExpr {
     if (op == FLIP_Y)    return flip_y_path(p);
     return reverse_path(p);
   }
+  bool isBezier(Scope &s) const override { return arg->isBezier(s); }
 };
 
 // concat(a, b, …): suelda paths en uno continuo (§9, variádico). La soldadura
@@ -1386,6 +1396,10 @@ struct PathConcat : PathExpr {
     Path acc;
     for (auto &e : parts) acc = concat_paths(acc, e->evalPath(s));
     return acc;
+  }
+  bool isBezier(Scope &s) const override {
+    for (auto &e : parts) if (e->isBezier(s)) return true;
+    return false;
   }
 };
 
@@ -1434,6 +1448,7 @@ struct PathSmooth : PathExpr {
       p.push_back(point(coords[i]->eval(s).num, coords[i + 1]->eval(s).num));
     return smoothPath(p);
   }
+  bool isBezier(Scope &) const override { return true; }
 };
 
 // Delegado NO-propietario: g_paths[name] apunta al árbol que POSEE un PathDeclStmt,
@@ -1467,6 +1482,7 @@ struct PathAlias : PathExpr {
     enCurso.pop_back();
     return p;
   }
+  bool isBezier(Scope &s) const override { return target->isBezier(s); }
 };
 
 // path ID = <PathExpr>: registra la definición (diferida) en g_paths. El Stmt POSEE
@@ -1482,7 +1498,9 @@ struct PathDeclStmt : Stmt {
 // Path YA evaluado a puntos concretos (sin dependencia de ámbito). Lo produce `+=`.
 struct FrozenPath : PathExpr {
   Path pts;
+  bool bezier = false;
   Path evalPath(Scope &) const override { return pts; }
+  bool isBezier(Scope &) const override { return bezier; }
 };
 
 // path ID += <PathExpr>: acumulación (§9). Evalúa YA (no diferido, a diferencia de
@@ -1497,9 +1515,13 @@ struct PathAppendStmt : Stmt {
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &) override {
     Path base;
     auto it = g_paths.find(name);
-    if (it != g_paths.end()) base = it->second->evalPath(s);
-    Path add = expr->evalPath(s);
     auto fr = std::make_unique<FrozenPath>();
+    if (it != g_paths.end()) {
+      base = it->second->evalPath(s);
+      fr->bezier = it->second->isBezier(s);
+    }
+    Path add = expr->evalPath(s);
+    fr->bezier = fr->bezier || expr->isBezier(s);
     fr->pts = concat_paths(base, add);
     g_paths[name] = std::move(fr);
   }
@@ -2067,6 +2089,7 @@ struct PathSine : PathExpr {
   Path evalPath(Scope &s) const override {
     return sinePathFromArgs(s, named, coords);
   }
+  bool isBezier(Scope &) const override { return true; }
 };
 
 // Marcador definido por una struct del usuario (§B): ejecuta el cuerpo del struct
@@ -2233,6 +2256,16 @@ struct PrimStmt : Stmt {
     if (pathArg && isPoly) {
       bool closed = named.count("closed") && named.at("closed")->eval(s).num != 0.0;
       Path path = pathArg->evalPath(s);
+      // `polygon` y `polyline` unen con rectas los controles de una curva generada:
+      // sale una cometa (o una quebrada) en vez de la curva. Una vez por sentencia, aunque esté en un lazo.
+      if ((name == "polygon" || name == "polyline") && pathArg->isBezier(s)) {
+        static std::set<const PrimStmt *> avisados;
+        if (avisados.insert(this).second)
+          warn((name + " une con rectas los puntos de control de una curva de sine/smooth: " +
+                (name == "polygon" ? "para rellenar la curva usa bezier(…, fill=…), en "
+                                   : "para dibujar la curva usa bezier(…), en ")).c_str(),
+               lugar(g_evalPos));
+      }
       if (doSmooth) path = smoothPath(path);     // smooth(&p): suaviza los nodos de un path del álgebra §9
       if (!path.empty()) {
         if (wantMarkers) markerPaths.push_back(path);

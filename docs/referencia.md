@@ -803,10 +803,11 @@ mismo.
 
 > ⚠️ **Para RELLENAR una curva generada va `bezier(&p, fill=)`, no `polygon(&p, fill=)`.**
 > `sine` y `smooth` devuelven puntos de **control** de Bézier, y `polygon` los lee como
-> vértices: el relleno sale con esquinas rectas —una cometa en vez del lóbulo— y nada avisa,
-> porque las dos son lecturas legítimas de la misma lista de puntos. `bezier` los interpreta
+> vértices: el relleno sale con esquinas rectas —una cometa en vez del lóbulo—. MG lo **avisa**
+> (`polygon une con rectas los puntos de control…`) y dibuja lo que pediste. `bezier` los interpreta
 > como lo que son, y el relleno cierra solo por la cuerda que une los extremos. Es lo que hace
-> `onda_electromagnetica` para pintar cada media onda.
+> `onda_electromagnetica` para pintar cada media onda. Con `polyline(&p)` pasa lo mismo, y
+> también avisa: la curva se dibuja con `bezier(&p)`.
 
 **Acumular en un lazo** — para una curva cuyo número de piezas depende de una variable, algo
 que `concat` no cubre, porque sus piezas hay que escribirlas una por una:

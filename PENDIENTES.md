@@ -726,7 +726,9 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         conductas para la misma curva es lo confuso.
       - ⚠️ **Ninguna compuerta lo ve** y por partida doble: la salida es byte-estable (el atributo
         no llega a la salida) y ningún ejemplo del corpus le pone atributos a un `sine`.
-- [ ] 📥 **`polygon(&p)` sobre una curva GENERADA da una cometa, sin avisar** (hallado el mismo
+- [x] ~~📥 **`polygon(&p)` sobre una curva GENERADA da una cometa, sin avisar**~~ — **CERRADO
+      2026-12-22**: avisa (y `polyline` también), y sin los falsos positivos que se temían abajo, porque mira la
+      PROCEDENCIA del trayecto (`PathExpr::isBezier`) y no cuántos puntos trae. Texto original: (hallado el mismo
       día). `path p = sine(…)` devuelve puntos de **control de Bézier**, y `polygon` los toma como
       vértices: el relleno sale con esquinas rectas en vez del lóbulo. Lo correcto es
       `bezier(&p, fill=)`, que los interpreta como lo que son y cierra el relleno por la cuerda.
