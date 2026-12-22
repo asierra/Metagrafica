@@ -67,7 +67,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   un `&trayecto` fuera de lugar, los índices sobre una lista literal.
 - **Avisos nuevos**, que no detienen la compilación: una `world_window` que deja casi todo el
   lienzo en blanco, un `polygon` o `polyline` que recibe una curva de `sine` o `smooth` (la
-  curva se dibuja con `bezier`) y un `exit` que corta la figura.
+  curva se dibuja con `bezier`), un `color = "red"` que crea una variable en vez de fijar el
+  color (la sentencia va sin el signo igual) y un `exit` que corta la figura.
 - **`mg -h`** da por fin instrucciones de uso; se añaden `--help` y `--version`.
 
 ### Correcciones

@@ -230,6 +230,26 @@ static void checkBezierControlCount(const Lexer &lx, const std::vector<ExprPtr> 
   }
 }
 
+// `color = "red"` es la forma que trae quien viene de otro lenguaje: crea una variable
+// y no fija nada, así que la figura sale en negro sin una palabra. No es un error
+// porque una variable puede llamarse así con todo derecho (`polyline(color=color)`);
+// lo que delata el desliz es que NADIE LA LEA. Por eso se anotan aquí las dos cosas y
+// se cruza al terminar de parsear, con los `include` ya leídos: la lectura puede venir
+// después de la asignación, o en otro archivo.
+static std::set<std::string> g_leidas;             // todo nombre usado como valor
+struct AsignaEstado { SrcPos pos; std::string name, valor; };
+static std::vector<AsignaEstado> g_asignaEstado;   // `<sentencia> = …`
+
+static void avisaEstadoAsignado() {
+  for (const AsignaEstado &a : g_asignaEstado) {
+    if (g_leidas.count(a.name)) continue;
+    std::fprintf(stderr, "Aviso: %s: `%s = …` crea una variable que nadie usa; no es la "
+                 "sentencia `%s`, que va sin el signo igual: %s %s\n",
+                 lugar(a.pos).c_str(), a.name.c_str(), a.name.c_str(),
+                 a.name.c_str(), a.valor.c_str());
+  }
+}
+
 // --- Gramática de expresiones (§2) ------------------------------------------
 static ExprPtr parseExpression(Lexer &);
 static ExprPtr parseUnary(Lexer &);   // adelantada: parsePower la necesita
@@ -316,8 +336,10 @@ static ExprPtr parseAtom(Lexer &lx) {
       if (lx.accept(T_LBRACKET)) {            // indexado lista[i]
         ExprPtr idx = parseExpression(lx);
         if (!lx.accept(T_RBRACKET)) parseError(lx, "']'");
+        g_leidas.insert(name);
         return ExprPtr(new IndexExpr(name, std::move(idx)));
       }
+      g_leidas.insert(name);
       return ExprPtr(new IdentExpr(name));    // variable (o constante pi)
     }
     case T_AMP:
@@ -4153,6 +4175,15 @@ static int transformOp(const std::string &n) {
   if (n == "shear")     return OPMSH;
   return -1;
 }
+// Nombres que como sentencia fijan algo, y que por eso sorprenden como variable.
+static bool isSetting(const std::string &n) {
+  static const char *estado[] = {
+    "color", "fill", "line_width", "dash", "hatch", "hatch_gap", "gradient",
+    "gradient_angle", "outlinefill", "font", "font_size", "align", "valign",
+  };
+  for (const char *e : estado) if (n == e) return true;
+  return isConfig(n) || transformOp(n) != -1;
+}
 static bool isPrim(const std::string &n) {
   return n == "polyline" || n == "polygon" || n == "circle" || n == "rectangle" ||
          n == "dot" || n == "marker" || n == "arc" || n == "ellipse" || n == "bezier" ||
@@ -4340,6 +4371,20 @@ static StmtPtr parseStatementBody(Lexer &lx) {
       std::fprintf(stderr, "Error de sintaxis en %s: un trayecto se nombra con 'path': "
                    "path %s = …\n", lugar(a.line, a.col).c_str(), name.c_str());
       std::exit(1);
+    }
+    if (isSetting(name)) {
+      // El arreglo se muestra entero si el valor es un literal suelto; si no, «…».
+      const Tok &v = lx.peek();
+      const int sig = lx.peek(1).type;
+      const bool solo = sig == T_NEWLINE || sig == T_EOF || sig == T_RBRACE;
+      std::string valor = "…";
+      if (configArity(name) == 1 || !isConfig(name)) {
+        if (solo && v.type == T_STRING) valor = "\"" + v.str + "\"";
+        if (solo && v.type == T_NUMBER) {
+          char b[64]; std::snprintf(b, sizeof b, "%g", v.num); valor = b;
+        }
+      }
+      g_asignaEstado.push_back({SrcPos{yyarchivo, nameLine, nameCol}, name, valor});
     }
     auto st = std::make_unique<AssignStmt>();
     st->name = name;
@@ -5301,6 +5346,7 @@ MetaGrafica *buildFromSource(const std::string &src, const char *archivo) {
   Lexer lx;
   lx.tokenize(src.c_str());
   std::vector<StmtPtr> prog = parseProgram(lx);
+  avisaEstadoAsignado();
   auto *mg = new MetaGrafica();
   mg->setName("mgv3");
   mg->setDepth(64);

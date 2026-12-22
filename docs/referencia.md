@@ -314,6 +314,9 @@ polyline { 0 0  1 1 }      % roja
 polyline { 1 1  2 0 }      % también roja
 ```
 
+Va **sin signo igual**: `color = "red"` no fija el color, crea una variable llamada `color`. Es
+válido si luego la usas (`polyline(color=color) { … }`); si nadie la lee, MG avisa.
+
 **Atributo por-primitiva** — vale solo para esa primitiva:
 
 ```octave

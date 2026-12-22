@@ -5348,3 +5348,16 @@ de dos operadores, que pegadas se leen peor. Fixtures: `menos_con_espacios`, `ma
 
 De paso, la §9 de la referencia enseñaba `polyline(transform=…)`, que no existe. `docfail` no lo
 veía porque iba en línea y no en un bloque.
+
+## 2026-12-22 (quinquies) — `color = "red"` avisa, solo si nadie lee la variable
+
+Los atributos llevan `=` y las sentencias de estado no, así que `color = "red"` es el desliz
+natural: creaba una variable y la figura salía en negro, en silencio. Se pensó como error y
+Alejandro propuso el aviso, porque el nombre es legítimo: `color = "red"` seguido de
+`polyline(color=color)` funciona y es razonable.
+
+La condición que separa los dos casos es **que alguien la lea**. El parser anota los nombres usados
+como valor y las asignaciones a nombres de sentencia, configuración o transformación, y los cruza al
+final, con los `include` ya leídos: la lectura puede venir después o en otro archivo. Se escapa
+quien asigna esperando fijar el estado y además lee ese nombre en otro sitio; se prefiere a las
+falsas alarmas. Fixtures: `estado_asignado` y `estado_asignado_legitimo`.

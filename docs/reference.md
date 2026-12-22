@@ -315,6 +315,9 @@ polyline { 0 0  1 1 }      % red
 polyline { 1 1  2 0 }      % also red
 ```
 
+It takes **no equals sign**: `color = "red"` doesn't set the color, it creates a variable named `color`.
+That is valid if you then use it (`polyline(color=color) { … }`); if nobody reads it, MG warns.
+
 **Per-primitive attribute** — holds only for that primitive:
 
 ```octave
@@ -1404,4 +1407,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ ec826c6338d751bd2b08317e34a8b835a766077b -->
+<!-- translated-from: referencia.md @ 3f3eaffc53d577c3108772ebf901d9bfa0731f4b -->
