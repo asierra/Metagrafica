@@ -182,14 +182,13 @@ static void parseError(const Lexer &lx, const char *what) {
 static void checkCoordPairs(const Lexer &lx, const std::string &what,
                             const std::vector<ExprPtr> &coords,
                             const std::vector<size_t> &breaks,
-                            bool allowsPoints = false) {
-  // allowsPoints: un término puede evaluar a un PUNTO [x,y] (una lista de 2, p.ej.
-  // point_at(&p,t)), que vale por DOS coordenadas siendo UN término. Cuando eso es
-  // posible, la paridad por término deja de ser válida en parse-time (un punto en
-  // variable no es distinguible aquí), así que se difiere al eval-time de
-  // PrimStmt::coordsToPath, que sí conoce el tipo. Los bloques que NO aceptan puntos
-  // (smooth/place/literal de path) conservan el chequeo estricto y su línea:columna.
-  if (allowsPoints) return;
+                            bool allowsPoints = true) {
+  // allowsPoints: un término puede evaluar a un PUNTO [x,y] (una lista de 2, p. ej.
+  // point_at(&p,t)), que vale por DOS coordenadas siendo UN término. Si alguno podría
+  // serlo, la paridad se difiere a puntosDe, que ya conoce el tipo: un punto en una
+  // variable no se distingue aquí de un número. Solo `bezier` no los admite.
+  if (allowsPoints)
+    for (const ExprPtr &e : coords) if (e->puedeSerPunto()) return;
   size_t start = 0;
   for (size_t i = 0; i <= breaks.size(); i++) {
     size_t end = (i < breaks.size()) ? breaks[i] : coords.size();
@@ -222,7 +221,8 @@ static void checkBezierControlCount(const Lexer &lx, const std::vector<ExprPtr> 
       const Tok &t = lx.peek();
       std::fprintf(stderr, "Error de sintaxis en %s: bezier recibió %zu puntos de "
                    "control; van en grupos de 3k+1 (4, 7, 10, …): un ancla inicial más "
-                   "dos tiradores de tangente y un ancla por cada curva\n",
+                   "dos tiradores de tangente y un ancla por cada curva. bezier no admite "
+                   "puntos (x, y): van como números sueltos, x y\n",
                    lugar(t.line, t.col).c_str(), n);
       std::exit(1);
     }
@@ -1507,14 +1507,51 @@ static void bindStructParams(Scope &local, Scope &caller, StructDef *def,
 // Registro global de paths nombrados (§9), calcado de g_structs.
 static std::map<std::string, PathExprPtr> g_paths;
 
+// Evalúa las coordenadas [from, to) de un bloque a sus puntos. Cada término es un
+// ESCALAR, que se empareja con el siguiente, o un PUNTO ya hecho —una lista de 2, como
+// devuelven point_at(&p,t) y xyz(x,y,z), o un literal (x,y)—, que aporta el par entero.
+// Es la ÚNICA lectura de un bloque de coordenadas: hubo seis copias y solo dos admitían
+// puntos, así que `polyline { (1,1) (2,2) }` valía y `path p = { (1,1) (2,2) }` no.
+static Path puntosDe(Scope &s, const std::vector<ExprPtr> &coords, size_t from, size_t to,
+                     const std::string &quien) {
+  Path path;
+  bool pending = false;
+  double px = 0;
+  for (size_t i = from; i < to; i++) {
+    Value v = coords[i]->eval(s);
+    if (v.type == Value::LIST) {
+      if (v.items.size() != 2)
+        evalError("una coordenada-lista debe ser un punto [x,y] (2 valores), en ", quien);
+      if (pending)
+        evalError("coordenada suelta sin pareja antes de un punto [x,y], en ", quien);
+      path.push_back(point(v.items[0].numero(), v.items[1].numero()));
+    } else if (!pending) {
+      px = v.numero(); pending = true;
+    } else {
+      path.push_back(point(px, v.numero())); pending = false;
+    }
+  }
+  if (pending)
+    evalError("número impar de coordenadas (una quedó sin pareja), en ", quien);
+  return path;
+}
+static Path puntosDe(Scope &s, const std::vector<ExprPtr> &coords, const std::string &quien) {
+  return puntosDe(s, coords, 0, coords.size(), quien);
+}
+// Los bloques que piden exactamente dos puntos: un rectángulo, un segmento.
+static Path dosPuntos(Scope &s, const std::vector<ExprPtr> &coords, const std::string &quien) {
+  Path p = puntosDe(s, coords, quien);
+  if (p.size() != 2)
+    evalError((quien + " necesita dos puntos, { x1 y1  x2 y2 }, y recibió ").c_str(),
+              std::to_string(p.size()));
+  return p;
+}
+
 // Literal de puntos { x y  x y … }: los pares se evalúan a la hora de usar el path.
 struct PathLiteral : PathExpr {
   std::vector<ExprPtr> coords;                 // pares x y (Term)
   Path evalPath(Scope &s) const override {
-    Path p;
-    for (size_t i = 0; i + 1 < coords.size(); i += 2)
-      p.push_back(point(coords[i]->eval(s).numero(), coords[i + 1]->eval(s).numero()));
-    return p;
+    return puntosDe(s, coords, "el literal de path");
   }
 };
 
@@ -1612,10 +1649,7 @@ struct PathSmooth : PathExpr {
   PathExprPtr arg;                             // smooth(<PathExpr>): los nodos ya son un path
   Path evalPath(Scope &s) const override {
     if (arg) return smoothPath(arg->evalPath(s));
-    Path p;
-    for (size_t i = 0; i + 1 < coords.size(); i += 2)
-      p.push_back(point(coords[i]->eval(s).numero(), coords[i + 1]->eval(s).numero()));
-    return smoothPath(p);
+    return smoothPath(puntosDe(s, coords, "smooth"));
   }
   bool isBezier(Scope &) const override { return true; }
 };
@@ -2022,9 +2056,8 @@ struct FitStmt : Stmt {
   }
 
   void exec(Scope &caller, MetaGrafica &mg, GraphicsItemList &out) override {
-    if (coords.size() < 4) { evalError("fit requiere un rectángulo (2 puntos)"); return; }
-    double x1 = coords[0]->eval(caller).numero(), y1 = coords[1]->eval(caller).numero();
-    double x2 = coords[2]->eval(caller).numero(), y2 = coords[3]->eval(caller).numero();
+    const Path esq = dosPuntos(caller, coords, "fit");
+    double x1 = esq[0].x, y1 = esq[0].y, x2 = esq[1].x, y2 = esq[1].y;
     bool stretch = stretchE && stretchE->eval(caller).numero() != 0.0;
 
     // fit de un path (§9): usa el bbox REAL del path como caja fuente y hornea la
@@ -2113,6 +2146,8 @@ struct PlaceStmt : Stmt {
     int    count = (int)namedNum(caller, named, "count", 1);
     bool   both  = named.count("both_sides") && named.at("both_sides")->eval(caller).numero() != 0.0;
 
+    Path locus = puntosDe(caller, coords, "place");
+
     // locus = arco. `r` es el circular de siempre; `rx`/`ry` lo hacen ELÍPTICO
     // (§10.1), como `arc` en §4.5 — el locus de una órbita no tiene por qué ser
     // un círculo. `at=` da los ángulos PARAMÉTRICOS donde va cada instancia, en
@@ -2122,8 +2157,10 @@ struct PlaceStmt : Stmt {
       double rx = namedNum(caller, named, "rx", namedNum(caller, named, "r", 1));
       double ry = namedNum(caller, named, "ry", rx);
       double from = namedNum(caller, named, "from", 0), to = namedNum(caller, named, "to", 360);
-      point c(coords.size() > 1 ? coords[0]->eval(caller).numero() : 0,
-              coords.size() > 1 ? coords[1]->eval(caller).numero() : 0);
+      if (locus.size() > 1)
+        evalError("place sobre un arco lleva un solo punto, el centro, y recibió ",
+                  std::to_string(locus.size()));
+      point c = locus.empty() ? point(0, 0) : locus[0];
       auto sr = std::make_unique<StructureArc>();
       sr->setStructure(s); sr->setScale(scale, scale); sr->setRadii(rx, ry);
       sr->setAngles(from, to); sr->setPoint(c); sr->setShift(shift); sr->setBothSides(both);
@@ -2143,20 +2180,19 @@ struct PlaceStmt : Stmt {
     // locus = path (3+ puntos): coloca la struct en cada punto, orientada a la
     // tangente local (§10.1). Mismo StructurePath que count=, pero los puntos los
     // da el bloque directamente (no se interpolan). Precede al caso línea/count.
-    if (coords.size() >= 6) {
-      Path pth;
-      for (size_t i = 0; i + 1 < coords.size(); i += 2)
-        pth.push_back(point(coords[i]->eval(caller).numero(), coords[i + 1]->eval(caller).numero()));
+    if (locus.size() >= 3) {
       auto sp = std::make_unique<StructurePath>();
-      sp->setStructure(s); sp->setScale(scale); sp->setPath(std::move(pth)); sp->setOrient(true);
+      sp->setStructure(s); sp->setScale(scale); sp->setPath(std::move(locus)); sp->setOrient(true);
       out.push_back(std::move(sp));
       return;
     }
 
     // locus = línea (2 puntos)
-    if (coords.size() < 4) { evalError("place sobre línea requiere 2 puntos"); return; }
-    point p1(coords[0]->eval(caller).numero(), coords[1]->eval(caller).numero());
-    point p2(coords[2]->eval(caller).numero(), coords[3]->eval(caller).numero());
+    if (locus.size() < 2)
+      evalError("place con un solo punto no sabe hacia dónde orientar: da dos puntos (una línea), "
+                "tres o más (un trayecto), o un centro con `r=`; para una copia usa ", structName +
+                "(at=(x, y))");
+    point p1 = locus[0], p2 = locus[1];
 
     // count>1: reparte count instancias UNIFORMES a lo largo del segmento (§10.1).
     // Cada instancia se posiciona directo del locus (sin acumular transformación,
@@ -2250,12 +2286,10 @@ static Path sinePathFromArgs(Scope &s, const std::map<std::string, ExprPtr> &nam
   double A = namedNum(s, named, "amplitude", 1);
   double phase = namedNum(s, named, "phase", 0);
   bool squared = named.count("squared") && named.at("squared")->eval(s).numero() != 0.0;
-  if (coords.size() < 4) { evalError("sine requiere una base (2 puntos)"); return Path(); }
+  const Path base = dosPuntos(s, coords, "sine");
   if (phase != 0.0 && squared)
     std::fprintf(stderr, "sine: phase!=0 con squared aún no implementado; se dibuja phase=0\n");
-  point p1(coords[0]->eval(s).numero(), coords[1]->eval(s).numero());
-  point p2(coords[2]->eval(s).numero(), coords[3]->eval(s).numero());
-  return sineBezierPath(p1, p2, n, A, phase, squared);
+  return sineBezierPath(base[0], base[1], n, A, phase, squared);
 }
 
 // (`sine` como SENTENCIA §4.13 ya no tiene clase propia: `parseSine` arma un
@@ -2344,33 +2378,8 @@ struct PrimStmt : Stmt {
     else namedNum("ry", ry);
   }
 
-  // Evalúa las coords [from, to) a un Path. Cada término es un ESCALAR (que se
-  // empareja con el siguiente para formar un punto x-y) o un PUNTO ya hecho —una
-  // lista de 2, como devuelve point_at(&p,t) o un literal [x,y]—, que aporta el par
-  // entero de una vez. Así `marker { point_at(...) }`, `polyline { 0 0  p  5 5 }`
-  // (mezcla) y `dot { point_at(...)  point_at(...) }` componen sin ceremonia.
-  // La paridad se valida AQUÍ (no en parse-time): un escalar sin pareja al final es
-  // el error, y un punto en variable solo se distingue de un número al evaluar.
   Path evalPath(Scope &s, size_t from, size_t to) const {
-    Path path;
-    bool pending = false;
-    double px = 0;
-    for (size_t i = from; i < to; i++) {
-      Value v = coords[i]->eval(s);
-      if (v.type == Value::LIST) {              // un punto ya hecho
-        if (v.items.size() != 2)
-          evalError("una coordenada-lista debe ser un punto [x,y] (2 valores), en ", name);
-        if (pending)
-          evalError("coordenada suelta sin pareja antes de un punto [x,y], en ", name);
-        path.push_back(point(v.items[0].numero(), v.items[1].numero()));
-      } else {                                  // un escalar: se empareja
-        if (!pending) { px = v.numero(); pending = true; }
-        else { path.push_back(point(px, v.numero())); pending = false; }
-      }
-    }
-    if (pending)
-      evalError("número impar de coordenadas (una quedó sin pareja), en ", name);
-    return path;
+    return puntosDe(s, coords, from, to, name);
   }
 
   void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &out) override {
@@ -2931,33 +2940,7 @@ struct TextStmt : Stmt {
         if (f != FN_NOFACE) tface = f;
       }
     }
-    // Una coordenada puede ser un PUNTO ya hecho —una lista de dos, como devuelven
-    // `xyz()` o `point_at()`— y entonces vale por las dos. Misma regla que las
-    // primitivas (PrimStmt::evalPath), y por la misma razón: el rótulo de un punto
-    // calculado es el caso natural (`text("CIV") { xyz(x,y,z) }`,
-    // `text("A") { point_at(&p, 0.5) }`), y sin esto había que partir el punto a
-    // mano en dos expresiones. La paridad se valida AQUÍ y no en parse-time: un
-    // punto guardado en variable no se distingue de un número hasta evaluar.
-    Path pts;
-    {
-      bool pending = false;
-      double px = 0;
-      for (size_t i = 0; i < coords.size(); i++) {
-        Value v = coords[i]->eval(s);
-        if (v.type == Value::LIST) {
-          if (v.items.size() != 2)
-            evalError("una coordenada-lista debe ser un punto [x,y] (2 valores), en text");
-          if (pending)
-            evalError("coordenada suelta sin pareja antes de un punto [x,y], en text");
-          pts.push_back(point(v.items[0].numero(), v.items[1].numero()));
-        } else {
-          if (!pending) { px = v.numero(); pending = true; }
-          else { pts.push_back(point(px, v.numero())); pending = false; }
-        }
-      }
-      if (pending)
-        evalError("número impar de coordenadas (una quedó sin pareja), en text");
-    }
+    const Path pts = puntosDe(s, coords, "text");
     for (size_t i = 0; i < pts.size(); i++) {
       point p = pts[i];
       auto gs = std::make_unique<GraphicsState>();
@@ -3075,9 +3058,8 @@ struct GridStmt : Stmt {
   std::vector<ExprPtr> coords;              // 2 puntos: (x0 y0) (x1 y1)
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &out) override {
     checkKnownArgs("grid", named, kGridArgs);
-    if (coords.size() < 4) return;
-    double x0 = coords[0]->eval(s).numero(), y0 = coords[1]->eval(s).numero();
-    double x1 = coords[2]->eval(s).numero(), y1 = coords[3]->eval(s).numero();
+    const Path esq = dosPuntos(s, coords, "grid");
+    double x0 = esq[0].x, y0 = esq[0].y, x1 = esq[1].x, y1 = esq[1].y;
     double xstep = namedNum(s, named, "xstep", 0);
     double ystep = namedNum(s, named, "ystep", 0);
     GraphicsItemList attrs;
@@ -3159,9 +3141,8 @@ struct AxisStmt : Stmt {
     // que es justo el que hace barata la migración. Lo cazó test/errors.
     checkRenamedAxisArgs(named);
     checkKnownArgs("axis", named, kAxisArgs);
-    if (coords.size() < 4) return;
-    point p1(coords[0]->eval(s).numero(), coords[1]->eval(s).numero());
-    point p2(coords[2]->eval(s).numero(), coords[3]->eval(s).numero());
+    const Path ext = dosPuntos(s, coords, "axis");
+    point p1 = ext[0], p2 = ext[1];
     double from = namedNum(s, named, "from", 0), to = namedNum(s, named, "to", 1);
     double step = namedNum(s, named, "step", 1);
     double startv = named.count("start") ? namedNum(s, named, "start", from) : from;
@@ -4595,7 +4576,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
       // allowsPoints=true: una coordenada puede ser un punto [x,y] (xyz, point_at),
       // que vale por dos siendo un término, así que la paridad se difiere al
       // eval-time de TextStmt, que sí conoce el tipo.
-      checkCoordPairs(lx, "text", st->coords, {}, /*allowsPoints=*/true);
+      checkCoordPairs(lx, "text", st->coords, {});
       if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
       if (st->coords.empty()) missingCoords(nameLine, nameCol, "text", true);
     } else if (!braceOnNextLines(lx)) {

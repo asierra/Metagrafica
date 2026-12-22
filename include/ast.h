@@ -210,18 +210,23 @@ struct Expr {
   int line = 0, col = 0;
   virtual ~Expr() {}
   virtual Value eval(Scope &) const = 0;
+  // ¿Podría valer un punto (x, y)? Una cuenta o un literal numérico, no: con solo eso en
+  // un bloque de coordenadas, la paridad se comprueba al leer, con su línea y columna.
+  virtual bool puedeSerPunto() const { return true; }
 };
 using ExprPtr = std::unique_ptr<Expr>;
 
 struct NumExpr : Expr {
   double v;
   explicit NumExpr(double x) : v(x) {}
+  bool puedeSerPunto() const override { return false; }
   Value eval(Scope &) const override { return Value(v); }
 };
 
 struct StrExpr : Expr {
   std::string v;
   explicit StrExpr(std::string s) : v(std::move(s)) {}
+  bool puedeSerPunto() const override { return false; }
   Value eval(Scope &) const override { return Value(v); }
 };
 
@@ -240,6 +245,7 @@ struct IdentExpr : Expr {
 struct UnExpr : Expr {           // solo '-' unario (§2)
   ExprPtr e;
   explicit UnExpr(ExprPtr x) : e(std::move(x)) {}
+  bool puedeSerPunto() const override { return false; }
   Value eval(Scope &sc) const override {
     Value a = e->eval(sc);
     return Value(-a.numero());
@@ -252,6 +258,7 @@ struct UnExpr : Expr {           // solo '-' unario (§2)
 struct NotExpr : Expr {
   ExprPtr e;
   explicit NotExpr(ExprPtr x) : e(std::move(x)) {}
+  bool puedeSerPunto() const override { return false; }
   Value eval(Scope &sc) const override {
     return Value(e->eval(sc).numero() == 0.0 ? 1.0 : 0.0);
   }
@@ -261,6 +268,7 @@ struct BinExpr : Expr {          // + - * / ^   y comparación/lógicos (§6.1)
   int op;
   ExprPtr l, r;
   BinExpr(int o, ExprPtr a, ExprPtr b) : op(o), l(std::move(a)), r(std::move(b)) {}
+  bool puedeSerPunto() const override { return false; }
   Value eval(Scope &sc) const override {
     // and/or con cortocircuito: no evalúa la rama derecha si no hace falta
     // (permite guardas como `i < len(a) and a[i] > 0`). Booleano = número !=0.

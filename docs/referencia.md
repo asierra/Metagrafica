@@ -158,6 +158,16 @@ marker(shape="x") { point_at(&curva, 0.5) }   % un punto directo
 polyline { 0 0  (p)  5 5 }                     % escalares y un punto p mezclados
 ```
 
+Vale igual en todos los bloques de coordenadas: `path p = { … }`, `path p += { … }`, `smooth { … }`,
+`sine`, `text`, `place`, `fit`, `grid` y `axis`. Para números escritos a mano basta `x y`; los puntos
+son para los calculados. La excepción es `bezier`, que solo lleva números sueltos.
+
+```octave
+path base = { 1 1  3 3  5 1 }
+path corte = { point_at(&base, 0.25)  point_at(&base, 0.75) }   % une dos puntos calculados
+polyline(&corte, dash="dashed")
+```
+
 **Formas de `marker`:** `circle`, `square`, `diamond`, `cross`, `x`, `triangle`, `arrow`,
 `circle-dot`. También el nombre de un `struct` propio. `dot(r)` es el atajo del disco y no
 lleva `shape=`.

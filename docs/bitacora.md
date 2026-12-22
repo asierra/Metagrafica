@@ -5422,3 +5422,18 @@ sin mover su salida, y no se relajó la regla: es la misma que ya tenía `sqrt`.
 
 La comparación de textos la guarda `test/errors/tipo_legitimo.mg`: si vuelve a ser siempre verdadera,
 la rama equivocada pide un índice que no existe y deja de compilar.
+
+## 2026-12-22 (nonies) — Un punto vale en cualquier bloque de coordenadas
+
+`polyline { (1,1) (2,2) }` dibujaba la línea y `path p = { (1,1) (2,2) }` daba un punto en el origen.
+Había seis lecturas distintas de un bloque de coordenadas y solo dos (`PrimStmt` y `text`) admitían
+puntos. Ahora hay una, `puntosDe`, y la usan todos. Importa por los puntos calculados: `point_at` y
+`xyz` no se podían guardar en un `path`. `bezier` sigue aparte, porque cuenta sus controles al leer.
+
+La paridad se comprobaba al leer, con línea y columna, y un punto en una variable no se distingue de un
+número hasta evaluar. Para no perder esa precisión, cada expresión dice si podría ser un punto
+(`puedeSerPunto`): si ninguna puede, se sigue comprobando al leer. De paso, `polyline { 1 1 2 }` señala
+ahora el sitio exacto, cosa que antes no hacía.
+
+`grid` y `axis` sin sus dos puntos no dibujaban nada, en silencio; ahora son error, como los puntos de
+más en `sine` y `fit`.

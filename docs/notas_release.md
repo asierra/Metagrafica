@@ -42,7 +42,9 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   - un texto o una lista donde va un número: valían 0, así que `circle("3")` salía de radio 0 y
     `"red" == "blue"` era **verdadero**. `==` y `!=` comparan ahora textos;
   - una cuenta sin resultado: dividir entre cero o elevar un negativo a un exponente fraccionario
-    dejaba `nan` en la salida. Aborta aunque el valor se reemplace después.
+    dejaba `nan` en la salida. Aborta aunque el valor se reemplace después;
+  - `grid`, `axis`, `fit` y `sine` con un número de puntos distinto de dos: `grid` y `axis` no
+    dibujaban nada, y los puntos de más se perdían.
 - **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
   valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
   es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como

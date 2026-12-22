@@ -249,8 +249,8 @@ orden de la lista es la ejecución.
 - [ ] Marcadores en `bezier`, `smooth` y `sine`: hoy son error con la salida de `sample`. Falta una
   figura que pida construirlos.
 - [x] ~~Tipos equivocados: `circle("3")` daba radio 0~~ — CERRADO 2026-12-22 (`Value::numero()`).
-- [ ] `path p = { (1,1) (2,2) }`: el literal de `path` no acepta puntos, y `polyline { … }` sí. Era
-  silencioso; ahora es error de tipos. Aprobado admitirlos, en commit aparte.
+- [x] ~~`path p = { (1,1) (2,2) }` no aceptaba puntos y `polyline { … }` sí~~ — CERRADO 2026-12-22
+  (`puntosDe`, la lectura única de los bloques). `bezier` sigue sin admitirlos.
 - [ ] `color "none"` está en la especificación (§7.3) como «sin trazo» y no está construido: avisa.
 - [ ] `dash=[10, 2]` está en la especificación (§4.10) y no está construido: es error.
 - [ ] `font` busca subcadenas, así que `"sanserif bolt"` se acepta como sanserif.

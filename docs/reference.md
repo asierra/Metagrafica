@@ -160,6 +160,16 @@ marker(shape="x") { point_at(&curve, 0.5) }   % a direct point
 polyline { 0 0  (p)  5 5 }                     % scalars and a point p mixed
 ```
 
+This holds in every coordinate block: `path p = { … }`, `path p += { … }`, `smooth { … }`, `sine`, `text`,
+`place`, `fit`, `grid` and `axis`. For numbers typed by hand, `x y` is enough; points are for computed
+ones. The exception is `bezier`, which takes loose numbers only.
+
+```octave
+path base = { 1 1  3 3  5 1 }
+path cut = { point_at(&base, 0.25)  point_at(&base, 0.75) }   % joins two computed points
+polyline(&cut, dash="dashed")
+```
+
 **`marker` shapes:** `circle`, `square`, `diamond`, `cross`, `x`, `triangle`, `arrow`, `circle-dot`. Also
 the name of your own `struct`. `dot(r)` is the disc shortcut and carries no `shape=`.
 
@@ -1438,4 +1448,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 2de1f5c483fd82cfdda58276dc914fe1620ff367 -->
+<!-- translated-from: referencia.md @ be5ee68dc47c0137c93b2b7dfb26f8d63b95cf6a -->
