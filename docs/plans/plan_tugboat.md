@@ -55,6 +55,12 @@ Penrose (p. 32). `mosaico_penrose` cumple esa promesa 35 años después.
    versión 2: misma gramática, otra implementación y un lenguaje más rico. Nunca usó MetaPost,
    solo sabía que existía; decirlo así en la sección 5. Los README, `paper/paper.md` y
    `CLAUDE.md` ya están corregidos.
+   **Cuaderno de 1987** (hallado por Alejandro el 2026-12-22): notas sobre las gráficas del
+   artículo de *Atmósfera*, código de máquina para la impresora láser, matrices de
+   transformación, ecuaciones y rendering, junto a notas de clase: aún era estudiante. **No
+   menciona el programa**, así que respalda «los fundamentos son de 1987», no «MetaGráfica es de
+   1987». La versión 0 sigue siendo de 1988. Una página con el código de la impresora sería una
+   buena figura para la sección 2.
 2. **«Idéntico byte a byte».** `release.yml` compara Linux, Windows y macOS en cada release y no
    publica si difieren. Citar la cifra de archivos del release que describa el artículo, no la
    de documentos viejos (el «93» de `plan_promocion.md` ya cambió).
@@ -112,8 +118,7 @@ Sin respuesta: si les interesan herramientas ajenas a TeX, el color y el envío 
 
 ## Carta a los editores (borrador, sin enviar)
 
-La manda Alejandro. Antes, revisar que «began in 1988» sea exacto: *Atmósfera* recibió el
-artículo en febrero de ese año, así que el trabajo pudo empezar en 1987.
+La manda Alejandro. Las fechas de la carta salen del cuaderno de 1987 (ver «Por resolver», 1).
 
 > **To:** TUGboat@tug.org
 > **Subject:** Article proposal: MetaGráfica, a descriptive language for figures
@@ -121,9 +126,10 @@ artículo en febrero de ese año, así que el trabajo pudo empezar en 1987.
 > Dear editors,
 >
 > I would like to propose an article for TUGboat 48:1 about MetaGráfica, a small language for
-> scientific figures that I began in 1988 at UNAM, in Mexico. Its versions have produced figures
-> for several quantum mechanics textbooks, most recently *Quantum Mechanics: A Physical
-> Approach* by Cetto and de la Peña (Cambridge, 2025).
+> scientific figures. It grew out of work I did in 1987, as a student in Mexico, programming a
+> laser printer in machine code to draw the figures of a research paper. The first version dates
+> from 1988, and later ones have produced figures for several quantum mechanics textbooks, most
+> recently *Quantum Mechanics: A Physical Approach* by Cetto and de la Peña (Cambridge, 2025).
 >
 > A figure is a source file: you write the parameters and formulas, and the geometry follows.
 > The current version is free software (GPL) and still in beta. It produces EPS, SVG and PDF,
