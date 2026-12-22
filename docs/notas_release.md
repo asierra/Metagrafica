@@ -13,53 +13,74 @@
 
 <!-- publicar -->
 
-## Novedades de 3.1.0-beta
+## Novedades de 3.2.0-beta
 
-Primera versión con **escenas pseudo-3D**, más degradados, cinco funciones nuevas y una
-tanda de correcciones.
+El formato por defecto pasa a ser **PDF**, con la Times incrustada; llega la llave
+extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo arreglarlos.
 
-### Escenas pseudo-3D (§13 de la referencia)
+### ⚠️ Cambios incompatibles
 
-Se describe el **espacio**, no la proyección. Tres piezas:
+- **`mg figura.mg` produce ahora `figura.pdf`, no `figura.eps`.** Si un `Makefile` o un
+  `\includegraphics{figura.eps}` dependía del nombre anterior, pide el formato de forma
+  explícita: `mg figura.mg figura.eps`.
+- **Una extensión de salida desconocida es un error.** Antes `mg figura.mg out.sgv` escribía
+  un EPS con ese nombre, sin avisar.
+- **Varias cosas que se aceptaban en silencio son ahora errores**, porque la figura salía mal
+  o incompleta:
+  - una primitiva o un `text` sin coordenadas, o con el bloque vacío;
+  - `polygon(fill="none")`, que salía relleno de negro (para un contorno cerrado,
+    `polyline(closed=true)`);
+  - una `struct` con nombre de comando, que nunca se podía invocar;
+  - reasignar `pi`, `true` o `false`;
+  - una `world_window` invertida o de ancho o alto cero.
+- **`-`, `'` y `` ` `` son guion, apóstrofo recto y acento grave** también en EPS, que los
+  dibujaba como signo menos y comillas curvas. Para un signo menos en tu texto, escribe `−` (U+2212); los números que rotulan los ejes ya lo llevan.
 
-- **`view3d`** — la cámara, una sola por figura: axonométrica ortográfica
-  (`azimuth`/`elevation`) u oblicua (caballera/gabinete).
-- **`plane3d`** — dentro del bloque las coordenadas son locales a un plano de la escena,
-  y **todo el dibujo 2-D corriente sigue funcionando ahí**: `sine`, rellenos, marcadores,
-  arcos, texto. Un `circle` dibujado en un plano sale como la elipse exacta de su
-  proyección, sin que nadie calcule un semieje.
-- **`xyz(x, y, z)`** — un punto suelto del espacio, para lo que no pertenece a ningún plano.
+### Novedades del lenguaje
 
-Cuatro figuras nuevas lo estrenan: `angulo_solido` (esfera reticulada y casquete),
-`onda_electromagnetica` (E y B en planos perpendiculares), `irradiancia` (la silueta de un
-cono calculada como las tangentes desde un punto al borde de un disco) y `seccion_eficaz`.
-Con ellas llegan `lib/pseudo3d.mg` (`cono`, `cilindro`) y los iconos `lib/aircraft.mg` y
-`lib/people.mg`.
+- **`brace`** — una llave que abarca un tramo. El vano va en coordenadas de la figura y la
+  profundidad en puntos, así que los ganchos no se deforman al cambiar la escala.
+- **Escapes en el texto**: `\{`, `\}`, `\$`, `\\` y `\/` dan el carácter tal cual. Hacían
+  falta para unidades como `m/s`, que se escribe `m\/s`: sin el escape, `/s` cambia la fuente.
+- **`smooth(&nodos)`** suaviza un trayecto que ya tienes y deja guardar la curva o combinarla
+  con `reverse`, `flip_x` o `concat`. Antes solo podía dibujarla.
+- **`/b` e `/i` respetan la familia que puso `font`.** Con `font "sanserif"`, la negrita salía
+  en Times. El texto con marcado, centrado o a la derecha, también se mide ya con su fuente.
+- **`rule` hereda** el color, el grosor y el trazo del bloque donde está escrito.
 
-Es **pseudo**-3D a propósito: no hay motor de superficies ocultas ni iluminación. Qué va
-delante de qué se decide en el fuente, en forma cerrada.
+### PDF
 
-### Otras novedades
+- **Las cuatro caras de Times van incrustadas**, como Nimbus Roman, que tiene los mismos
+  anchos. Helvetica y Courier siguen sin incrustar, y en el EPS ninguna de las fuentes de
+  texto lo está todavía.
+- **Los archivos van comprimidos**: el corpus de ejemplos bajó de 3.2 MB a menos de 400 KB.
 
-- **Rellenos degradados** en los tres backends (§4.14), estrenados por `espectro.mg`.
-- **`asin`, `acos`, `atan`, `deg` y `rad`** en el evaluador.
-- **`\hat` y `\vec`** en el markup matemático.
-- **`make install`** reparte ahora también los ejemplos, `lib/` y la documentación legible.
-- **`tools/ver.sh`** — compila y rasteriza los tres formatos para MIRAR una figura, y
-  compara dos salidas píxel a píxel.
+### Mensajes de error
+
+- **Dicen dónde**: `archivo:línea:columna`, también en los errores de evaluación y dentro de un
+  `include`. Si el fallo está en una `struct` o en un `path`, añaden desde dónde se usó.
+- **Sugieren el arreglo** en los tropiezos frecuentes: comentarios de otro lenguaje (`#`, `//`),
+  un `&trayecto` fuera de lugar, los índices sobre una lista literal.
+- **Avisos nuevos**, que no detienen la compilación: una `world_window` que deja casi todo el
+  lienzo en blanco, un `polygon` o `polyline` que recibe una curva de `sine` o `smooth` (la
+  curva se dibuja con `bezier`) y un `exit` que corta la figura.
+- **`mg -h`** da por fin instrucciones de uso; se añaden `--help` y `--version`.
 
 ### Correcciones
 
-- **El cuerpo de una `struct` escribía en el ámbito de quien la llamaba.** Incluir una
-  biblioteca podía pisar en silencio cualquier variable cuyo nombre ésta reusara. Ahora el
-  cuerpo es frontera para las escrituras; las lecturas la siguen cruzando.
-- **`sine` se tragaba sus atributos** (color, grosor, trazo) en vez de aplicarlos.
-- **Un arco de barrido cero abortaba el PDF entero.** No dibujar nada no es lo mismo que
-  fallar.
-- **La cara tipográfica se fugaba entre renglones, y solo en PDF.**
-- **El EPS metía la ruta absoluta del disco en su `%%Title`**, y Ghostscript la propaga a los
-  metadatos `/Title` del PDF: la ruta de quien compilaba viajaba dentro de la figura publicada.
-  Ahora `%%Title` lleva el nombre del `.mg` de origen y `%%Creator` la versión, así que el mismo
-  `.mg` produce el mismo EPS se compile donde se compile.
-- Mensajes de error más precisos para el bloque huérfano y el bloque de coordenadas, y un
-  **aviso nuevo** para la figura que compila limpia y sale en blanco.
+- Una fórmula `$…$` o un cambio de tamaño podían cambiar la fuente del resto del documento, en
+  EPS y en PDF.
+- Varias caras negritas e itálicas salían en EPS en otra fuente y con los acentos cambiados.
+- Los índices matemáticos sin llaves perdían en silencio los escapes y las funciones como `\sin`.
+- El compilador se cerraba sin mensaje cuando un `path` se definía en términos de sí mismo
+  (`path n = reverse(&n)`) o cuando no podía escribir el SVG. Ahora son errores normales.
+
+### Ejemplos y herramientas
+
+- Cuatro figuras nuevas: `ceniza_volcanica`, publicada en el *Journal of Applied Volcanology*
+  ([doi:10.1186/s13617-026-00176-5](https://doi.org/10.1186/s13617-026-00176-5)); `skewt_golfo`,
+  un termodiagrama de un sondeo real; `reflectancia_vegetacion`, y `mosaico_penrose`, un mosaico
+  hecho por recursión.
+- Los mapas de `lib/` tienen la mitad de vértices, sin cambio visible a tamaño de figura.
+- `skills/figuras-mg/` reúne el contexto para que un agente de IA escriba figuras en MetaGráfica.
+- La galería muestra el código con resaltado de sintaxis.

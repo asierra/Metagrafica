@@ -304,7 +304,8 @@ más»); bitácora 2026-07-27, (bis), (ter) y sus dos addenda.
         el caso sin extensión (no es error, no encaja en `test/errors/`).
       - [x] ~~**El default pasa de EPS a PDF**~~ — **HECHO 2026-11-28** (`34c4884`): EPS era el
         default solo porque fue la única salida.
-        - [ ] 📣 **Anunciarlo en `docs/notas_release.md` del PRÓXIMO release.** Es un cambio
+        - [x] 📣 **Anunciarlo en `docs/notas_release.md` del PRÓXIMO release** — HECHO
+          2026-12-22, en las notas de la 3.2.0-beta. Es un cambio
           INCOMPATIBLE: quien dependía de `mg fig.mg` → `fig.eps` (un `Makefile`, un
           `\includegraphics{fig.eps}`) se queda sin el archivo. Las notas actuales describen
           la 3.1.0-beta, ya etiquetada, y se reescriben enteras en cada release: por eso va
