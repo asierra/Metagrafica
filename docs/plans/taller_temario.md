@@ -69,8 +69,8 @@ Cuatro cosas, y ninguna más:
    `font_size`. ⚠️ **Que el papel y el mundo sean dos sistemas de coordenadas distintos es el
    único concepto del que cuelga todo lo demás**; es lo que se enseña, y lo que justifica que
    estos tres nombres sí se digan.
-3. Una regla de sintaxis: dentro de un bloque `{ }`, **nombre o número desnudos, expresión entre
-   paréntesis** — `{ 12 (y-11) }`, porque sin el paréntesis un `-` parte la coordenada en dos.
+3. Una regla de sintaxis: dentro de un bloque `{ }` **el espacio separa los valores**, así que una
+   expresión se escribe sin espacios (`{ 12 y-11 }`) o entre paréntesis (`{ 12 (y - 11) }`).
    Es sintaxis pura, no vocabulario, no mide nada, y ahorra el error más común.
 4. **Dónde están las respuestas:** §16 de `docs/referencia.md` (referencia rápida), la galería
    —cada tarjeta trae el fuente completo, copiable— y los mensajes de error del compilador.

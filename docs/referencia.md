@@ -207,7 +207,7 @@ world_window 0 10 0 5
 % marker_size (pt) -> unidades de mundo
 retiro = 5/72*2.54 / (12 / 10)
 rectangle { 6 1  9 4 }
-polyline(marker_end="circle", marker_size=5) { 1 2.5  (6 - retiro) 2.5 }
+polyline(marker_end="circle", marker_size=5) { 1 2.5  6-retiro 2.5 }
 ```
 
 **`marker_start_shift` / `marker_end_shift`** es el otro camino, y su unidad no es obvia: **es
@@ -245,7 +245,7 @@ sobre el dibujo ni partir la curva a mano.
 % que va por detrás Y cae dentro del disco; los cruces salen de |P(t)|² = R².
 s  = sqrt((R*R - a*a)/(b*b - a*a))
 tc = deg(asin(s))                               % el semiángulo, en grados
-arc(a, b, from=(180+tc), to=(540-tc)) { 0 0 }   % se salta el tramo t ∈ (180−tc, 180+tc)
+arc(a, b, from=180+tc, to=540-tc) { 0 0 }   % se salta el tramo t ∈ (180−tc, 180+tc)
 ```
 
 Los extremos del trazo caen sobre el limbo **por construcción**, sin ajustar nada, porque el
@@ -568,7 +568,7 @@ ejemplo dónde recortar un arco ([§4](#4-primitivas))— en vez de medirlos sob
 ```octave
 for i = 0 to n-1 {
     x = i/n
-    polyline { (x) (x*x)   ((x+1/n)) (((x+1/n))*((x+1/n))) }
+    polyline { x x*x   x+1/n (x+1/n)^2 }
 }
 
 if r > 2 and n < 100 { text("grande") { 0 0 } } else { text("chica") { 0 0 } }
@@ -576,13 +576,12 @@ if r > 2 and n < 100 { text("grande") { 0 0 } } else { text("chica") { 0 0 } }
 
 `for` acepta `step`: `for t = 0 to 1 step 0.05 { … }`.
 
-> ⚠️ **En un bloque `{ }` los valores se separan por espacios**, así que un `+` o un `-` dentro de
-> una coordenada la parte en dos: `{ 12 y-11 }` son **tres** términos (`12`, `y`, `-11`); lo que
-> quieres es `{ 12 (y-11) }`. La regla: **un nombre o un número van desnudos; cualquier otra cosa
-> va entre `( )`** — `{ x y (x+1) (p*p) }`. Estrictamente solo `+` y `-` la parten (un producto, un
-> cociente, una potencia o un menos inicial aguantan sueltos: `x*2`, `x/n`, `x^2`, `-x`), pero los
-> ejemplos parentizan **toda** expresión para no tener que recordar dos reglas
-> ([detalle](#15-errores-comunes)).
+> ⚠️ **En un bloque `{ }` el espacio separa los valores**, así que una expresión escrita sin
+> espacios es un solo valor: `{ x-1 y+h/2 }` son dos coordenadas. Con espacios dentro, va entre
+> paréntesis: `{ (x - 1) (y + h/2) }`. Un `-` pegado solo a lo que le sigue es un signo:
+> `{ x -1 }` son dos valores, `x` y `-1`. Y `{ x - 1 }`, con espacio a los dos lados, es **error**,
+> porque no dice cuál de las dos cosas quieres. Vale igual en las sentencias sin paréntesis:
+> `translate x-1 0` ([detalle](#15-errores-comunes)).
 
 > ⚠️ **Una llamada a función va PEGADA al paréntesis: `f(x)`.** Con un espacio de por medio —`f (x)`—
 > el `(` es un término aparte, no una llamada; por eso en `{ x y (x+1) }` la `y` no se traga el
@@ -724,7 +723,7 @@ Sentencias que afectan a lo que sigue en el bloque, en orden de escritura:
   Cuadro() }
 ```
 
-También como argumento por-primitiva o de colocación: `polyline(transform=rotate(30)) { … }`, `Cuadro(transform=scale(2))`. (Un constructor; varios yuxtapuestos solo en `repeat`.)
+También como argumento al colocar una struct: `Cuadro(transform=scale(2))`. (Un constructor; varios yuxtapuestos solo en `repeat`.) Las primitivas no lo aceptan: van dentro de un bloque, `{ rotate 30   polyline { 0 0  1 1 } }`.
 
 > Bajo un `transform`, el texto mueve su **ancla**; los glifos no se deforman (salvo
 > `rotate`, que sí los gira).
@@ -786,7 +785,7 @@ paréntesis, tanto para guardar la curva como para dibujarla:
 
 ```octave
 path nodos = { 0 0 }
-for k = 1 to 6 { path nodos += { 0 0  1 (sin(k)) } }
+for k = 1 to 6 { path nodos += { 0 0  1 sin(k) } }
 path curva = smooth(&nodos)          % la guarda, para combinarla o rellenarla
 smooth(&nodos, color="blue")         % o la dibuja directamente
 ```
@@ -815,7 +814,7 @@ que `concat` no cubre, porque sus piezas hay que escribirlas una por una:
 ```octave
 path w = { 0 0 }
 for k = 0 to n {
-    path w += sine(half_cycles=1, phase=90, amplitude=amp) { (k) 0  (k+1) 0 }
+    path w += sine(half_cycles=1, phase=90, amplitude=amp) { k 0  k+1 0 }
 }
 ```
 
@@ -829,10 +828,10 @@ solo punto se añade tal cual, en coordenadas absolutas**:
 ```octave
 A = 1   tau = 4   T = 1.5   n = 200
 
-path onda = { 0 (A) }                       % semilla: el primer punto, literal
+path onda = { 0 A }                       % semilla: el primer punto, literal
 for i = 1 to n {
     t = i * 10 / n
-    path onda += { (t) (A*exp(-t/tau)*cos(2*pi*t/T)) }
+    path onda += { t A*exp(-t/tau)*cos(2*pi*t/T) }
 }
 polyline(&onda)
 ```
@@ -1310,16 +1309,20 @@ para figuras cuyos dos ejes comparten unidad** (un plano, una órbita, un mapa).
 e y midan cosas distintas, o sus rangos difieran por más de dos o tres veces, lo que quieres
 es un [`plot`](#11-gráficas), que mapea datos a una caja y estira cada eje por su cuenta.
 
-**Un `{ }` de coordenadas se queja de un número impar, o la figura sale deformada.** Dentro
-de un bloque los valores se separan por **espacios**, así que un `+` o un `-` dentro de una
-coordenada la parte en dos: `{ 12 y-11 }` son **tres** términos (`12`, `y`, `-11`), no dos —
-lo que quieres es `{ 12 (y-11) }`. La regla: **un nombre o un número van desnudos; cualquier
-otra cosa va entre `( )`** (`{ x y (x+1) (p*p) }`). Estrictamente solo `+` y `-` parten una
-coordenada —un producto, un cociente o una potencia aguantan sueltos (`x*2`, `x/n`, `x^2`)—,
-pero los ejemplos parentizan **toda** expresión para no tener que recordar dos reglas. El
-conteo impar es error de compilación, con línea y columna, así que al menos no falla en
-silencio. Y una **llamada a función va pegada** (`f(x)`): con un espacio, `f (x)`, el `(` es
-un término aparte, no una llamada.
+**Un `{ }` se queja de un `-` con espacio, o de un número impar de coordenadas.** Dentro de un
+bloque el **espacio** separa los valores, y eso decide qué es un `-`:
+
+| escribes | es |
+|---|---|
+| `{ x-1 y }` | dos valores: la resta `x-1`, y `y` |
+| `{ x -1 }` | dos valores: `x` y `-1` |
+| `{ (x - 1) y }` | dos valores: entre paréntesis el espacio no separa |
+| `{ x - 1 y }` | **error**: no se sabe si es resta o signo |
+
+El `+` va igual, salvo que no existe como signo: `{ x +1 }` también es error. `*`, `/` y `^` no son
+ambiguos y admiten espacios. Un número impar de coordenadas suele ser un valor olvidado o un signo
+donde querías una resta. Y una **llamada a función va pegada** (`f(x)`): con un espacio, `f (x)`,
+el `(` es un término aparte, no una llamada.
 
 **`dot(2, &p)` no compila y el error habla de una expresión inesperada.** El trayecto va
 **siempre como primer argumento** y el resto nombrado detrás: `dot(&p, size=2)`,

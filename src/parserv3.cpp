@@ -55,6 +55,7 @@ struct Tok {
   double num = 0.0;
   std::string str;
   int line = 0, col = 0;
+  bool glued = false;            // sin espacio ni salto entre el token anterior y éste
 };
 
 struct Lexer {
@@ -68,11 +69,15 @@ struct Lexer {
     yycolumn = 1;
     YY_BUFFER_STATE buf = yy_scan_string(src);
     int t;
+    int endLine = 0, endCol = 0;             // dónde acabó el token anterior
     while ((t = yylex()) != 0) {
       Tok tk;
       tk.type = t;
       tk.line = yytokline;
       tk.col = yytokcol;
+      tk.glued = (tk.line == endLine && tk.col == endCol);
+      endLine = yylineno;
+      endCol = yycolumn;
       if (t == T_NUMBER) {
         tk.num = yylval.num;
       } else if (t == T_IDENTIFIER || t == T_STRING) {
@@ -353,6 +358,36 @@ static ExprPtr parseTerm(Lexer &lx) {         // Unary (("*"|"/") Unary)*
   while (lx.peek().type == T_STAR || lx.peek().type == T_SLASH) {
     int op = lx.next().type;
     e = ExprPtr(new BinExpr(op, std::move(e), parseUnary(lx)));
+  }
+  return e;
+}
+
+// Un valor de los que van SEPARADOS POR ESPACIO: coordenadas de un `{ }` y argumentos
+// de las sentencias sin paréntesis (`translate x-1 0`). El espacio separa, así que
+// decide también qué es un `+` o un `-` (§4):
+//   a-1    pegado por los dos lados → resta: UN valor
+//   a -1   pegado solo al que sigue → signo: DOS valores
+//   a - 1  (o `a- 1`)               → error: no se sabe cuál de los dos se quiso
+// Es la misma regla con que `f(x)` es una llamada y `f (x)` no. Entre paréntesis no
+// aplica: ahí nada se separa por espacio y manda parseExpression.
+static ExprPtr parseSpaced(Lexer &lx) {
+  ExprPtr e = parseTerm(lx);
+  while (lx.peek().type == T_PLUS || lx.peek().type == T_MINUS) {
+    const Tok &op = lx.peek();
+    const bool before = op.glued, after = lx.peek(1).glued;
+    if (!before && after && op.type == T_MINUS) break;       // signo del valor siguiente
+    if (!before || !after) {
+      const char *c = op.type == T_MINUS ? "-" : "+";
+      std::string m = std::string("'") + c + "' con espacio es ambiguo donde el espacio "
+        "separa valores; para operar pégalo por los dos lados (a" + c + "1) o usa "
+        "paréntesis (a " + c + " 1)";
+      if (op.type == T_MINUS) m += "; para un valor negativo aparte, a -1";
+      std::fprintf(stderr, "Error de sintaxis en %s: %s\n",
+                   lugar(op.line, op.col).c_str(), m.c_str());
+      std::exit(1);
+    }
+    int t = lx.next().type;
+    e = ExprPtr(new BinExpr(t, std::move(e), parseTerm(lx)));
   }
   return e;
 }
@@ -4332,7 +4367,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     auto st = std::make_unique<ConfigStmt>();
     st->which = name;
     int n = configArity(name);
-    for (int i = 0; i < n; i++) st->args.push_back(parseTerm(lx));   // valores por espacio -> Term
+    for (int i = 0; i < n; i++) st->args.push_back(parseSpaced(lx));   // valores por espacio
     std::string k;                              // world_window ... stretch=true (§13.7)
     if (attrNameHere(lx, k) && k == "stretch") { lx.next(); lx.next(); st->stretchE = parseExpression(lx); }
     return st;
@@ -4360,7 +4395,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON)) { st->breaks.push_back(st->coords.size()); continue; }
         if (lx.accept(T_NEWLINE)) continue;
-        st->coords.push_back(parseTerm(lx));
+        st->coords.push_back(parseSpaced(lx));
       }
       // allowsPoints=true: una coordenada puede ser un punto [x,y] (point_at, un
       // literal [a,b] o una variable-punto). La paridad se valida en eval-time
@@ -4392,7 +4427,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-        st->coords.push_back(parseTerm(lx));
+        st->coords.push_back(parseSpaced(lx));
       }
       // allowsPoints=true: una coordenada puede ser un punto [x,y] (xyz, point_at),
       // que vale por dos siendo un término, así que la paridad se difiere al
@@ -4436,7 +4471,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-        st->coords.push_back(parseTerm(lx));
+        st->coords.push_back(parseSpaced(lx));
       }
       if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
     }
@@ -4465,7 +4500,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-        st->coords.push_back(parseTerm(lx));
+        st->coords.push_back(parseSpaced(lx));
       }
       if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
     }
@@ -4492,7 +4527,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
       //     '(' → `scale sx (sy)` es la forma de dar dos factores con variables.
       //   - identificador: NO se toma. Antes se descartaba en silencio y el escalado
       //     quedaba uniforme con el primer factor (bug de 2026-07-22).
-      st->args.push_back(parseTerm(lx));
+      st->args.push_back(parseSpaced(lx));
       int t = lx.peek().type;
       bool second = (t == T_NUMBER || t == T_MINUS || t == T_LPAREN);
       if (!second && t == T_IDENTIFIER) {
@@ -4508,10 +4543,10 @@ static StmtPtr parseStatementBody(Lexer &lx) {
         // sea el único identificador que legítimamente aparece solo y termina ahí.
         second = endsStmt && lx.peek().str != "outlinefill";
       }
-      if (second) st->args.push_back(parseTerm(lx));
+      if (second) st->args.push_back(parseSpaced(lx));
     } else {
       int arity = (top == OPMRT) ? 1 : 2;      // rotate=1; translate/shear=2
-      for (int i = 0; i < arity; i++) st->args.push_back(parseTerm(lx));
+      for (int i = 0; i < arity; i++) st->args.push_back(parseSpaced(lx));
     }
     return st;
   }
@@ -4556,7 +4591,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   st->name = name;
   auto parseArg = [&](SArg &a) {
     if (lx.peek().type == T_STRING) { a.isStr = true; a.str = lx.next().str; }
-    else                            { a.isStr = false; a.num = parseTerm(lx); }
+    else                            { a.isStr = false; a.num = parseSpaced(lx); }
   };
   if (name == "outlinefill") {
     // 0 o 1: bare = on; también `outlinefill true|false` (bareword → cadena) o un
@@ -4795,7 +4830,7 @@ static StmtPtr parseStructDef(Lexer &lx) {
     if (lx.peek().type == T_IDENTIFIER && lx.peek().str == "world_window" &&
         lx.peek(1).type != T_ASSIGN) {
       lx.next();
-      for (int i = 0; i < 4; i++) def->localWindow.push_back(parseTerm(lx));
+      for (int i = 0; i < 4; i++) def->localWindow.push_back(parseSpaced(lx));
       continue;
     }
     def->body.push_back(parseStatement(lx));
@@ -4881,7 +4916,7 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
     auto lit = std::make_unique<PathLiteral>();
     while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
       if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-      lit->coords.push_back(parseTerm(lx));
+      lit->coords.push_back(parseSpaced(lx));
     }
     checkCoordPairs(lx, "el literal de path", lit->coords, {});
     if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
@@ -4949,7 +4984,7 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       if (!lx.accept(T_LBRACE)) parseError(lx, "'{' de los puntos de smooth, o '(' y un path: smooth(&nodos)");
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-        sm->coords.push_back(parseTerm(lx));
+        sm->coords.push_back(parseSpaced(lx));
       }
       checkCoordPairs(lx, "smooth", sm->coords, {});
       if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
@@ -5047,7 +5082,7 @@ static StmtPtr parseFit(Lexer &lx) {
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' del rectángulo de fit");
   while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
     if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-    st->coords.push_back(parseTerm(lx));
+    st->coords.push_back(parseSpaced(lx));
   }
   if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
   return st;
@@ -5068,7 +5103,7 @@ static StmtPtr parsePlace(Lexer &lx) {
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' del locus de place");
   while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
     if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-    st->coords.push_back(parseTerm(lx));
+    st->coords.push_back(parseSpaced(lx));
   }
   checkCoordPairs(lx, "el locus de place", st->coords, {});
   if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
@@ -5092,7 +5127,7 @@ static void parseSineArgs(Lexer &lx, std::map<std::string, ExprPtr> &named,
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' de la base de sine");
   while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
     if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-    coords.push_back(parseTerm(lx));
+    coords.push_back(parseSpaced(lx));
   }
   if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
 }

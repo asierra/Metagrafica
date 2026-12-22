@@ -115,7 +115,7 @@ for i = 1 to NV {
     xv = xmin + i*hv
     Vv = Vr - (Vr-Vm)*exp(0 - (((xv-xm)/wr)^qr))
     if xv < xm { Vv = Vl - (Vl-Vm)*exp(0 - (((xm-xv)/wl)^pl)) }
-    path curvaV += { 0 0  hv (Vv-Vprev) }
+    path curvaV += { 0 0  hv Vv-Vprev }
     Vprev = Vv
 }
 
@@ -123,8 +123,8 @@ for i = 1 to NV {
 line_width 0
 polyline { xmin Ea  xmax Ea }
 polyline { xmin Vl  xmax Vl }
-polyline { (x0-0.05) Eb  xmax Eb }
-polyline { (x1-0.05) Ec  xmax Ec }
+polyline { x0-0.05 Eb  xmax Eb }
+polyline { x1-0.05 Ec  xmax Ec }
 polyline { xmin 3.2  xmax 3.2 }
 % bases de las tres funciones de onda
 ba = 2        bb = -0.5     bc = -3
@@ -190,7 +190,7 @@ for onda = 0 to 2 {
                 amp = (ecur-epre)/2
                 ph = 270
                 if amp < 0 { amp = 0 - amp   ph = 90 }
-                path w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  (x-xpre) 0 }
+                path w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  x-xpre 0 }
             }
             if kk == 0 { gx0 = x   gy0 = ecur }
             gx1 = x   gy1 = ecur
@@ -230,7 +230,7 @@ for onda = 0 to 2 {
                 u3 (yb + yg*exp(0-3*L/(6*dd)))
                 u2 (yb + yg*exp(0-2*L/(6*dd)))
                 u1 (yb + yg*exp(0-L/(6*dd)))
-                xg (yb + yg)
+                xg yb+yg
             }
         }
     }
@@ -241,18 +241,18 @@ for onda = 0 to 2 {
 % su rótulo la sigue.
 font "Times-Roman"
 xlab = xmax + 0.1
-text("$E_a$") { xlab (Ea-0.1) }
-text("$V_-$") { xlab (Vl-0.1) }
-text("$E_b$") { xlab (Eb-0.1) }
-text("$V_+$") { xlab (Vr-0.3) }
-text("$E_c$") { xlab (Ec-0.1) }
+text("$E_a$") { xlab Ea-0.1 }
+text("$V_-$") { xlab Vl-0.1 }
+text("$E_b$") { xlab Eb-0.1 }
+text("$V_+$") { xlab Vr-0.3 }
+text("$E_c$") { xlab Ec-0.1 }
 % Las ψ van al margen, a la altura de su base: con la envolvente WKB las ondas
 % llenan su banda de lado a lado y ya no queda hueco interior donde ponerlas.
-text("$\psi_a$") { xlab (ba-0.1) }
-text("$\psi_b$") { xlab (bb-0.1) }
-text("$\psi_c$") { xlab (bc-0.1) }
+text("$\psi_a$") { xlab ba-0.1 }
+text("$\psi_b$") { xlab bb-0.1 }
+text("$\psi_c$") { xlab bc-0.1 }
 text("$V(x)$") { -0.09 4 }
 ylab = 2.96
-text("$x_0$") { (x0+0.06) ylab }
-text("$x_1$") { (x1+0.07) ylab }
-text("$x_2$") { (x2+0.05) ylab }
+text("$x_0$") { x0+0.06 ylab }
+text("$x_1$") { x1+0.07 ylab }
+text("$x_2$") { x2+0.05 ylab }

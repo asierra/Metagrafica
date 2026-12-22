@@ -204,12 +204,12 @@ struct cilindro(r, axis=[0,1,0], pos=[0,0,0], contorno="black", lw=0.6) {
     % o sea la centrada en la dirección que se aleja de la tapa cercana.
     if dd > 0 {
         { plane3d(at=[pos[0], pos[1], pos[2]], u=[r*e1x, r*e1y, r*e1z], v=[r*e2x, r*e2y, r*e2z])
-          arc(1, from=(ga + 90), to=(ga + 270)) { 0 0 } }
+          arc(1, from=ga + 90, to=ga + 270) { 0 0 } }
         { plane3d(at=[c2x, c2y, c2z], u=[r*e1x, r*e1y, r*e1z], v=[r*e2x, r*e2y, r*e2z])
           circle(1) { 0 0 } }
     } else {
         { plane3d(at=[c2x, c2y, c2z], u=[r*e1x, r*e1y, r*e1z], v=[r*e2x, r*e2y, r*e2z])
-          arc(1, from=(ga - 90), to=(ga + 90)) { 0 0 } }
+          arc(1, from=ga - 90, to=ga + 90) { 0 0 } }
         { plane3d(at=[pos[0], pos[1], pos[2]], u=[r*e1x, r*e1y, r*e1z], v=[r*e2x, r*e2y, r*e2z])
           circle(1) { 0 0 } }
     }

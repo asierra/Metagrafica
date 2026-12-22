@@ -17,7 +17,7 @@ struct Sun(rays=12, disc="gold", ray="darkorange",
     for i = 0 to rays-1 {
         a = i * 2*pi / rays
         polyline(color=ray, line_width=lw) {
-            (ray_in*cos(a))   (ray_in*sin(a))
-            (ray_out*cos(a))  (ray_out*sin(a)) }
+            ray_in*cos(a)   ray_in*sin(a)
+            ray_out*cos(a)  ray_out*sin(a) }
     }
 }

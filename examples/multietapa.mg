@@ -96,7 +96,7 @@ y_alta = eje_y + 2*salto
 y_sat  = eje_y + 3*salto
 
 % El eje: la linea de vista comun a los cuatro niveles.
-polyline(dash="dashdot", line_width=0.6) { eje_x eje_y  eje_x (y_sat - 0.85) }
+polyline(dash="dashdot", line_width=0.6) { eje_x eje_y  eje_x y_sat-0.85 }
 
 Satellite(scale=1.15, rotate=180, at=(eje_x, y_sat))
 Jet(scale=0.95, at=(eje_x, y_alta))
@@ -113,9 +113,9 @@ Person(scale=0.85, at=((eje_x + 1.75), (eje_y - 0.45)))
 rot_x = eje_x + 1.55
 
 text("Datos de satélite", size=10) { rot_x y_sat }
-text("Datos aéreos/nde gran altitud", size=10) { rot_x (y_alta + 0.25) }
-text("Datos aéreos/nde baja altitud", size=10) { rot_x (y_baja + 0.25) }
-text("Observaciones de campo", size=10) { (TRx - 1.9) (BRy - 0.85) }
+text("Datos aéreos/nde gran altitud", size=10) { rot_x y_alta+0.25 }
+text("Datos aéreos/nde baja altitud", size=10) { rot_x y_baja+0.25 }
+text("Observaciones de campo", size=10) { TRx-1.9 BRy-0.85 }
 
 % ===========================================================================
 %  La cota lateral: lo unico que la figura afirma del eje vertical
@@ -123,11 +123,11 @@ text("Observaciones de campo", size=10) { (TRx - 1.9) (BRy - 0.85) }
 
 cot_x = 13.30
 polyline(marker_end="arrow", line_width=0.8, marker_size=3.5) {
-    cot_x (y_sat - 0.55)   cot_x (eje_y + 0.85) }
+    cot_x y_sat-0.55   cot_x eje_y+0.85 }
 text("más área,/nmenos detalle", align="center", size=8.5, color=gray(0.40)) {
-    cot_x (y_sat + 0.95) }
+    cot_x y_sat+0.95 }
 text("menos área,/nmás detalle", align="center", size=8.5, color=gray(0.40)) {
-    cot_x (eje_y + 0.10) }
+    cot_x eje_y+0.10 }
 
 % Sin pie: el titulo lo pone la lamina. Un pie aqui competia con el rotulo
 % «Observaciones de campo», que va justo encima y tambien se lee como pie.

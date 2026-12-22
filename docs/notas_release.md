@@ -33,6 +33,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   - una `struct` con nombre de comando, que nunca se podía invocar;
   - reasignar `pi`, `true` o `false`;
   - una `world_window` invertida o de ancho o alto cero.
+- **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
+  valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
+  es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como
+  `translate x-1 0`.
 - **`-`, `'` y `` ` `` son guion, apóstrofo recto y acento grave** también en EPS, que los
   dibujaba como signo menos y comillas curvas. Para un signo menos en tu texto, escribe `−` (U+2212); los números que rotulan los ejes ya lo llevan.
 

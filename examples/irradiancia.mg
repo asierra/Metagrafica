@@ -145,9 +145,9 @@ pNt = xyz(0, 3.5, 0)
 
 font_size 12
 align "center"
-text("$dA$") { (pC[0]) (pC[1] + 0.2) }
-text("$d\Omega$", align="right") { (pD[0] - 0.05) (pD[1] + 0.05) }
-text("$\hat{n}$") { (pNt[0] - 0.30) (pNt[1] - 1.05) }
+text("$dA$") { pC[0] pC[1]+0.2 }
+text("$d\Omega$", align="right") { pD[0]-0.05 pD[1]+0.05 }
+text("$\hat{n}$") { pNt[0]-0.30 pNt[1]-1.05 }
 align "center"
 % `r` se aparta PERPENDICULARMENTE de su propia cota, en la página, así que sigue
 % puesta si se mueve la cámara.
@@ -169,7 +169,7 @@ ag  = atan2(pG1[1], pG1[0])
 if abs(atan2(pG2[1], pG2[0]) - an) < abs(ag - an) { ag = atan2(pG2[1], pG2[0]) }
 am  = (an + ag) / 2
 rl  = 1.95                                 % más cerca del arco que marca el ángulo
-text("$\phi$") { (rl*cos(am)) (rl*sin(am)) }
+text("$\phi$") { rl*cos(am) rl*sin(am) }
 
 % P se despega del parche por su propia esquina: se toma la esquina cercana ya
 % proyectada y se sigue un poco más en esa dirección.

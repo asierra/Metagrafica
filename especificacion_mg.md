@@ -116,9 +116,8 @@ TransformList ::= TransformCall TransformCall*   % composición: rotate(30) scal
 TransformCall ::= ("translate" | "rotate" | "scale" | "shear") "(" ExpressionList ")"
 PointList   ::= Subpath (";" Subpath)*        % ';' separa subtrayectos disjuntos
 Subpath     ::= (Coord Coord)+                % pares (x y)
-Coord       ::= Term                          % ¡Term, no Expression! Un '-' inicia
-                                              % coordenada (unario); +/- binario en una
-                                              % coordenada exige paréntesis: (x+0.1)
+Coord       ::= Term (("+" | "-") Term)*      % con +/- PEGADO por los dos lados: x-1.
+                                              % 'x -1' son dos Coord; 'x - 1' es error (§4)
 
 Condition   ::= Comparison (("and" | "or") Comparison)*
 Comparison  ::= Expression RelOp Expression
@@ -200,11 +199,9 @@ Los atributos de estilo se pasan como argumentos nombrados. Los argumentos posic
 
 **Subtrayectos (`;`).** Dentro del bloque de una primitiva de trazo (`polyline`, `polygon`, `bezier`, `smooth`), un `;` separa **subtrayectos disjuntos**: `polyline { a b ; c d }` dibuja dos trazos independientes con el mismo estilo, sin conectarlos —evita repetir la primitiva cuando varios trazos comparten estilo. En `polygon` cada subtrayecto se cierra y rellena por separado; para un relleno **combinado con huecos** (regla par-impar) se usa `compound` (§9.4), no `;`.
 
-**Coordenadas con expresiones.** Una coordenada del bloque puede ser una expresión, pero de nivel **`Term`** (§2): número, variable, `func(...)`, `a*b`, `a^b`, con `-` unario inicial. Como las coordenadas van **separadas por espacio**, un `-` **siempre inicia una coordenada nueva** (negada), no una resta binaria: `{ -0.2 -0.5 }` son dos puntos, no `-0.7`. Para **sumar o restar** dentro de una coordenada, se usan paréntesis: `{ (x+0.1) y }`.
+**Coordenadas con expresiones.** Una coordenada puede ser una expresión. Como las coordenadas van **separadas por espacio**, el espacio decide también qué es un `+` o un `-`: pegado por los dos lados opera (`{ x-1 y }` son dos valores); un `-` pegado solo a lo que le sigue es un signo e inicia otra coordenada (`{ -0.2 -0.5 }` son dos valores, no `-0.7`); y con espacio detrás es **error**, porque no se sabe cuál se quiso. El `+` no existe como signo, así que separado siempre es error. Entre paréntesis el espacio no separa: `{ (x - 1) y }`. Es la misma regla que distingue la llamada `f(x)` de los dos términos `f (x)`, y vale en todo sitio cuyos valores van separados por espacio, incluidas las sentencias sin paréntesis (`translate x-1 0`). *(Hasta el 2026-12-22 un `-` iniciaba siempre una coordenada, con espacio o sin él.)*
 
-> ⚠️ **Las dos reglas interactúan.** Un identificador desnudo seguido de `(` es una **llamada a función**, aun con espacio en medio: al parentizar una coordenada puedes romper la de al lado, porque `{ 1/u  (u*u-u) }` se lee `1/u(u*u-u)` — una llamada, no dos coordenadas. *Regla práctica:* en un bloque con aritmética, **o parentizas todas las coordenadas, o ninguna**; nunca dejes una coordenada que termine en identificador desnudo junto a otra que abra con `(`.
->
-> El compilador cubre las espaldas: un bloque con un número **impar** de coordenadas es **error de compilación** (`polyline recibió un número impar de coordenadas (1); van en pares x y`), y cada subtrayecto separado por `;` se valida por su cuenta. Es justo lo que delata el caso de arriba, donde las dos coordenadas colapsan en una.
+> El compilador cubre las espaldas: un bloque con un número **impar** de coordenadas es **error de compilación** (`polyline recibió un número impar de coordenadas (1); van en pares x y`), y cada subtrayecto separado por `;` se valida por su cuenta.
 
 **Argumentos de estilo comunes (todos opcionales y nombrados):**
 - `color="blue"` / `color="#4080FF"` — color de trazo

@@ -107,6 +107,8 @@ dónde se esconden los bugs. Se codifica aquí porque se repetirá en Fases 2–
    **Capa 3**, HECHA 2026-07-15: el detector de "línea rellena sin trazo" en SVG la mecaniza).
    Se destapó **revisando las tres salidas por vista**, la disciplina de la Lección 3.
 7. **En un bloque de coordenadas, `+`/`-` y el paréntesis son minas** (§4, `parseTerm`).
+   *(Ya no: la llamada se resolvió el 2026-07-24 y `+`/`-` el 2026-12-22, las dos por
+   adyacencia. Lo que sigue es el registro de entonces.)*
    Escribir fig4-5 (curvas de fórmula, no digitalizadas) pisó las dos en dos minutos:
    `u*u/2-u` se lee como **dos** coordenadas (`u*u/2` y `-u`), y al parentizar la resta,
    el vecino `1/u  (…)` pasa a leerse como **llamada a función** `u(…)`. Ambas reglas están

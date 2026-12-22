@@ -79,12 +79,11 @@ Las tres primeras son las caras.
 4. **Los comentarios empiezan con `%`.** Un `#` es un error léxico fatal. Los comentarios sí
    admiten acentos y eñes; el **código** no.
 
-5. **Dentro de un bloque `{ }` los valores se separan por espacios, sin comas,** y cada
-   coordenada es **un nombre o un número desnudo, o una expresión entre paréntesis**:
-   `{ x y (x+1) (p*p) }`. Sin el paréntesis, un `+` o un `-` parte la coordenada en dos:
-   `{ 12 y-11 }` son tres términos (`12`, `y`, `-11`), no dos. Y al revés, **no parentices un
-   nombre suelto** —`{ (x) (y) }` compila, pero es ruido y así no están escritos los ejemplos—.
-   Las llamadas a función van pegadas al paréntesis: `sqrt(x)`, nunca `sqrt (x)`.
+5. **Dentro de un bloque `{ }` el espacio separa los valores, sin comas.** Una expresión sin
+   espacios es UN valor: `{ x-1 y+h/2 }` son dos coordenadas. Con espacios dentro, va entre
+   paréntesis: `{ (x - 1) y }`. `{ x -1 }` son dos valores (`x` y `-1`), y `{ x - 1 }` es error.
+   Un nombre suelto no se parentiza. Las llamadas a función van pegadas al paréntesis:
+   `sqrt(x)`, nunca `sqrt (x)`.
 
 6. **El bloque de coordenadas abre en la MISMA línea** en que acabó la cabeza de la primitiva.
    `rectangle(fill="red") { 0 0  4 3 }` ✅; bajar la `{` al renglón siguiente es un error que
@@ -124,7 +123,7 @@ Las tres primeras son las caras.
     world_window 0 10 0 5
     retiro = 5/72*2.54 / (12 / 10)
     rectangle { 6 1  9 4 }
-    polyline(marker_end="circle", marker_size=5) { 1 2.5  (6 - retiro) 2.5 }
+    polyline(marker_end="circle", marker_size=5) { 1 2.5  6-retiro 2.5 }
     ```
 
     `marker_end_shift` es la otra vía y su unidad no es obvia: **fracción del segmento del

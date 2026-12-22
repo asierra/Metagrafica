@@ -78,7 +78,7 @@ rosa = "#ffcdcd"
     for k = 0 to (2*nl - 1) {
         a = -ampb
         if mod(k, 2) == 1 { a = ampb }
-        path b = sine(half_cycles=1, amplitude=a) { (k*hc) 0  (k*hc + hc) 0 }
+        path b = sine(half_cycles=1, amplitude=a) { k*hc 0  k*hc+hc 0 }
         bezier(&b, fill=rosa)
     }
 }
@@ -87,7 +87,7 @@ rosa = "#ffcdcd"
     for k = 0 to (2*nl - 1) {
         a = amp
         if mod(k, 2) == 1 { a = -amp }
-        path e = sine(half_cycles=1, amplitude=a) { (k*hc) 0  (k*hc + hc) 0 }
+        path e = sine(half_cycles=1, amplitude=a) { k*hc 0  k*hc+hc 0 }
         bezier(&e, fill=azul)
     }
 }
@@ -124,11 +124,11 @@ line_width 0.3
 line_width 1.1
 {
     plane3d(u=[1, 0, 0], v=[0, 0, 1])
-    sine(half_cycles=(2*nl), amplitude=(-ampb)) { 0 0  nx 0 }
+    sine(half_cycles=2*nl, amplitude=-ampb) { 0 0  nx 0 }
 }
 {
     plane3d(u=[1, 0, 0], v=[0, 1, 0])
-    sine(half_cycles=(2*nl), amplitude=amp) { 0 0  nx 0 }
+    sine(half_cycles=2*nl, amplitude=amp) { 0 0  nx 0 }
 }
 
 % --- la cota de lambda, de cresta a cresta del campo eléctrico ---
@@ -138,8 +138,8 @@ yb = amp + 0.75
 line_width 0.3
 {
     plane3d(u=[1, 0, 0], v=[0, 1, 0])
-    polyline { x1 (amp + 0.12)   x1 (yb + 0.12) }
-    polyline { x2 (amp + 0.12)   x2 (yb + 0.12) }
+    polyline { x1 amp+0.12   x1 yb+0.12 }
+    polyline { x2 amp+0.12   x2 yb+0.12 }
     polyline(marker_start="arrow", marker_end="arrow", marker_size=3.5, marker_start_orient="reverse") {
         x1 yb   x2 yb
     }
@@ -155,12 +155,12 @@ pF = xyz(nx, 0, 0)
 
 font_size 12
 align "center"
-text("$\lambda$") { (pL[0]) (pL[1] + 0.22) }
+text("$\lambda$") { pL[0] pL[1]+0.22 }
 
 align "right"
-text("$E$") { (pE[0] - 0.35) (pE[1] - 0.12) }
-text("$B$") { (pB[0] - 0.25) (pB[1] + 0.12) }
+text("$E$") { pE[0]-0.35 pE[1]-0.12 }
+text("$B$") { pB[0]-0.25 pB[1]+0.12 }
 
 align "left"
 font_size 10
-text("Dirección de/npropagación") { (pF[0] + 0.15) (pF[1] + 0.45) }
+text("Dirección de/npropagación") { pF[0]+0.15 pF[1]+0.45 }

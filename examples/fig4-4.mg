@@ -34,7 +34,7 @@ plot(x=(-0.95, 0.95), y=(-0.1, 0.85), box=(5.5, 10, 25.5, 37)) {
     for i = 0 to n-1 {                     % la curva sube hasta el techo: V=0.85 → x=±0.922
         p = -0.92 + i*(1.84/n)
         q = -0.92 + (i+1)*(1.84/n)
-        polyline { p  (p*p)   q  (q*q) }
+        polyline { p  p*p   q  q*q }
     }
     line_width 0
     polyline { a1 Ea  a2 Ea }              % nivel de energía
@@ -44,7 +44,7 @@ plot(x=(-0.95, 0.95), y=(-0.1, 0.85), box=(5.5, 10, 25.5, 37)) {
     dash "solid"
     dot(2) { a1 Ea  a2 Ea }
 
-    text("/iE") { 0.81 (Ea-0.05) }         % resta en coord → paréntesis
+    text("/iE") { 0.81 Ea-0.05 }           % resta pegada: un solo valor
     text("$x_1$", align="center") { a1 -0.18 }
     text("$x_2$", align="center") { a2 -0.18 }
 
@@ -66,7 +66,7 @@ plot(x=(0.8, 36), y=(0, btop), box=(39.8, 10, 68, 38.5)) {
     for i = 0 to n-1 {
         u = btop - i*((btop-bend)/n)
         v = btop - (i+1)*((btop-bend)/n)
-        polyline { (1/u)  u   (1/v)  v }   % la expresión va entre paréntesis; la variable, desnuda
+        polyline { 1/u  u   1/v  v }
     }
     line_width 0
     polyline { b1 Eb  36 Eb }              % nivel de energía
@@ -100,9 +100,8 @@ plot(x=(0.37, 6.3), y=(-0.5, 0.45), box=(80, 10, 108.6, 38.5)) {
     for i = 0 to n-1 {
         u = ctop - i*((ctop-cend)/n)
         v = ctop - (i+1)*((ctop-cend)/n)
-        % Una coordenada que sea un nombre o un número va desnuda; cualquier
-        % expresión, entre paréntesis (el espacio separa las coordenadas).
-        polyline { (1/u)  (u*u/2-u)   (1/v)  (v*v/2-v) }
+        % El espacio separa las coordenadas; una expresión sin espacios es una sola.
+        polyline { 1/u  u*u/2-u   1/v  v*v/2-v }
     }
     line_width 0
     polyline { c0 Ec1  6.3 Ec1 }           % niveles de energía
@@ -114,13 +113,13 @@ plot(x=(0.37, 6.3), y=(-0.5, 0.45), box=(80, 10, 108.6, 38.5)) {
     dash "solid"
     dot(2) { c0 Ec1  c1 Ec2  c2 Ec2 }
 
-    text("/iE") { 3.46 (Ec1+0.03) }
-    text(">0")  { 3.85 (Ec1+0.03) }
-    text("/iE") { 3.46 (Ec2-0.07) }
-    text("<0")  { 3.85 (Ec2-0.07) }
+    text("/iE") { 3.46 Ec1+0.03 }
+    text(">0")  { 3.85 Ec1+0.03 }
+    text("/iE") { 3.46 Ec2-0.07 }
+    text("<0")  { 3.85 Ec2-0.07 }
     % Zona apretada: los rótulos van a la derecha de su línea, como en el libro.
     % x'_1 se corre además lo justo para librar su marca (que en el original falta).
-    text("$x'_1$") { (c0+0.35) 0.2 }
+    text("$x'_1$") { c0+0.35 0.2 }
     text("$x_1$")  { c1 0.033 }
     text("$x_2$", align="center") { c2 0.033 }
 

@@ -209,7 +209,7 @@ world_window 0 10 0 5
 % marker_size (pt) -> world units
 pullback = 5/72*2.54 / (12 / 10)
 rectangle { 6 1  9 4 }
-polyline(marker_end="circle", marker_size=5) { 1 2.5  (6 - pullback) 2.5 }
+polyline(marker_end="circle", marker_size=5) { 1 2.5  6-pullback 2.5 }
 ```
 
 **`marker_start_shift` / `marker_end_shift`** is the other way, and its unit is not obvious: it is
@@ -246,7 +246,7 @@ hand.
 % the one that runs behind AND falls inside the disc; the crossings come from |P(t)|² = R².
 s  = sqrt((R*R - a*a)/(b*b - a*a))
 tc = deg(asin(s))                               % the half-angle, in degrees
-arc(a, b, from=(180+tc), to=(540-tc)) { 0 0 }   % skips the stretch t ∈ (180−tc, 180+tc)
+arc(a, b, from=180+tc, to=540-tc) { 0 0 }   % skips the stretch t ∈ (180−tc, 180+tc)
 ```
 
 The ends of the stroke land on the limb **by construction**, with nothing adjusted, because the
@@ -565,7 +565,7 @@ to trim an arc, for instance ([§4](#4-primitives))— instead of measuring them
 ```octave
 for i = 0 to n-1 {
     x = i/n
-    polyline { (x) (x*x)   ((x+1/n)) (((x+1/n))*((x+1/n))) }
+    polyline { x x*x   x+1/n (x+1/n)^2 }
 }
 
 if r > 2 and n < 100 { text("large") { 0 0 } } else { text("small") { 0 0 } }
@@ -573,12 +573,12 @@ if r > 2 and n < 100 { text("large") { 0 0 } } else { text("small") { 0 0 } }
 
 `for` accepts `step`: `for t = 0 to 1 step 0.05 { … }`.
 
-> ⚠️ **In a `{ }` block values are separated by spaces**, so a `+` or `-` inside a coordinate splits it
-> in two: `{ 12 y-11 }` is **three** terms (`12`, `y`, `-11`); what you want is `{ 12 (y-11) }`.
-> The rule: **a name or a number goes bare; anything else goes in `( )`** — `{ x y (x+1) (p*p) }`.
-> Strictly, only `+` and `-` split a coordinate (a product, a quotient, a power or a leading minus hold
-> together on their own: `x*2`, `x/n`, `x^2`, `-x`), but the examples parenthesize **every** expression
-> so there is only one rule to remember ([details](#15-common-mistakes)).
+> ⚠️ **In a `{ }` block the space separates values**, so an expression written without spaces is a
+> single value: `{ x-1 y+h/2 }` is two coordinates. With spaces inside, it goes in parentheses:
+> `{ (x - 1) (y + h/2) }`. A `-` glued only to what follows it is a sign: `{ x -1 }` is two values, `x`
+> and `-1`. And `{ x - 1 }`, with a space on both sides, is an **error**, because it doesn't say which of
+> the two you want. The same holds in statements without parentheses: `translate x-1 0`
+> ([details](#15-common-mistakes)).
 
 > ⚠️ **A function call is GLUED to its parenthesis: `f(x)`.** With a space in between —`f (x)`— the `(`
 > is a separate term, not a call; that's why in `{ x y (x+1) }` the `y` doesn't swallow the following
@@ -713,8 +713,9 @@ Statements that affect what follows in the block, in writing order:
   Frame() }
 ```
 
-Also as a per-primitive or placement argument: `polyline(transform=rotate(30)) { … }`,
-`Frame(transform=scale(2))`. (One constructor; several juxtaposed only in `repeat`.)
+Also as an argument when placing a struct: `Frame(transform=scale(2))`. (One constructor; several
+juxtaposed only in `repeat`.) Primitives don't take it: they go inside a block,
+`{ rotate 30   polyline { 0 0  1 1 } }`.
 
 > Under a `transform`, text moves its **anchor**; the glyphs are not deformed (except `rotate`, which does
 > turn them).
@@ -774,7 +775,7 @@ parentheses, both to store the curve and to draw it:
 
 ```octave
 path nodes = { 0 0 }
-for k = 1 to 6 { path nodes += { 0 0  1 (sin(k)) } }
+for k = 1 to 6 { path nodes += { 0 0  1 sin(k) } }
 path curve = smooth(&nodes)          % stores it, to combine it or fill it
 smooth(&nodes, color="blue")         % or draws it directly
 ```
@@ -803,7 +804,7 @@ doesn't cover, because its pieces must be written one by one:
 ```octave
 path w = { 0 0 }
 for k = 0 to n {
-    path w += sine(half_cycles=1, phase=90, amplitude=amp) { (k) 0  (k+1) 0 }
+    path w += sine(half_cycles=1, phase=90, amplitude=amp) { k 0  k+1 0 }
 }
 ```
 
@@ -817,10 +818,10 @@ as-is, in absolute coordinates**:
 ```octave
 A = 1   tau = 4   T = 1.5   n = 200
 
-path wave = { 0 (A) }                       % seed: the first point, literal
+path wave = { 0 A }                       % seed: the first point, literal
 for i = 1 to n {
     t = i * 10 / n
-    path wave += { (t) (A*exp(-t/tau)*cos(2*pi*t/T)) }
+    path wave += { t A*exp(-t/tau)*cos(2*pi*t/T) }
 }
 polyline(&wave)
 ```
@@ -1278,14 +1279,20 @@ plane, an orbit, a map). As soon as x and y measure different things, or their r
 two or three times, what you want is a [`plot`](#11-charts), which maps data to a box and stretches each
 axis on its own.
 
-**A coordinate `{ }` complains about an odd number, or the figure comes out distorted.** Inside a block
-values are separated by **spaces**, so a `+` or a `-` inside a coordinate splits it in two: `{ 12 y-11 }` is
-**three** terms (`12`, `y`, `-11`), not two — what you want is `{ 12 (y-11) }`. The rule: **a name or a
-number goes bare; anything else goes in `( )`** (`{ x y (x+1) (p*p) }`). Strictly, only `+` and `-` split a
-coordinate — a product, a quotient or a power hold together on their own (`x*2`, `x/n`, `x^2`) — but the
-examples parenthesize **every** expression so there is only one rule to remember. The odd count is a
-compilation error, with line and column, so at least it doesn't fail silently. And a **function call is
-glued** (`f(x)`): with a space, `f (x)`, the `(` is a separate term, not a call.
+**A `{ }` complains about a `-` with a space, or about an odd number of coordinates.** Inside a block the
+**space** separates values, and that decides what a `-` is:
+
+| you write | it is |
+|---|---|
+| `{ x-1 y }` | two values: the subtraction `x-1`, and `y` |
+| `{ x -1 }` | two values: `x` and `-1` |
+| `{ (x - 1) y }` | two values: inside parentheses the space doesn't separate |
+| `{ x - 1 y }` | **error**: it could be a subtraction or a sign |
+
+`+` works the same way, except that it doesn't exist as a sign: `{ x +1 }` is an error too. `*`, `/` and `^`
+aren't ambiguous and allow spaces. An odd number of coordinates is usually a forgotten value, or a sign where
+you wanted a subtraction. And a **function call is glued** (`f(x)`): with a space, `f (x)`, the `(` is a
+separate term, not a call.
 
 **`dot(2, &p)` doesn't compile and the error talks about an unexpected expression.** The path goes **always
 as the first argument** and the rest named after: `dot(&p, size=2)`, `marker(&p, shape="x")`,
@@ -1397,4 +1404,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 689fd1f8d0ae85ffebbd09858c78c9dccbf640cd -->
+<!-- translated-from: referencia.md @ ec826c6338d751bd2b08317e34a8b835a766077b -->

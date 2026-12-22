@@ -195,7 +195,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">orbit_km</span> = <span class="n">800</span>
 
 <span class="c">% Eje de rotación, partido para no cruzar el globo, y la flecha de giro al pie.</span>
-<span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>, <span class="a">color</span>=<span class="s">&quot;gray&quot;</span>) { <span class="n">0</span> -<span class="n">7</span>  <span class="n">0</span> (earth_y - earth_radius) }
+<span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>, <span class="a">color</span>=<span class="s">&quot;gray&quot;</span>) { <span class="n">0</span> -<span class="n">7</span>  <span class="n">0</span> earth_y-earth_radius }
 <span class="p">text</span>(<span class="s">&quot;N&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { <span class="n">0</span> <span class="n">7</span> }
 <span class="p">text</span>(<span class="s">&quot;S&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { <span class="n">0</span> -<span class="n">7.5</span> }
 <span class="a">arrow_rx</span> = <span class="n">1.25</span>
@@ -206,7 +206,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 
 <span class="c">% El globo: mapa vectorial de lib/, y el tramo de eje que asoma sobre el polo norte.</span>
 <span class="t">Mapa</span>(<span class="a">scale</span>=earth_radius, <span class="a">at</span>=(<span class="n">0</span>, earth_y), <span class="a">grid</span>=<span class="n">false</span>, <span class="a">limb</span>=<span class="n">false</span>)
-<span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>, <span class="a">color</span>=<span class="s">&quot;gray&quot;</span>) { <span class="n">0</span> (earth_y + earth_radius - <span class="n">.5</span>)  <span class="n">0</span> <span class="n">6.75</span> }
+<span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>, <span class="a">color</span>=<span class="s">&quot;gray&quot;</span>) { <span class="n">0</span> earth_y+earth_radius-<span class="n">.5</span>  <span class="n">0</span> <span class="n">6.75</span> }
 
 <span class="c">% Las dos órbitas</span>
 {
@@ -229,14 +229,14 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
   <span class="c">% (270° de barrido). `marker_at` estampa la flecha de sentido en un ángulo</span>
   <span class="c">% paramétrico —el mismo que from/to—, orientada a la tangente; 360 es el extremo</span>
   <span class="c">% derecho del eje menor, el punto más ancho, donde mejor se lee la dirección.</span>
-  <span class="p">arc</span>(axis_x, axis_y, <span class="a">from</span>=(<span class="n">180</span>+tc), <span class="a">to</span>=(<span class="n">540</span>-tc), <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>,
+  <span class="p">arc</span>(axis_x, axis_y, <span class="a">from</span>=<span class="n">180</span>+tc, <span class="a">to</span>=<span class="n">540</span>-tc, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>,
       <span class="a">marker</span>=<span class="s">&quot;arrow&quot;</span>, <span class="a">marker_at</span>=[<span class="n">360</span>], <span class="a">marker_size</span>=<span class="n">4</span>) { <span class="n">0</span> <span class="n">0</span> }
   <span class="c">% El satélite se posa sobre la órbita por su ángulo, alineado a la tangente. Va</span>
   <span class="c">% dentro del bloque para que le toque la misma matriz, así que basta el centro.</span>
   <span class="g">place</span>(Satellite, <span class="a">rx</span>=axis_x, <span class="a">ry</span>=axis_y, <span class="a">at</span>=[<span class="n">30</span>], <span class="a">scale</span>=<span class="n">0.8</span>) { <span class="n">0</span> <span class="n">0</span> }
   <span class="e">rotate</span> -<span class="n">30</span>
   <span class="c">% Segunda órbita: esconde la mitad derecha, y su flecha va en el otro extremo.</span>
-  <span class="p">arc</span>(axis_x, axis_y, <span class="a">from</span>=tc, <span class="a">to</span>=(<span class="n">360</span>-tc), <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>,
+  <span class="p">arc</span>(axis_x, axis_y, <span class="a">from</span>=tc, <span class="a">to</span>=<span class="n">360</span>-tc, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>,
       <span class="a">marker</span>=<span class="s">&quot;arrow&quot;</span>, <span class="a">marker_at</span>=[<span class="n">180</span>], <span class="a">marker_size</span>=<span class="n">4</span>) { <span class="n">0</span> <span class="n">0</span> }
   <span class="c">% Su satélite, al pie de la órbita y sobre Sudamérica. Al ser el extremo del eje</span>
   <span class="c">% mayor la tangente es horizontal, así que queda acostado: contrapunto del de</span>
@@ -411,8 +411,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% El icono apunta su antena a +y, así que para que mire a la Tierra hay que llevarla a</span>
 <span class="c">% la dirección lat+180 (el nadir visto desde allá arriba): el giro es lat+90, y sale del</span>
 <span class="c">% mismo número que puso al satélite ahí. A 45° da los 135° que se ven a ojo.</span>
-<span class="t">Satellite</span>(<span class="a">scale</span>=<span class="n">1.6</span>, <span class="a">rotate</span>=(lat + <span class="n">90</span>), <span class="a">at</span>=(sat_x, sat_y))
-<span class="p">text</span>(<span class="s">&quot;Satélite&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { (sat_x + <span class="n">1.9</span>) (sat_y - <span class="n">0.15</span>) }
+<span class="t">Satellite</span>(<span class="a">scale</span>=<span class="n">1.6</span>, <span class="a">rotate</span>=lat + <span class="n">90</span>, <span class="a">at</span>=(sat_x, sat_y))
+<span class="p">text</span>(<span class="s">&quot;Satélite&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { sat_x+<span class="n">1.9</span> sat_y-<span class="n">0.15</span> }
 
 <span class="c">% Los tres soles. Cada uno se coloca por su declinación —no por una altura medida— y el</span>
 <span class="c">% arco va del horizonte al rayo, que es justo lo que significa el ángulo de elevación.</span>
@@ -433,8 +433,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="c">% El icono dice «sol» solo, así que no lleva rótulo dentro.</span>
     <span class="t">Sun</span>(<span class="a">scale</span>=sun_r, <span class="a">at</span>=(sun_x, sy))
 
-    <span class="p">text</span>(<span class="s">&quot;<span class="x">/b</span>&quot;</span> + epoca[k], <span class="a">size</span>=<span class="n">10</span>) { (sun_x + sun_out + <span class="n">0.35</span>) (sy + <span class="n">0.28</span>) }
-    <span class="p">text</span>(<span class="s">&quot;<span class="m">$h$</span> = &quot;</span> + <span class="f">str</span>(h, <span class="n">1</span>) + <span class="s">&quot;°&quot;</span>, <span class="a">size</span>=<span class="n">8.5</span>, <span class="a">color</span>=<span class="s">&quot;gray&quot;</span>) { (sun_x + sun_out + <span class="n">0.35</span>) (sy - <span class="n">0.62</span>) }
+    <span class="p">text</span>(<span class="s">&quot;<span class="x">/b</span>&quot;</span> + epoca[k], <span class="a">size</span>=<span class="n">10</span>) { sun_x+sun_out+<span class="n">0.35</span> sy+<span class="n">0.28</span> }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$h$</span> = &quot;</span> + <span class="f">str</span>(h, <span class="n">1</span>) + <span class="s">&quot;°&quot;</span>, <span class="a">size</span>=<span class="n">8.5</span>, <span class="a">color</span>=<span class="s">&quot;gray&quot;</span>) { sun_x+sun_out+<span class="n">0.35</span> sy-<span class="n">0.62</span> }
 
     <span class="p">arc</span>(radio[k], <span class="a">from</span>=hor, <span class="a">to</span>=d, <span class="a">color</span>=<span class="f">gray</span>(<span class="n">0.35</span>), <span class="a">line_width</span>=<span class="n">0.6</span>,
         <span class="a">marker_start</span>=<span class="s">&quot;arrow&quot;</span>, <span class="a">marker_start_orient</span>=<span class="s">&quot;reverse&quot;</span>, <span class="a">marker_end</span>=<span class="s">&quot;arrow&quot;</span>, <span class="a">marker_size</span>=<span class="n">3</span>) { Px Py }
@@ -792,7 +792,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
             <span class="a">s</span> = <span class="f">sqrt</span>(E/D2)
             <span class="a">rext</span> = rfin
             <span class="k">if</span> s &lt; smax2 { <span class="a">rext</span> = re2 - <span class="f">ln</span>(<span class="n">1</span>-s)/a2 }
-            <span class="p">polyline</span> { (re2 - <span class="f">ln</span>(<span class="n">1</span>+s)/a2)  (Te+E)   rext  (Te+E) }
+            <span class="p">polyline</span> { (re2 - <span class="f">ln</span>(<span class="n">1</span>+s)/a2)  Te+E   rext  Te+E }
         }
     }
 
@@ -803,7 +803,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="c">% que es lo que distingue a un notable de la retícula.</span>
     <span class="e">line_width</span> <span class="n">0.15</span>   <span class="e">dash</span> <span class="s">&quot;dashed&quot;</span>
     <span class="g">rule</span>(<span class="a">y</span>=D1)
-    <span class="g">rule</span>(<span class="a">y</span>=(Te+D2))
+    <span class="g">rule</span>(<span class="a">y</span>=Te+D2)
     <span class="e">dash</span> <span class="s">&quot;solid&quot;</span>
 
     <span class="c">% ---- las ondas vibracionales ------------------------------------------</span>
@@ -874,7 +874,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
                 <span class="c">% El rect del fit: en x, los retornos ensanchados por los voladizos</span>
                 <span class="c">% ASIMÉTRICOS (gL interno, gR externo); en y, la energía ± una altura del</span>
                 <span class="c">% espaciamiento al nivel siguiente, que se cierra sola al apiñarse.</span>
-                <span class="g">fit</span>(<span class="t">Nivel</span>(<span class="r">&amp;w</span>), <span class="a">stretch</span>=<span class="n">true</span>) { (rm-gL) (toff+E-h)  (rp+gR) (toff+E+h) }
+                <span class="g">fit</span>(<span class="t">Nivel</span>(<span class="r">&amp;w</span>), <span class="a">stretch</span>=<span class="n">true</span>) { rm-gL toff+E-h  rp+gR toff+E+h }
 
                 <span class="a">etq</span> = <span class="f">str</span>(v)
                 <span class="k">if</span> v == <span class="n">0</span> { <span class="a">etq</span> = lab0[pozo] }         <span class="c">% default afuera, if lo ajusta</span>
@@ -884,7 +884,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
                 <span class="k">if</span> E+elab &lt; D { <span class="a">xl</span> = re - <span class="f">ln</span>(<span class="n">1</span> - <span class="f">sqrt</span>((E+elab)/D))/a }
                 <span class="k">if</span> xl &lt; rp+gR+<span class="n">0.05</span> { <span class="a">xl</span> = rp+gR+<span class="n">0.05</span> }
                 <span class="k">if</span> xl &gt; rp+gR+<span class="n">0.20</span> { <span class="a">xl</span> = rp+gR+<span class="n">0.20</span> }
-                <span class="p">text</span>(etq, <span class="a">font_size</span>=<span class="n">7</span>, <span class="a">align</span>=<span class="s">&quot;left&quot;</span>, <span class="a">valign</span>=<span class="s">&quot;middle&quot;</span>) { xl (toff+E) }
+                <span class="p">text</span>(etq, <span class="a">font_size</span>=<span class="n">7</span>, <span class="a">align</span>=<span class="s">&quot;left&quot;</span>, <span class="a">valign</span>=<span class="s">&quot;middle&quot;</span>) { xl toff+E }
             }
         }
     }
@@ -909,7 +909,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="c">% de v&#x27;=6): hace legible &quot;0 → v&#x27;≈6&quot; sin cruzar la vista a los números de la</span>
     <span class="c">% derecha. Es &quot;≈6&quot; porque Vfc=7.776 cae entre v&#x27;=6 (7.749) y v&#x27;=7 (7.934) — el</span>
     <span class="c">% nivel más cercano, el que la transición puebla sobre todo.</span>
-    <span class="p">text</span>(<span class="s">&quot;<span class="m">$v&#x27;\approx6$</span>&quot;</span>, <span class="a">font_size</span>=<span class="n">7</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>, <span class="a">valign</span>=<span class="s">&quot;middle&quot;</span>) { (re1-<span class="n">0.06</span>) Vfc }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$v&#x27;\approx6$</span>&quot;</span>, <span class="a">font_size</span>=<span class="n">7</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>, <span class="a">valign</span>=<span class="s">&quot;middle&quot;</span>) { re1-<span class="n">0.06</span> Vfc }
 
     <span class="g">xaxis</span>(<span class="a">from</span>=<span class="n">0.66</span>, <span class="a">to</span>=rfin, <span class="a">label</span>=<span class="s">&quot;distancia internuclear  <span class="m">$r$</span>&quot;</span>, <span class="a">ticks</span>=<span class="s">&quot;none&quot;</span>,
     <span class="a">tick_labels</span>=<span class="n">false</span>, <span class="a">label_at</span>=<span class="s">&quot;center&quot;</span>)
@@ -1043,7 +1043,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="a">xv</span> = xmin + i*hv
     <span class="a">Vv</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xv-xm)/wr)^qr))
     <span class="k">if</span> xv &lt; xm { <span class="a">Vv</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xv)/wl)^pl)) }
-    <span class="k">path</span> curvaV += { <span class="n">0</span> <span class="n">0</span>  hv (Vv-Vprev) }
+    <span class="k">path</span> curvaV += { <span class="n">0</span> <span class="n">0</span>  hv Vv-Vprev }
     <span class="a">Vprev</span> = Vv
 }
 
@@ -1051,8 +1051,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="e">line_width</span> <span class="n">0</span>
 <span class="p">polyline</span> { xmin Ea  xmax Ea }
 <span class="p">polyline</span> { xmin Vl  xmax Vl }
-<span class="p">polyline</span> { (x0-<span class="n">0.05</span>) Eb  xmax Eb }
-<span class="p">polyline</span> { (x1-<span class="n">0.05</span>) Ec  xmax Ec }
+<span class="p">polyline</span> { x0-<span class="n">0.05</span> Eb  xmax Eb }
+<span class="p">polyline</span> { x1-<span class="n">0.05</span> Ec  xmax Ec }
 <span class="p">polyline</span> { xmin <span class="n">3.2</span>  xmax <span class="n">3.2</span> }
 <span class="c">% bases de las tres funciones de onda</span>
 <span class="a">ba</span> = <span class="n">2</span>        <span class="a">bb</span> = -<span class="n">0.5</span>     <span class="a">bc</span> = -<span class="n">3</span>
@@ -1118,7 +1118,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
                 <span class="a">amp</span> = (ecur-epre)/<span class="n">2</span>
                 <span class="a">ph</span> = <span class="n">270</span>
                 <span class="k">if</span> amp &lt; <span class="n">0</span> { <span class="a">amp</span> = <span class="n">0</span> - amp   <span class="a">ph</span> = <span class="n">90</span> }
-                <span class="k">path</span> w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=ph, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  (x-xpre) <span class="n">0</span> }
+                <span class="k">path</span> w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=ph, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  x-xpre <span class="n">0</span> }
             }
             <span class="k">if</span> kk == <span class="n">0</span> { <span class="a">gx0</span> = x   <span class="a">gy0</span> = ecur }
             <span class="a">gx1</span> = x   <span class="a">gy1</span> = ecur
@@ -1158,7 +1158,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
                 u3 (yb + yg*<span class="f">exp</span>(<span class="n">0</span>-<span class="n">3</span>*L/(<span class="n">6</span>*dd)))
                 u2 (yb + yg*<span class="f">exp</span>(<span class="n">0</span>-<span class="n">2</span>*L/(<span class="n">6</span>*dd)))
                 u1 (yb + yg*<span class="f">exp</span>(<span class="n">0</span>-L/(<span class="n">6</span>*dd)))
-                xg (yb + yg)
+                xg yb+yg
             }
         }
     }
@@ -1169,21 +1169,21 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% su rótulo la sigue.</span>
 <span class="e">font</span> <span class="s">&quot;Times-Roman&quot;</span>
 <span class="a">xlab</span> = xmax + <span class="n">0.1</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_a$</span>&quot;</span>) { xlab (Ea-<span class="n">0.1</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$V_-$</span>&quot;</span>) { xlab (Vl-<span class="n">0.1</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_b$</span>&quot;</span>) { xlab (Eb-<span class="n">0.1</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$V_+$</span>&quot;</span>) { xlab (Vr-<span class="n">0.3</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_c$</span>&quot;</span>) { xlab (Ec-<span class="n">0.1</span>) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_a$</span>&quot;</span>) { xlab Ea-<span class="n">0.1</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$V_-$</span>&quot;</span>) { xlab Vl-<span class="n">0.1</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_b$</span>&quot;</span>) { xlab Eb-<span class="n">0.1</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$V_+$</span>&quot;</span>) { xlab Vr-<span class="n">0.3</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_c$</span>&quot;</span>) { xlab Ec-<span class="n">0.1</span> }
 <span class="c">% Las ψ van al margen, a la altura de su base: con la envolvente WKB las ondas</span>
 <span class="c">% llenan su banda de lado a lado y ya no queda hueco interior donde ponerlas.</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_a$</span>&quot;</span>) { xlab (ba-<span class="n">0.1</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_b$</span>&quot;</span>) { xlab (bb-<span class="n">0.1</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_c$</span>&quot;</span>) { xlab (bc-<span class="n">0.1</span>) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_a$</span>&quot;</span>) { xlab ba-<span class="n">0.1</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_b$</span>&quot;</span>) { xlab bb-<span class="n">0.1</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_c$</span>&quot;</span>) { xlab bc-<span class="n">0.1</span> }
 <span class="p">text</span>(<span class="s">&quot;<span class="m">$V(x)$</span>&quot;</span>) { -<span class="n">0.09</span> <span class="n">4</span> }
 <span class="a">ylab</span> = <span class="n">2.96</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_0$</span>&quot;</span>) { (x0+<span class="n">0.06</span>) ylab }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_1$</span>&quot;</span>) { (x1+<span class="n">0.07</span>) ylab }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_2$</span>&quot;</span>) { (x2+<span class="n">0.05</span>) ylab }</pre></details>
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_0$</span>&quot;</span>) { x0+<span class="n">0.06</span> ylab }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_1$</span>&quot;</span>) { x1+<span class="n">0.07</span> ylab }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_2$</span>&quot;</span>) { x2+<span class="n">0.05</span> ylab }</pre></details>
         </div>
       </article>
     </div>
@@ -1485,7 +1485,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> (<span class="n">2</span>*nl - <span class="n">1</span>) {
         <span class="a">a</span> = -ampb
         <span class="k">if</span> <span class="f">mod</span>(k, <span class="n">2</span>) == <span class="n">1</span> { <span class="a">a</span> = ampb }
-        <span class="k">path</span> <span class="a">b</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=a) { (k*hc) <span class="n">0</span>  (k*hc + hc) <span class="n">0</span> }
+        <span class="k">path</span> <span class="a">b</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=a) { k*hc <span class="n">0</span>  k*hc+hc <span class="n">0</span> }
         <span class="p">bezier</span>(<span class="r">&amp;b</span>, <span class="a">fill</span>=rosa)
     }
 }
@@ -1494,7 +1494,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> (<span class="n">2</span>*nl - <span class="n">1</span>) {
         <span class="a">a</span> = amp
         <span class="k">if</span> <span class="f">mod</span>(k, <span class="n">2</span>) == <span class="n">1</span> { <span class="a">a</span> = -amp }
-        <span class="k">path</span> <span class="a">e</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=a) { (k*hc) <span class="n">0</span>  (k*hc + hc) <span class="n">0</span> }
+        <span class="k">path</span> <span class="a">e</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=a) { k*hc <span class="n">0</span>  k*hc+hc <span class="n">0</span> }
         <span class="p">bezier</span>(<span class="r">&amp;e</span>, <span class="a">fill</span>=azul)
     }
 }
@@ -1531,11 +1531,11 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="e">line_width</span> <span class="n">1.1</span>
 {
     <span class="g">plane3d</span>(<span class="a">u</span>=[<span class="n">1</span>, <span class="n">0</span>, <span class="n">0</span>], <span class="a">v</span>=[<span class="n">0</span>, <span class="n">0</span>, <span class="n">1</span>])
-    <span class="p">sine</span>(<span class="a">half_cycles</span>=(<span class="n">2</span>*nl), <span class="a">amplitude</span>=(-ampb)) { <span class="n">0</span> <span class="n">0</span>  nx <span class="n">0</span> }
+    <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">2</span>*nl, <span class="a">amplitude</span>=-ampb) { <span class="n">0</span> <span class="n">0</span>  nx <span class="n">0</span> }
 }
 {
     <span class="g">plane3d</span>(<span class="a">u</span>=[<span class="n">1</span>, <span class="n">0</span>, <span class="n">0</span>], <span class="a">v</span>=[<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>])
-    <span class="p">sine</span>(<span class="a">half_cycles</span>=(<span class="n">2</span>*nl), <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  nx <span class="n">0</span> }
+    <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">2</span>*nl, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  nx <span class="n">0</span> }
 }
 
 <span class="c">% --- la cota de lambda, de cresta a cresta del campo eléctrico ---</span>
@@ -1545,8 +1545,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="e">line_width</span> <span class="n">0.3</span>
 {
     <span class="g">plane3d</span>(<span class="a">u</span>=[<span class="n">1</span>, <span class="n">0</span>, <span class="n">0</span>], <span class="a">v</span>=[<span class="n">0</span>, <span class="n">1</span>, <span class="n">0</span>])
-    <span class="p">polyline</span> { x1 (amp + <span class="n">0.12</span>)   x1 (yb + <span class="n">0.12</span>) }
-    <span class="p">polyline</span> { x2 (amp + <span class="n">0.12</span>)   x2 (yb + <span class="n">0.12</span>) }
+    <span class="p">polyline</span> { x1 amp+<span class="n">0.12</span>   x1 yb+<span class="n">0.12</span> }
+    <span class="p">polyline</span> { x2 amp+<span class="n">0.12</span>   x2 yb+<span class="n">0.12</span> }
     <span class="p">polyline</span>(<span class="a">marker_start</span>=<span class="s">&quot;arrow&quot;</span>, <span class="a">marker_end</span>=<span class="s">&quot;arrow&quot;</span>, <span class="a">marker_size</span>=<span class="n">3.5</span>, <span class="a">marker_start_orient</span>=<span class="s">&quot;reverse&quot;</span>) {
         x1 yb   x2 yb
     }
@@ -1562,15 +1562,15 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 
 <span class="e">font_size</span> <span class="n">12</span>
 <span class="e">align</span> <span class="s">&quot;center&quot;</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\lambda$</span>&quot;</span>) { (pL[<span class="n">0</span>]) (pL[<span class="n">1</span>] + <span class="n">0.22</span>) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\lambda$</span>&quot;</span>) { pL[<span class="n">0</span>] pL[<span class="n">1</span>]+<span class="n">0.22</span> }
 
 <span class="e">align</span> <span class="s">&quot;right&quot;</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$E$</span>&quot;</span>) { (pE[<span class="n">0</span>] - <span class="n">0.35</span>) (pE[<span class="n">1</span>] - <span class="n">0.12</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$B$</span>&quot;</span>) { (pB[<span class="n">0</span>] - <span class="n">0.25</span>) (pB[<span class="n">1</span>] + <span class="n">0.12</span>) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$E$</span>&quot;</span>) { pE[<span class="n">0</span>]-<span class="n">0.35</span> pE[<span class="n">1</span>]-<span class="n">0.12</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$B$</span>&quot;</span>) { pB[<span class="n">0</span>]-<span class="n">0.25</span> pB[<span class="n">1</span>]+<span class="n">0.12</span> }
 
 <span class="e">align</span> <span class="s">&quot;left&quot;</span>
 <span class="e">font_size</span> <span class="n">10</span>
-<span class="p">text</span>(<span class="s">&quot;Dirección de<span class="x">/n</span>propagación&quot;</span>) { (pF[<span class="n">0</span>] + <span class="n">0.15</span>) (pF[<span class="n">1</span>] + <span class="n">0.45</span>) }</pre></details>
+<span class="p">text</span>(<span class="s">&quot;Dirección de<span class="x">/n</span>propagación&quot;</span>) { pF[<span class="n">0</span>]+<span class="n">0.15</span> pF[<span class="n">1</span>]+<span class="n">0.45</span> }</pre></details>
         </div>
       </article>
       <article class="tarjeta">
@@ -1728,9 +1728,9 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 
 <span class="e">font_size</span> <span class="n">12</span>
 <span class="e">align</span> <span class="s">&quot;center&quot;</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$dA$</span>&quot;</span>) { (pC[<span class="n">0</span>]) (pC[<span class="n">1</span>] + <span class="n">0.2</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$d\Omega$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>) { (pD[<span class="n">0</span>] - <span class="n">0.05</span>) (pD[<span class="n">1</span>] + <span class="n">0.05</span>) }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\hat{n}$</span>&quot;</span>) { (pNt[<span class="n">0</span>] - <span class="n">0.30</span>) (pNt[<span class="n">1</span>] - <span class="n">1.05</span>) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$dA$</span>&quot;</span>) { pC[<span class="n">0</span>] pC[<span class="n">1</span>]+<span class="n">0.2</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$d\Omega$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;right&quot;</span>) { pD[<span class="n">0</span>]-<span class="n">0.05</span> pD[<span class="n">1</span>]+<span class="n">0.05</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\hat{n}$</span>&quot;</span>) { pNt[<span class="n">0</span>]-<span class="n">0.30</span> pNt[<span class="n">1</span>]-<span class="n">1.05</span> }
 <span class="e">align</span> <span class="s">&quot;center&quot;</span>
 <span class="c">% `r` se aparta PERPENDICULARMENTE de su propia cota, en la página, así que sigue</span>
 <span class="c">% puesta si se mueve la cámara.</span>
@@ -1752,7 +1752,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="k">if</span> <span class="f">abs</span>(<span class="f">atan2</span>(pG2[<span class="n">1</span>], pG2[<span class="n">0</span>]) - an) &lt; <span class="f">abs</span>(ag - an) { <span class="a">ag</span> = <span class="f">atan2</span>(pG2[<span class="n">1</span>], pG2[<span class="n">0</span>]) }
 <span class="a">am</span>  = (an + ag) / <span class="n">2</span>
 <span class="a">rl</span>  = <span class="n">1.95</span>                                 <span class="c">% más cerca del arco que marca el ángulo</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\phi$</span>&quot;</span>) { (rl*<span class="f">cos</span>(am)) (rl*<span class="f">sin</span>(am)) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\phi$</span>&quot;</span>) { rl*<span class="f">cos</span>(am) rl*<span class="f">sin</span>(am) }
 
 <span class="c">% P se despega del parche por su propia esquina: se toma la esquina cercana ya</span>
 <span class="c">% proyectada y se sigue un poco más en esa dirección.</span>
@@ -1917,9 +1917,9 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">imp0</span> = <span class="f">xyz</span>(-<span class="n">6.30</span>, <span class="n">0</span>, <span class="n">0</span>)
 <span class="a">imp1</span> = <span class="f">xyz</span>(-<span class="n">6.30</span>, <span class="n">1.0</span>*exy, <span class="n">1.0</span>*exz)
 <span class="e">line_width</span> <span class="n">0.5</span>
-<span class="p">polyline</span> { (imp0[<span class="n">0</span>]) (imp0[<span class="n">1</span>])   (imp1[<span class="n">0</span>]) (imp1[<span class="n">1</span>]) }
-<span class="p">polyline</span> { (imp0[<span class="n">0</span>]-<span class="n">0.20</span>) (imp0[<span class="n">1</span>])   (imp0[<span class="n">0</span>]+<span class="n">0.20</span>) (imp0[<span class="n">1</span>]) }
-<span class="p">polyline</span> { (imp1[<span class="n">0</span>]-<span class="n">0.20</span>) (imp1[<span class="n">1</span>])   (imp1[<span class="n">0</span>]+<span class="n">0.20</span>) (imp1[<span class="n">1</span>]) }
+<span class="p">polyline</span> { imp0[<span class="n">0</span>] imp0[<span class="n">1</span>]   imp1[<span class="n">0</span>] imp1[<span class="n">1</span>] }
+<span class="p">polyline</span> { imp0[<span class="n">0</span>]-<span class="n">0.20</span> imp0[<span class="n">1</span>]   imp0[<span class="n">0</span>]+<span class="n">0.20</span> imp0[<span class="n">1</span>] }
+<span class="p">polyline</span> { imp1[<span class="n">0</span>]-<span class="n">0.20</span> imp1[<span class="n">1</span>]   imp1[<span class="n">0</span>]+<span class="n">0.20</span> imp1[<span class="n">1</span>] }
 
 <span class="c">% --- la triada de ejes ---</span>
 <span class="c">% Tres segmentos y tres rótulos: la forma mínima de una jaula de ejes, que es toda</span>
@@ -2008,7 +2008,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">hTh</span> = <span class="f">sqrt</span>(pTh[<span class="n">0</span>]*pTh[<span class="n">0</span>] + pTh[<span class="n">1</span>]*pTh[<span class="n">1</span>])
 <span class="p">text</span>(<span class="s">&quot;<span class="m">$\theta$</span>&quot;</span>) { (pTh[<span class="n">0</span>] + <span class="n">0.44</span>*pTh[<span class="n">0</span>]/hTh) (pTh[<span class="n">1</span>] + <span class="n">0.44</span>*pTh[<span class="n">1</span>]/hTh - <span class="n">0.12</span>) }
 <span class="a">amf</span> = (<span class="f">atan2</span>(pX[<span class="n">1</span>], pX[<span class="n">0</span>]) + <span class="f">atan2</span>(pQ[<span class="n">1</span>], pQ[<span class="n">0</span>])) / <span class="n">2</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\phi$</span>&quot;</span>) { (<span class="n">1.68</span>*<span class="f">cos</span>(amf)) (<span class="n">1.68</span>*<span class="f">sin</span>(amf)) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\phi$</span>&quot;</span>) { <span class="n">1.68</span>*<span class="f">cos</span>(amf) <span class="n">1.68</span>*<span class="f">sin</span>(amf) }
 
 <span class="c">% Los ejes se rotulan un poco más allá de su punta, en la misma dirección.</span>
 <span class="a">pEz</span> = <span class="f">xyz</span>(<span class="n">3.6</span>*ezx, <span class="n">3.6</span>*ezy, <span class="n">3.6</span>*ezz)
@@ -2032,7 +2032,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% no tiene un punto propio donde ponerle el nombre.</span>
 <span class="e">align</span> <span class="s">&quot;right&quot;</span>
 <span class="p">text</span>(<span class="s">&quot;<span class="m">$A$</span>&quot;</span>) { -<span class="n">0.42</span> -<span class="n">1.02</span> }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$b$</span>&quot;</span>) { (imp0[<span class="n">0</span>] - <span class="n">0.32</span>) ((imp0[<span class="n">1</span>] + imp1[<span class="n">1</span>])/<span class="n">2</span> - <span class="n">0.16</span>) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$b$</span>&quot;</span>) { imp0[<span class="n">0</span>]-<span class="n">0.32</span> ((imp0[<span class="n">1</span>] + imp1[<span class="n">1</span>])/<span class="n">2</span> - <span class="n">0.16</span>) }
 <span class="e">line_width</span> <span class="n">0.4</span>
 <span class="f">smooth</span> { <span class="n">0.55</span> -<span class="n">1.52</span>   <span class="n">0.30</span> -<span class="n">1.22</span>   -<span class="n">0.02</span> -<span class="n">0.82</span> }
 <span class="e">align</span> <span class="s">&quot;left&quot;</span>
@@ -2044,7 +2044,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="p">text</span>(<span class="s">&quot;haz incidente&quot;</span>) { -<span class="n">4.95</span> <span class="n">2.85</span> }
 <span class="a">pD</span> = <span class="f">xyz</span>(cx + Ld*nx, cy + Ld*ny, cz + Ld*nz)
 <span class="e">align</span> <span class="s">&quot;left&quot;</span>
-<span class="p">text</span>(<span class="s">&quot;detector&quot;</span>) { (pD[<span class="n">0</span>] - <span class="n">0.38</span>) (pD[<span class="n">1</span>] - <span class="n">1.58</span>) }</pre></details>
+<span class="p">text</span>(<span class="s">&quot;detector&quot;</span>) { pD[<span class="n">0</span>]-<span class="n">0.38</span> pD[<span class="n">1</span>]-<span class="n">1.58</span> }</pre></details>
         </div>
       </article>
     </div>
@@ -2576,7 +2576,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> n-<span class="n">1</span> {                     <span class="c">% la curva sube hasta el techo: V=0.85 → x=±0.922</span>
         <span class="a">p</span> = -<span class="n">0.92</span> + i*(<span class="n">1.84</span>/n)
         <span class="a">q</span> = -<span class="n">0.92</span> + (i+<span class="n">1</span>)*(<span class="n">1.84</span>/n)
-        <span class="p">polyline</span> { p  (p*p)   q  (q*q) }
+        <span class="p">polyline</span> { p  p*p   q  q*q }
     }
     <span class="e">line_width</span> <span class="n">0</span>
     <span class="p">polyline</span> { a1 Ea  a2 Ea }              <span class="c">% nivel de energía</span>
@@ -2586,7 +2586,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="e">dash</span> <span class="s">&quot;solid&quot;</span>
     <span class="p">dot</span>(<span class="n">2</span>) { a1 Ea  a2 Ea }
 
-    <span class="p">text</span>(<span class="s">&quot;<span class="x">/i</span>E&quot;</span>) { <span class="n">0.81</span> (Ea-<span class="n">0.05</span>) }         <span class="c">% resta en coord → paréntesis</span>
+    <span class="p">text</span>(<span class="s">&quot;<span class="x">/i</span>E&quot;</span>) { <span class="n">0.81</span> Ea-<span class="n">0.05</span> }           <span class="c">% resta pegada: un solo valor</span>
     <span class="p">text</span>(<span class="s">&quot;<span class="m">$x_1$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { a1 -<span class="n">0.18</span> }
     <span class="p">text</span>(<span class="s">&quot;<span class="m">$x_2$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { a2 -<span class="n">0.18</span> }
 
@@ -2608,7 +2608,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> n-<span class="n">1</span> {
         <span class="a">u</span> = btop - i*((btop-bend)/n)
         <span class="a">v</span> = btop - (i+<span class="n">1</span>)*((btop-bend)/n)
-        <span class="p">polyline</span> { (<span class="n">1</span>/u)  u   (<span class="n">1</span>/v)  v }   <span class="c">% la expresión va entre paréntesis; la variable, desnuda</span>
+        <span class="p">polyline</span> { <span class="n">1</span>/u  u   <span class="n">1</span>/v  v }
     }
     <span class="e">line_width</span> <span class="n">0</span>
     <span class="p">polyline</span> { b1 Eb  <span class="n">36</span> Eb }              <span class="c">% nivel de energía</span>
@@ -2642,9 +2642,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> n-<span class="n">1</span> {
         <span class="a">u</span> = ctop - i*((ctop-cend)/n)
         <span class="a">v</span> = ctop - (i+<span class="n">1</span>)*((ctop-cend)/n)
-        <span class="c">% Una coordenada que sea un nombre o un número va desnuda; cualquier</span>
-        <span class="c">% expresión, entre paréntesis (el espacio separa las coordenadas).</span>
-        <span class="p">polyline</span> { (<span class="n">1</span>/u)  (u*u/<span class="n">2</span>-u)   (<span class="n">1</span>/v)  (v*v/<span class="n">2</span>-v) }
+        <span class="c">% El espacio separa las coordenadas; una expresión sin espacios es una sola.</span>
+        <span class="p">polyline</span> { <span class="n">1</span>/u  u*u/<span class="n">2</span>-u   <span class="n">1</span>/v  v*v/<span class="n">2</span>-v }
     }
     <span class="e">line_width</span> <span class="n">0</span>
     <span class="p">polyline</span> { c0 Ec1  <span class="n">6.3</span> Ec1 }           <span class="c">% niveles de energía</span>
@@ -2656,13 +2655,13 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="e">dash</span> <span class="s">&quot;solid&quot;</span>
     <span class="p">dot</span>(<span class="n">2</span>) { c0 Ec1  c1 Ec2  c2 Ec2 }
 
-    <span class="p">text</span>(<span class="s">&quot;<span class="x">/i</span>E&quot;</span>) { <span class="n">3.46</span> (Ec1+<span class="n">0.03</span>) }
-    <span class="p">text</span>(<span class="s">&quot;&gt;0&quot;</span>)  { <span class="n">3.85</span> (Ec1+<span class="n">0.03</span>) }
-    <span class="p">text</span>(<span class="s">&quot;<span class="x">/i</span>E&quot;</span>) { <span class="n">3.46</span> (Ec2-<span class="n">0.07</span>) }
-    <span class="p">text</span>(<span class="s">&quot;&lt;0&quot;</span>)  { <span class="n">3.85</span> (Ec2-<span class="n">0.07</span>) }
+    <span class="p">text</span>(<span class="s">&quot;<span class="x">/i</span>E&quot;</span>) { <span class="n">3.46</span> Ec1+<span class="n">0.03</span> }
+    <span class="p">text</span>(<span class="s">&quot;&gt;0&quot;</span>)  { <span class="n">3.85</span> Ec1+<span class="n">0.03</span> }
+    <span class="p">text</span>(<span class="s">&quot;<span class="x">/i</span>E&quot;</span>) { <span class="n">3.46</span> Ec2-<span class="n">0.07</span> }
+    <span class="p">text</span>(<span class="s">&quot;&lt;0&quot;</span>)  { <span class="n">3.85</span> Ec2-<span class="n">0.07</span> }
     <span class="c">% Zona apretada: los rótulos van a la derecha de su línea, como en el libro.</span>
     <span class="c">% x&#x27;_1 se corre además lo justo para librar su marca (que en el original falta).</span>
-    <span class="p">text</span>(<span class="s">&quot;<span class="m">$x&#x27;_1$</span>&quot;</span>) { (c0+<span class="n">0.35</span>) <span class="n">0.2</span> }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$x&#x27;_1$</span>&quot;</span>) { c0+<span class="n">0.35</span> <span class="n">0.2</span> }
     <span class="p">text</span>(<span class="s">&quot;<span class="m">$x_1$</span>&quot;</span>)  { c1 <span class="n">0.033</span> }
     <span class="p">text</span>(<span class="s">&quot;<span class="m">$x_2$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { c2 <span class="n">0.033</span> }
 
@@ -3400,7 +3399,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">y_sat</span>  = eje_y + <span class="n">3</span>*salto
 
 <span class="c">% El eje: la linea de vista comun a los cuatro niveles.</span>
-<span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashdot&quot;</span>, <span class="a">line_width</span>=<span class="n">0.6</span>) { eje_x eje_y  eje_x (y_sat - <span class="n">0.85</span>) }
+<span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashdot&quot;</span>, <span class="a">line_width</span>=<span class="n">0.6</span>) { eje_x eje_y  eje_x y_sat-<span class="n">0.85</span> }
 
 <span class="t">Satellite</span>(<span class="a">scale</span>=<span class="n">1.15</span>, <span class="a">rotate</span>=<span class="n">180</span>, <span class="a">at</span>=(eje_x, y_sat))
 <span class="t">Jet</span>(<span class="a">scale</span>=<span class="n">0.95</span>, <span class="a">at</span>=(eje_x, y_alta))
@@ -3417,9 +3416,9 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">rot_x</span> = eje_x + <span class="n">1.55</span>
 
 <span class="p">text</span>(<span class="s">&quot;Datos de satélite&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { rot_x y_sat }
-<span class="p">text</span>(<span class="s">&quot;Datos aéreos<span class="x">/n</span>de gran altitud&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { rot_x (y_alta + <span class="n">0.25</span>) }
-<span class="p">text</span>(<span class="s">&quot;Datos aéreos<span class="x">/n</span>de baja altitud&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { rot_x (y_baja + <span class="n">0.25</span>) }
-<span class="p">text</span>(<span class="s">&quot;Observaciones de campo&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { (TRx - <span class="n">1.9</span>) (BRy - <span class="n">0.85</span>) }
+<span class="p">text</span>(<span class="s">&quot;Datos aéreos<span class="x">/n</span>de gran altitud&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { rot_x y_alta+<span class="n">0.25</span> }
+<span class="p">text</span>(<span class="s">&quot;Datos aéreos<span class="x">/n</span>de baja altitud&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { rot_x y_baja+<span class="n">0.25</span> }
+<span class="p">text</span>(<span class="s">&quot;Observaciones de campo&quot;</span>, <span class="a">size</span>=<span class="n">10</span>) { TRx-<span class="n">1.9</span> BRy-<span class="n">0.85</span> }
 
 <span class="c">% ===========================================================================</span>
 <span class="c">%  La cota lateral: lo unico que la figura afirma del eje vertical</span>
@@ -3427,11 +3426,11 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 
 <span class="a">cot_x</span> = <span class="n">13.30</span>
 <span class="p">polyline</span>(<span class="a">marker_end</span>=<span class="s">&quot;arrow&quot;</span>, <span class="a">line_width</span>=<span class="n">0.8</span>, <span class="a">marker_size</span>=<span class="n">3.5</span>) {
-    cot_x (y_sat - <span class="n">0.55</span>)   cot_x (eje_y + <span class="n">0.85</span>) }
+    cot_x y_sat-<span class="n">0.55</span>   cot_x eje_y+<span class="n">0.85</span> }
 <span class="p">text</span>(<span class="s">&quot;más área,<span class="x">/n</span>menos detalle&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>, <span class="a">size</span>=<span class="n">8.5</span>, <span class="a">color</span>=<span class="f">gray</span>(<span class="n">0.40</span>)) {
-    cot_x (y_sat + <span class="n">0.95</span>) }
+    cot_x y_sat+<span class="n">0.95</span> }
 <span class="p">text</span>(<span class="s">&quot;menos área,<span class="x">/n</span>más detalle&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>, <span class="a">size</span>=<span class="n">8.5</span>, <span class="a">color</span>=<span class="f">gray</span>(<span class="n">0.40</span>)) {
-    cot_x (eje_y + <span class="n">0.10</span>) }
+    cot_x eje_y+<span class="n">0.10</span> }
 
 <span class="c">% Sin pie: el titulo lo pone la lamina. Un pie aqui competia con el rotulo</span>
 <span class="c">% «Observaciones de campo», que va justo encima y tambien se lee como pie.</span></pre></details>
@@ -3888,7 +3887,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 
 <span class="a">yp</span> = -<span class="n">0.05</span>                                   <span class="c">% base de la fila de patterns (empujada abajo)</span>
 <span class="e">font_size</span> <span class="n">9</span>
-<span class="p">text</span>(<span class="s">&quot;For patterns: hatch, hatchback, crosshatch, hatch_gap, hatch_angle&quot;</span>) { <span class="n">0</span> (yp+<span class="n">0.13</span>) }
+<span class="p">text</span>(<span class="s">&quot;For patterns: hatch, hatchback, crosshatch, hatch_gap, hatch_angle&quot;</span>) { <span class="n">0</span> yp+<span class="n">0.13</span> }
 
 <span class="e">line_width</span> <span class="n">0.2</span>
 
@@ -3901,8 +3900,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="e">font_size</span> <span class="n">6</span>
 <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">3</span> {
     <span class="a">x</span> = i * <span class="n">0.25</span>
-    <span class="p">rectangle</span>(<span class="a">hatch</span>=styles[i], <span class="a">hatch_gap</span>=<span class="n">4</span>, <span class="a">hatch_angle</span>=angles[i]) { x yp  (x+<span class="n">0.13</span>) (yp+<span class="n">0.1</span>) }
-    <span class="p">text</span>(labels[i], <span class="a">font_size</span>=<span class="n">6</span>) { x (yp-<span class="n">0.055</span>) }
+    <span class="p">rectangle</span>(<span class="a">hatch</span>=styles[i], <span class="a">hatch_gap</span>=<span class="n">4</span>, <span class="a">hatch_angle</span>=angles[i]) { x yp  x+<span class="n">0.13</span> yp+<span class="n">0.1</span> }
+    <span class="p">text</span>(labels[i], <span class="a">font_size</span>=<span class="n">6</span>) { x yp-<span class="n">0.055</span> }
 }
 
 <span class="c">% --- Grises con gray(x), de 0 (negro) a 1 (blanco) ---</span>
@@ -3911,12 +3910,12 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 
 <span class="a">yg</span> = <span class="n">0.25</span>                                    <span class="c">% base de la fila de grises (empujada abajo)</span>
 <span class="e">font_size</span> <span class="n">9</span>
-<span class="p">text</span>(<span class="s">&quot;For grays use gray(0.0) to gray(1.0)&quot;</span>)  { <span class="n">0</span> (yg+<span class="n">0.13</span>) }
+<span class="p">text</span>(<span class="s">&quot;For grays use gray(0.0) to gray(1.0)&quot;</span>)  { <span class="n">0</span> yg+<span class="n">0.13</span> }
 <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">8</span> {
     <span class="a">x</span> = i * <span class="n">0.1</span>
-    <span class="p">rectangle</span>(<span class="a">fill</span> = <span class="f">gray</span>(i*<span class="n">0.1</span>)) { x yg  (x+<span class="n">0.1</span>) (yg+<span class="n">0.1</span>) }   <span class="c">% gray(0.1)..gray(0.9)</span>
+    <span class="p">rectangle</span>(<span class="a">fill</span> = <span class="f">gray</span>(i*<span class="n">0.1</span>)) { x yg  x+<span class="n">0.1</span> yg+<span class="n">0.1</span> }       <span class="c">% gray(0.1)..gray(0.9)</span>
 }
-<span class="p">rectangle</span>(<span class="a">fill</span>=<span class="s">&quot;white&quot;</span>, <span class="a">color</span>=<span class="f">gray</span>(<span class="n">0</span>)) { <span class="n">.9</span> yg  <span class="n">1</span> (yg+<span class="n">0.1</span>) }       <span class="c">% blanco, contorneado en negro</span>
+<span class="p">rectangle</span>(<span class="a">fill</span>=<span class="s">&quot;white&quot;</span>, <span class="a">color</span>=<span class="f">gray</span>(<span class="n">0</span>)) { <span class="n">.9</span> yg  <span class="n">1</span> yg+<span class="n">0.1</span> }         <span class="c">% blanco, contorneado en negro</span>
 
 <span class="c">% --- Colores con nombre; el contorno se pide con color= ---</span>
 <span class="c">% Los colores son una lista; el índice da la posición.</span>
@@ -3929,12 +3928,12 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="a">x</span> = i * <span class="n">0.1</span>
     <span class="c">% el blanco (i=8) se contornea para que se vea sobre el fondo</span>
     <span class="k">if</span> i == <span class="n">8</span> { 
-        <span class="p">rectangle</span>(<span class="a">fill</span>=<span class="s">&quot;white&quot;</span>, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>) { x y  (x+<span class="n">0.1</span>) (y+<span class="n">0.1</span>) }
-        <span class="p">text</span>(<span class="s">&quot;white&quot;</span>) { <span class="n">0.8</span> (y-<span class="n">0.05</span>) }
+        <span class="p">rectangle</span>(<span class="a">fill</span>=<span class="s">&quot;white&quot;</span>, <span class="a">color</span>=<span class="s">&quot;black&quot;</span>) { x y  x+<span class="n">0.1</span> y+<span class="n">0.1</span> }
+        <span class="p">text</span>(<span class="s">&quot;white&quot;</span>) { <span class="n">0.8</span> y-<span class="n">0.05</span> }
     }    
     <span class="k">else</span> { 
-        <span class="p">rectangle</span>(<span class="a">fill</span>=fills[i]) { x y  (x+<span class="n">0.1</span>) (y+<span class="n">0.1</span>) }
-        <span class="p">text</span>(fills[i])   { (<span class="n">0.1</span>*i) (y-<span class="n">0.05</span>) }
+        <span class="p">rectangle</span>(<span class="a">fill</span>=fills[i]) { x y  x+<span class="n">0.1</span> y+<span class="n">0.1</span> }
+        <span class="p">text</span>(fills[i])   { <span class="n">0.1</span>*i y-<span class="n">0.05</span> }
     }
 }
 
@@ -3977,11 +3976,11 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">pattern</span> = [ <span class="s">&quot;solid&quot;</span>, <span class="s">&quot;longdashed&quot;</span>, <span class="s">&quot;dashed&quot;</span>, <span class="s">&quot;dotted&quot;</span>, <span class="s">&quot;dashdot&quot;</span>, <span class="s">&quot;dashdotdot&quot;</span> ]
 <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">5</span> {
   <span class="p">polyline</span>(<span class="a">dash</span>=pattern[i])      { <span class="n">0</span> i  <span class="n">5</span> i }
-  <span class="p">text</span>(<span class="s">&quot;Pattern &quot;</span> + pattern[i]) { <span class="n">0</span> (i+<span class="n">0.1</span>) }
+  <span class="p">text</span>(<span class="s">&quot;Pattern &quot;</span> + pattern[i]) { <span class="n">0</span> i+<span class="n">0.1</span> }
 
   <span class="c">% Anchos de línea </span>
-  <span class="p">polyline</span>(<span class="a">line_width</span>=(<span class="n">0.2</span>*i)) { <span class="n">6</span> i  <span class="n">11</span> i }
-  <span class="p">text</span>(<span class="s">&quot;Width &quot;</span> + <span class="f">str</span>(<span class="n">0.2</span>*i, <span class="n">1</span>)) { <span class="n">6</span> (i+<span class="n">0.1</span>) }
+  <span class="p">polyline</span>(<span class="a">line_width</span>=<span class="n">0.2</span>*i) { <span class="n">6</span> i  <span class="n">11</span> i }
+  <span class="p">text</span>(<span class="s">&quot;Width &quot;</span> + <span class="f">str</span>(<span class="n">0.2</span>*i, <span class="n">1</span>)) { <span class="n">6</span> i+<span class="n">0.1</span> }
 }</pre></details>
         </div>
       </article>
@@ -4197,7 +4196,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="e">font_size</span> <span class="n">13</span>
     <span class="p">text</span>(simb[i]) { x y }
     <span class="e">font_size</span> <span class="n">5.5</span>
-    <span class="p">text</span>(nom[i]) { x (y-<span class="n">0.42</span>) }
+    <span class="p">text</span>(nom[i]) { x y-<span class="n">0.42</span> }
 }
 
 <span class="c">% --- Bloque 2: letras griegas (41) -------------------------------------------</span>
@@ -4211,7 +4210,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="e">font_size</span> <span class="n">13</span>
     <span class="p">text</span>(grsimb[i]) { x y }
     <span class="e">font_size</span> <span class="n">5.5</span>
-    <span class="p">text</span>(grnom[i]) { x (y-<span class="n">0.42</span>) }
+    <span class="p">text</span>(grnom[i]) { x y-<span class="n">0.42</span> }
 }</pre></details>
         </div>
       </article>

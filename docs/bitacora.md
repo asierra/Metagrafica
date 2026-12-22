@@ -5317,3 +5317,34 @@ de anchos estaba en `text.cpp`, pero el `switch` de `text_width` no la usaba y c
 La de Helvetica negrita oblicua tampoco se usaba, aunque ahí no se notaba porque sus anchos son
 los de la negrita. Conectadas las dos, tras comprobar las ocho tablas contra las AFM de Adobe
 (216 caracteres por cara, todos iguales).
+
+## 2026-12-22 (quater) — `a-1` pegado es una resta: el espacio separa de verdad
+
+`{ a-1 b-1 }` eran cuatro valores, y con dos coordenadas así la cuenta salía par: dibujaba otra
+línea sin avisar. Por eso toda expresión llevaba paréntesis.
+
+**De dónde venía.** La regla del espacio es de V0, y ahí no había conflicto: sin expresiones, un `-`
+solo podía ser signo (en V1 el lexer lo metía en el número). Al llegar las expresiones, la §4 razonó
+con `{ -0.2 -0.5 }` —que sí son dos valores— y concluyó que un `-` inicia **siempre** otra
+coordenada. El ejemplo lleva espacio; `a-1` no, y ese caso no se consideró. El 2026-07-24 la
+adyacencia resolvió la llamada (`f(x)` frente a `f (x)`) y se dejó fuera el `+`/`-` por «inherente
+al modelo de "el espacio separa"». Era al revés: si el espacio separa, `a-1` no está separado.
+
+**La regla.** Pegado por los dos lados, opera. `-` pegado solo a lo que sigue, signo. Con espacio
+detrás (`a - 1`, `a- 1`), error: antes eran dos valores en silencio, y MATLAB, que tiene la misma
+regla en sus matrices, ahí adivina «resta». Preferimos preguntar. `+` no es signo, así que `a +1`
+también es error.
+
+**Cómo.** `Tok::glued` lo calcula `tokenize`, y `parseSpaced` sustituye a `parseTerm` en **todos** los
+sitios cuyos valores van separados por espacio: bloques, `path`, `world_window`, `translate`,
+sentencias de estado. Entre paréntesis manda `parseExpression`, sin cambio.
+
+Es un cambio incompatible, hecho antes de congelar la gramática porque después no se podría: un
+archivo que ya compilaba cambia de significado. En `examples/` y `lib/` no había ningún caso.
+Doce ejemplos, `lib/sun.mg` y `lib/pseudo3d.mg` perdieron
+los paréntesis que ya sobraban, con las 108 salidas idénticas; se conservan en las fórmulas de más
+de dos operadores, que pegadas se leen peor. Fixtures: `menos_con_espacios`, `mas_separado`,
+`menos_en_sentencia` y `resta_pegada_legitima`, que comprueba los valores y no solo que compile.
+
+De paso, la §9 de la referencia enseñaba `polyline(transform=…)`, que no existe. `docfail` no lo
+veía porque iba en línea y no en un bloque.

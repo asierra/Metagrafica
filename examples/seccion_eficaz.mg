@@ -144,9 +144,9 @@ polyline { xyz(-5.85, -rA*exy, -rA*exz)   xyz(0, -rA*exy, -rA*exz) }
 imp0 = xyz(-6.30, 0, 0)
 imp1 = xyz(-6.30, 1.0*exy, 1.0*exz)
 line_width 0.5
-polyline { (imp0[0]) (imp0[1])   (imp1[0]) (imp1[1]) }
-polyline { (imp0[0]-0.20) (imp0[1])   (imp0[0]+0.20) (imp0[1]) }
-polyline { (imp1[0]-0.20) (imp1[1])   (imp1[0]+0.20) (imp1[1]) }
+polyline { imp0[0] imp0[1]   imp1[0] imp1[1] }
+polyline { imp0[0]-0.20 imp0[1]   imp0[0]+0.20 imp0[1] }
+polyline { imp1[0]-0.20 imp1[1]   imp1[0]+0.20 imp1[1] }
 
 % --- la triada de ejes ---
 % Tres segmentos y tres rótulos: la forma mínima de una jaula de ejes, que es toda
@@ -235,7 +235,7 @@ pTh = xyz(2.1*(cos(fTh*th)*ezx + sin(fTh*th)*qx),
 hTh = sqrt(pTh[0]*pTh[0] + pTh[1]*pTh[1])
 text("$\theta$") { (pTh[0] + 0.44*pTh[0]/hTh) (pTh[1] + 0.44*pTh[1]/hTh - 0.12) }
 amf = (atan2(pX[1], pX[0]) + atan2(pQ[1], pQ[0])) / 2
-text("$\phi$") { (1.68*cos(amf)) (1.68*sin(amf)) }
+text("$\phi$") { 1.68*cos(amf) 1.68*sin(amf) }
 
 % Los ejes se rotulan un poco más allá de su punta, en la misma dirección.
 pEz = xyz(3.6*ezx, 3.6*ezy, 3.6*ezz)
@@ -259,7 +259,7 @@ text("$d\Omega$", align="right") { (pC[0] - 0.62*pC[1]/hC - 0.10) (pC[1] + 0.62*
 % no tiene un punto propio donde ponerle el nombre.
 align "right"
 text("$A$") { -0.42 -1.02 }
-text("$b$") { (imp0[0] - 0.32) ((imp0[1] + imp1[1])/2 - 0.16) }
+text("$b$") { imp0[0]-0.32 ((imp0[1] + imp1[1])/2 - 0.16) }
 line_width 0.4
 smooth { 0.55 -1.52   0.30 -1.22   -0.02 -0.82 }
 align "left"
@@ -271,4 +271,4 @@ text("blanco") { 0.50 -0.70 }
 text("haz incidente") { -4.95 2.85 }
 pD = xyz(cx + Ld*nx, cy + Ld*ny, cz + Ld*nz)
 align "left"
-text("detector") { (pD[0] - 0.38) (pD[1] - 1.58) }
+text("detector") { pD[0]-0.38 pD[1]-1.58 }

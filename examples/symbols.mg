@@ -120,7 +120,7 @@ for i = 0 to 68 {
     font_size 13
     text(simb[i]) { x y }
     font_size 5.5
-    text(nom[i]) { x (y-0.42) }
+    text(nom[i]) { x y-0.42 }
 }
 
 % --- Bloque 2: letras griegas (41) -------------------------------------------
@@ -134,5 +134,5 @@ for i = 0 to 40 {
     font_size 13
     text(grsimb[i]) { x y }
     font_size 5.5
-    text(grnom[i]) { x (y-0.42) }
+    text(grnom[i]) { x y-0.42 }
 }

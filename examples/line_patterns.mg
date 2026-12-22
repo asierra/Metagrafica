@@ -25,10 +25,10 @@ line_width 0.2
 pattern = [ "solid", "longdashed", "dashed", "dotted", "dashdot", "dashdotdot" ]
 for i = 0 to 5 {
   polyline(dash=pattern[i])      { 0 i  5 i }
-  text("Pattern " + pattern[i]) { 0 (i+0.1) }
+  text("Pattern " + pattern[i]) { 0 i+0.1 }
 
   % Anchos de línea 
-  polyline(line_width=(0.2*i)) { 6 i  11 i }
-  text("Width " + str(0.2*i, 1)) { 6 (i+0.1) }
+  polyline(line_width=0.2*i) { 6 i  11 i }
+  text("Width " + str(0.2*i, 1)) { 6 i+0.1 }
 }
 

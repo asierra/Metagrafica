@@ -61,12 +61,11 @@ Las tres primeras son las caras.
 4. **Los comentarios empiezan con `%`.** Un `#` es un error léxico fatal. Los comentarios sí
    admiten acentos y eñes; el **código** no.
 
-5. **Dentro de un bloque `{ }` los valores se separan por espacios, sin comas,** y cada
-   coordenada es **un nombre o un número desnudo, o una expresión entre paréntesis**:
-   `{ x y (x+1) (p*p) }`. Sin el paréntesis, un `+` o un `-` parte la coordenada en dos:
-   `{ 12 y-11 }` son tres términos (`12`, `y`, `-11`), no dos. Y al revés, **no parentices un
-   nombre suelto** —`{ (x) (y) }` compila, pero es ruido y así no están escritos los ejemplos—.
-   Las llamadas a función van pegadas al paréntesis: `sqrt(x)`, nunca `sqrt (x)`.
+5. **Dentro de un bloque `{ }` el espacio separa los valores, sin comas.** Una expresión sin
+   espacios es UN valor: `{ x-1 y+h/2 }` son dos coordenadas. Con espacios dentro, va entre
+   paréntesis: `{ (x - 1) y }`. `{ x -1 }` son dos valores (`x` y `-1`), y `{ x - 1 }` es error.
+   Un nombre suelto no se parentiza. Las llamadas a función van pegadas al paréntesis:
+   `sqrt(x)`, nunca `sqrt (x)`.
 
 6. **El bloque de coordenadas abre en la MISMA línea** en que acabó la cabeza de la primitiva.
    `rectangle(fill="red") { 0 0  4 3 }` ✅; bajar la `{` al renglón siguiente es un error que
@@ -106,7 +105,7 @@ Las tres primeras son las caras.
     world_window 0 10 0 5
     retiro = 5/72*2.54 / (12 / 10)
     rectangle { 6 1  9 4 }
-    polyline(marker_end="circle", marker_size=5) { 1 2.5  (6 - retiro) 2.5 }
+    polyline(marker_end="circle", marker_size=5) { 1 2.5  6-retiro 2.5 }
     ```
 
     `marker_end_shift` es la otra vía y su unidad no es obvia: **fracción del segmento del
@@ -191,16 +190,20 @@ para figuras cuyos dos ejes comparten unidad** (un plano, una órbita, un mapa).
 e y midan cosas distintas, o sus rangos difieran por más de dos o tres veces, lo que quieres
 es un [`plot`](#11-gráficas), que mapea datos a una caja y estira cada eje por su cuenta.
 
-**Un `{ }` de coordenadas se queja de un número impar, o la figura sale deformada.** Dentro
-de un bloque los valores se separan por **espacios**, así que un `+` o un `-` dentro de una
-coordenada la parte en dos: `{ 12 y-11 }` son **tres** términos (`12`, `y`, `-11`), no dos —
-lo que quieres es `{ 12 (y-11) }`. La regla: **un nombre o un número van desnudos; cualquier
-otra cosa va entre `( )`** (`{ x y (x+1) (p*p) }`). Estrictamente solo `+` y `-` parten una
-coordenada —un producto, un cociente o una potencia aguantan sueltos (`x*2`, `x/n`, `x^2`)—,
-pero los ejemplos parentizan **toda** expresión para no tener que recordar dos reglas. El
-conteo impar es error de compilación, con línea y columna, así que al menos no falla en
-silencio. Y una **llamada a función va pegada** (`f(x)`): con un espacio, `f (x)`, el `(` es
-un término aparte, no una llamada.
+**Un `{ }` se queja de un `-` con espacio, o de un número impar de coordenadas.** Dentro de un
+bloque el **espacio** separa los valores, y eso decide qué es un `-`:
+
+| escribes | es |
+|---|---|
+| `{ x-1 y }` | dos valores: la resta `x-1`, y `y` |
+| `{ x -1 }` | dos valores: `x` y `-1` |
+| `{ (x - 1) y }` | dos valores: entre paréntesis el espacio no separa |
+| `{ x - 1 y }` | **error**: no se sabe si es resta o signo |
+
+El `+` va igual, salvo que no existe como signo: `{ x +1 }` también es error. `*`, `/` y `^` no son
+ambiguos y admiten espacios. Un número impar de coordenadas suele ser un valor olvidado o un signo
+donde querías una resta. Y una **llamada a función va pegada** (`f(x)`): con un espacio, `f (x)`,
+el `(` es un término aparte, no una llamada.
 
 **`dot(2, &p)` no compila y el error habla de una expresión inesperada.** El trayecto va
 **siempre como primer argumento** y el resto nombrado detrás: `dot(&p, size=2)`,
@@ -890,8 +893,8 @@ sat_y = Py + 8.8*sin(lat*d2r)
 % El icono apunta su antena a +y, así que para que mire a la Tierra hay que llevarla a
 % la dirección lat+180 (el nadir visto desde allá arriba): el giro es lat+90, y sale del
 % mismo número que puso al satélite ahí. A 45° da los 135° que se ven a ojo.
-Satellite(scale=1.6, rotate=(lat + 90), at=(sat_x, sat_y))
-text("Satélite", size=10) { (sat_x + 1.9) (sat_y - 0.15) }
+Satellite(scale=1.6, rotate=lat + 90, at=(sat_x, sat_y))
+text("Satélite", size=10) { sat_x+1.9 sat_y-0.15 }
 
 % Los tres soles. Cada uno se coloca por su declinación —no por una altura medida— y el
 % arco va del horizonte al rayo, que es justo lo que significa el ángulo de elevación.
@@ -912,8 +915,8 @@ for k = 0 to 2 {
     % El icono dice «sol» solo, así que no lleva rótulo dentro.
     Sun(scale=sun_r, at=(sun_x, sy))
 
-    text("/b" + epoca[k], size=10) { (sun_x + sun_out + 0.35) (sy + 0.28) }
-    text("$h$ = " + str(h, 1) + "°", size=8.5, color="gray") { (sun_x + sun_out + 0.35) (sy - 0.62) }
+    text("/b" + epoca[k], size=10) { sun_x+sun_out+0.35 sy+0.28 }
+    text("$h$ = " + str(h, 1) + "°", size=8.5, color="gray") { sun_x+sun_out+0.35 sy-0.62 }
 
     arc(radio[k], from=hor, to=d, color=gray(0.35), line_width=0.6,
         marker_start="arrow", marker_start_orient="reverse", marker_end="arrow", marker_size=3) { Px Py }

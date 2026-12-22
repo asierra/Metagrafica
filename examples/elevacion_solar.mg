@@ -93,8 +93,8 @@ sat_y = Py + 8.8*sin(lat*d2r)
 % El icono apunta su antena a +y, así que para que mire a la Tierra hay que llevarla a
 % la dirección lat+180 (el nadir visto desde allá arriba): el giro es lat+90, y sale del
 % mismo número que puso al satélite ahí. A 45° da los 135° que se ven a ojo.
-Satellite(scale=1.6, rotate=(lat + 90), at=(sat_x, sat_y))
-text("Satélite", size=10) { (sat_x + 1.9) (sat_y - 0.15) }
+Satellite(scale=1.6, rotate=lat + 90, at=(sat_x, sat_y))
+text("Satélite", size=10) { sat_x+1.9 sat_y-0.15 }
 
 % Los tres soles. Cada uno se coloca por su declinación —no por una altura medida— y el
 % arco va del horizonte al rayo, que es justo lo que significa el ángulo de elevación.
@@ -115,8 +115,8 @@ for k = 0 to 2 {
     % El icono dice «sol» solo, así que no lleva rótulo dentro.
     Sun(scale=sun_r, at=(sun_x, sy))
 
-    text("/b" + epoca[k], size=10) { (sun_x + sun_out + 0.35) (sy + 0.28) }
-    text("$h$ = " + str(h, 1) + "°", size=8.5, color="gray") { (sun_x + sun_out + 0.35) (sy - 0.62) }
+    text("/b" + epoca[k], size=10) { sun_x+sun_out+0.35 sy+0.28 }
+    text("$h$ = " + str(h, 1) + "°", size=8.5, color="gray") { sun_x+sun_out+0.35 sy-0.62 }
 
     arc(radio[k], from=hor, to=d, color=gray(0.35), line_width=0.6,
         marker_start="arrow", marker_start_orient="reverse", marker_end="arrow", marker_size=3) { Px Py }

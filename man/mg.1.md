@@ -320,9 +320,10 @@ string. Angles are in **radians** for these functions, but in **degrees** for
 `{ … }`
 :   A block on its own bounds state and transformations, and nothing more.
 
-> In coordinate braces, an identifier followed by `(` reads as a function call:
-> `polyline { x (y+1) … }` parses `x(y+1)`. Parenthesize every coordinate of the
-> path, or none.
+> In coordinate braces the space separates values: `{ x-1 y }` is two, `{ x -1 }`
+> is also two (`x` and `-1`), and `{ x - 1 }` is an error. An expression with
+> spaces inside goes in parentheses: `{ (x - 1) y }`. A function call is glued to
+> its parenthesis, `f(x)`.
 
 # EXAMPLES
 
