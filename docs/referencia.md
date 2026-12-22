@@ -193,6 +193,9 @@ polyline(marker_end="arrow", marker_end_shift=0.3) { 5 2  7 2 }  % retrasada sob
 | `marker_start_orient` / `marker_end_orient` | lo mismo, para un solo extremo |
 | `marker_start_shift` / `marker_end_shift` | correr el marcador a lo largo de la línea |
 
+Los ajustes necesitan un marcador que ajustar: `marker_size=` sin ninguno es error, y
+`marker_start_orient=` pide `marker_start=`.
+
 `marker_mid` y los `_shift` son solo de `polyline`. Las **curvas** (`bezier`, `smooth`, `sine`) no
 llevan marcadores: se ponen en una polilínea fina sobre la misma curva, que además la dibuja.
 
@@ -356,7 +359,8 @@ polyline { 1 1  2 0 }      % NO es roja
 > contorno sobre relleno se pide dando `color=` junto a `fill=`.
 
 **Relleno y contorno.** `fill=` enciende el relleno; `color=` es el trazo. Juntos = relleno
-contorneado. `fill="none"` apaga el relleno.
+contorneado. `fill="none"` apaga el relleno. No hay `color="none"`: para un relleno sin contorno, da
+`fill=` sin `color=`.
 
 > ⚠️ **`fill="none"` no vale en `polygon`, y es error.** Un polígono **rellena por
 > definición** —es justamente lo que lo distingue de una polilínea cerrada—, así que

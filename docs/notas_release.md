@@ -38,7 +38,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
     mensaje dice cuáles valen;
   - un argumento que esa primitiva no usa: `dot(r=2)` dibujaba con radio 1 (es `size=`), y
     `bezier(marker_end="arrow")` salía sin flecha. También los valores sin nombre que sobran
-    (`grid(1, 1)`) y los repetidos (`dot(3, size=2)`);
+    (`grid(1, 1)`) y los repetidos (`dot(3, size=2)`), y los ajustes de un marcador que no se
+    pidió (`marker_size=` sin `marker=`);
+  - `color "none"`, que avisaba y dibujaba el trazo, y un `font` mal escrito: `"sanserif bolt"`
+    salía sin negrita;
   - un texto o una lista donde va un número: valían 0, así que `circle("3")` salía de radio 0 y
     `"red" == "blue"` era **verdadero**. `==` y `!=` comparan ahora textos;
   - una cuenta sin resultado: dividir entre cero o elevar un negativo a un exponente fraccionario

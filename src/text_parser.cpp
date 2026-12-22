@@ -1,6 +1,7 @@
 #include "text.h"
 #include "text_parser.h"   // sus propias declaraciones: sin esto podian divergir
 #include <algorithm>
+#include <sstream>
 #include <memory>
 #include <set>
 #include <stack>
@@ -449,27 +450,27 @@ const char *psFontName(FontFace face) {
 }
 
 FontFace get_font_face_from_string(string s, bool& using_fontcmmi) {
-  string out;
-  FontFace font_face = FN_DEFAULT;
   std::transform(s.begin(), s.end(), s.begin(), ::tolower);
-  if (s.find("roman") != std::string::npos)
-    out += 'r';
-  if (s.find("sanserif")!=std::string::npos || s.find("helvetic")!=std::string::npos)
-    out += 's';
-  if (s.find("courier") != std::string::npos)
-    out += 't';
-  if (s.find("bold") != std::string::npos)
-    out += 'b';
-  if (s.find("italic") != std::string::npos)
-    out += 'i';
-  if (out.empty()) {
-    fprintf(stderr, "Aviso: fuente desconocida (se queda la vigente): %s; las familias son "
-                    "roman, sanserif y courier, con bold e italic\n", s.c_str());
-    return FN_NOFACE;
+  char familia = 0;
+  bool bold = false, italic = false;
+  // Palabra por palabra y no por subcadenas: `"sanserif bolt"` salía sin negrita, sin aviso.
+  std::istringstream palabras(s);
+  for (string p; palabras >> p; ) {
+    char f = 0;
+    if (p == "roman" || p == "times-roman")       f = 'r';
+    else if (p == "sanserif" || p == "helvetica") f = 's';
+    else if (p == "courier")                      f = 't';
+    else if (p == "bold")                         bold = true;
+    else if (p == "italic")                       italic = true;
+    else return FN_NOFACE;
+    if (f && familia && f != familia) return FN_NOFACE;     // dos familias a la vez
+    if (f) familia = f;
   }
-  for (auto &cff : out) {
-    font_face = change_font_face(cff, font_face, using_fontcmmi);
-  }
+  if (!familia && !bold && !italic) return FN_NOFACE;
+  FontFace font_face = FN_DEFAULT;
+  if (familia) font_face = change_font_face(familia, font_face, using_fontcmmi);
+  if (bold)    font_face = change_font_face('b', font_face, using_fontcmmi);
+  if (italic)  font_face = change_font_face('i', font_face, using_fontcmmi);
   return font_face;
 }
 

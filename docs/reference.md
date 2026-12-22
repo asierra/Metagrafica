@@ -194,6 +194,9 @@ polyline(marker_end="arrow", marker_end_shift=0.3) { 5 2  7 2 }  % pulled back a
 | `marker_start_orient` / `marker_end_orient` | the same, for one end only |
 | `marker_start_shift` / `marker_end_shift` | slide the marker along the line |
 
+The adjustments need a marker to adjust: `marker_size=` without one is an error, and
+`marker_start_orient=` requires `marker_start=`.
+
 `marker_mid` and the `_shift` ones belong to `polyline` only. **Curves** (`bezier`, `smooth`, `sine`) take
 no markers: put them on a fine polyline over the same curve, which also draws it.
 
@@ -356,7 +359,8 @@ polyline { 1 1  2 0 }      % NOT red
 > `fill=`.
 
 **Fill and outline.** `fill=` turns on the fill; `color=` is the stroke. Together = outlined fill.
-`fill="none"` turns the fill off.
+`fill="none"` turns the fill off. There is no `color="none"`: for a fill without an outline, give `fill=`
+without `color=`.
 
 > ⚠️ **`fill="none"` is not valid on `polygon`, and is an error.** A polygon **fills by
 > definition** — that is precisely what distinguishes it from a closed polyline — so turning its
@@ -1450,4 +1454,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 1c344e3b7e0966af6b2bfe6cd648e460878f723c -->
+<!-- translated-from: referencia.md @ 42a3f68adaf1fbb04846a2591fe7f21451c226b6 -->

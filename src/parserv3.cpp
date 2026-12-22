@@ -578,6 +578,16 @@ static int valorDeLista(const std::string &quien, const Value &v,
   evalError((quien + ": " + dado + "; usa " + lista + extra).c_str());
   return 0;
 }
+static FontFace caraDe(const std::string &quien, const Value &v) {
+  const FontFace f = v.type == Value::STRING
+      ? get_font_face_from_string(v.str, g_flags.using_fontcmmi) : FN_NOFACE;
+  if (f == FN_NOFACE)
+    evalError((quien + ": " + (v.type == Value::STRING ? "\"" + v.str + "\" no es una fuente"
+                                                       : std::string("ese valor no es una cadena")) +
+               "; usa \"roman\", \"sanserif\" o \"courier\", solas o con bold e italic, "
+               "como \"sanserif bold\"").c_str());
+  return f;
+}
 static int alignCode(const std::string &quien, const Value &v) {
   return valorDeLista(quien, v, {"left", "center", "right"});
 }
@@ -773,6 +783,26 @@ static void checkPrimArgs(const std::string &prim, const std::map<std::string, E
       evalError((prim + ": `" + (porR ? "r" : porRx ? "rx" : n) +
                  "=` repite un valor que ya se dio sin nombre").c_str());
   }
+  // Un ajuste de marcador sin el marcador que ajusta no hacía nada.
+  if (!esDe(*a, "marker_size")) return;
+  auto hay = [&](const char *k) { return named.count(k) != 0; };
+  const bool todos = hay("marker");
+  const bool alguno = todos || hay("marker_start") || hay("marker_mid") || hay("marker_end");
+  for (const char *k : {"marker_size", "marker_color", "marker_fill", "marker_orient"})
+    if (hay(k) && !alguno)
+      evalError((prim + ": `" + k + "=` no dibuja nada sin un marcador; falta `marker=`, "
+                 "`marker_start=` o `marker_end=`").c_str());
+  // `marker=` llega a los extremos por separado en los arcos salvo con marker_at=, y en
+  // polyline solo si otro extremo ya va aparte: a secas estampa todos los vértices iguales.
+  const bool porMarker = todos && (prim == "polyline"
+      ? hay("marker_start") || hay("marker_mid") || hay("marker_end") : !hay("marker_at"));
+  for (const char *ext : {"marker_start", "marker_end"})
+    for (const char *suf : {"_orient", "_shift"}) {
+      const std::string k = std::string(ext) + suf;
+      if (hay(k.c_str()) && !hay(ext) && !porMarker)
+        evalError((prim + ": `" + k + "=` solo ajusta el marcador de ese extremo; falta `" +
+                   ext + "=`").c_str());
+    }
 }
 
 // Compuerta contra el typo silencioso en los GENERADORES (§13) y en los
@@ -888,10 +918,8 @@ static void emitPrimStyle(const std::map<std::string, ExprPtr> &named, Scope &s,
 // Devuelve true si reconoció el atributo.
 static bool emitStyleAttr(const std::string &name, const Value &v, GraphicsItemList &out) {
   if (name == "color") {
-    if (v.type == Value::STRING && v.str == "none") {               // sin trazo: pendiente
-      warn("color \"none\" todavía no quita el trazo; se dibuja con el color vigente");
-      return true;
-    }
+    if (v.type == Value::STRING && v.str == "none")
+      evalError("color \"none\" no existe: para un relleno sin contorno da `fill=` sin `color=`");
     auto a = std::make_unique<Attribute>();
     a->set(AT_LCOLOR, colorFromValue(v));
     out.push_back(std::move(a));
@@ -918,8 +946,9 @@ static bool emitStyleAttr(const std::string &name, const Value &v, GraphicsItemL
     return true;
   }
   if (name == "font") {                                             // §14.3: cara base (roman/italic/…)
-    FontFace ff = get_font_face_from_string(v.type == Value::STRING ? v.str : "", g_flags.using_fontcmmi);
-    if (ff != FN_NOFACE) { auto a = std::make_unique<Attribute>(); a->set(AT_TSTYLE, ff); out.push_back(std::move(a)); }
+    auto a = std::make_unique<Attribute>();
+    a->set(AT_TSTYLE, caraDe("font", v));
+    out.push_back(std::move(a));
     return true;
   }
   if (name == "align") {                                            // §4.8: horizontal (left/center/right)
@@ -2888,13 +2917,7 @@ struct TextStmt : Stmt {
     // FN_TIMES_ROMAN == 0, que es justo la cara que hereda una figura sin `font`.
     FontFace tface = FN_NOFACE;
     auto fit = named.find("font");
-    if (fit != named.end()) {
-      Value fv = fit->second->eval(s);
-      if (fv.type == Value::STRING) {
-        FontFace f = get_font_face_from_string(fv.str, g_flags.using_fontcmmi);
-        if (f != FN_NOFACE) tface = f;
-      }
-    }
+    if (fit != named.end()) tface = caraDe("font", fit->second->eval(s));
     const Path pts = puntosDe(s, coords, "text");
     for (size_t i = 0; i < pts.size(); i++) {
       point p = pts[i];
@@ -3287,7 +3310,7 @@ struct AxisStmt : Stmt {
       // el push/pop de alineación de abajo (AT_THEIGHT), como label_size.
       std::string tickLabelFont = namedStr(s, named, "tick_label_font");
       FontFace lff = tickLabelFont.empty() ? FN_NOFACE
-                     : get_font_face_from_string(tickLabelFont, g_flags.using_fontcmmi);
+                     : caraDe("tick_label_font", Value(tickLabelFont));
       double tickLabelSize = namedNum(s, named, "tick_label_size", 0);
       // El prólogo EPS /cshow /rshow solo se emite si esta bandera se activó en
       // parse-time — exec() corre ANTES de EPSDisplay::start(), que la lee. Sin
@@ -3360,7 +3383,7 @@ struct AxisStmt : Stmt {
       // Cara del nombre: label_font la hornea en el Text (override propio, §13.5);
       // sin él, FN_NOFACE → hereda la ambiente. label_size se aísla con push/pop.
       FontFace tff = labelFont.empty() ? FN_NOFACE
-                     : get_font_face_from_string(labelFont, g_flags.using_fontcmmi);
+                     : caraDe("label_font", Value(labelFont));
       // El anclaje opera sobre la base ROTADA en el eje vertical (cshow/text-anchor),
       // así que center/start/end miden a lo largo de la línea en ambas orientaciones.
       // El estado se acota con push/pop (no se filtra). using_textalign activa el
@@ -3787,7 +3810,7 @@ struct TableStmt : Stmt {
     if (alignCode != 0) g_flags.using_textalign = true;
     std::string labFont = namedStr(s, named, "label_font");
     FontFace labFace = labFont.empty() ? FN_NOFACE
-                       : get_font_face_from_string(labFont, g_flags.using_fontcmmi);
+                       : caraDe("label_font", Value(labFont));
 
     out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
     { auto a = std::make_unique<Attribute>(); a->set(AT_TALIGN, alignCode);  out.push_back(std::move(a)); }

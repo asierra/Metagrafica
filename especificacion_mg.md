@@ -801,7 +801,7 @@ Todos usan la forma `palabra valor(es)`. Los nombres **coinciden** con los argum
 
 | Sentencia | Efecto | Sección |
 |---|---|---|
-| `color "c"` / `color "#RRGGBB"` / `color "none"` | color de trazo (`"none"` = sin trazo) | §4 |
+| `color "c"` / `color "#RRGGBB"` | color de trazo (`"none"` es error desde 2026-12-22: relleno sin contorno es `fill=` sin `color=`) | §4 |
 | `fill "c"` / `fill "none"` | color de relleno sólido (`"none"` = sin relleno) | §4 |
 | `line_width w` | grosor de línea en pt | §4.10 |
 | `dash "dashed"` / `dash [10,2]` | patrón de línea | §4.10 |

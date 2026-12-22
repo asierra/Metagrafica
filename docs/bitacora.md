@@ -5469,3 +5469,15 @@ La diferencia con una variable es deliberada: un `path` creado dentro de un `for
 (`Scope::setPath` sube hasta la struct o el documento), porque `path p += …` puede sembrar en el lazo.
 Lo que se perdió es que un `path` del documento use los parámetros de la struct que lo dibuja; da
 «variable no definida». Lo guardan `path_ambito_legitimo` y `path_ambito_param`.
+
+## 2026-12-22 (duodecies) — Los últimos silencios antes de congelar
+
+El criterio fue qué se puede decidir después: un error se convierte en función sin romper archivos, y al
+revés no. Pasan a error los ajustes de marcador sin su marcador (`marker_size=` sin `marker=`, o
+`marker_start_orient=` sin marcador en ese extremo), `color "none"`, que avisaba y dibujaba el trazo, y
+los nombres de `font`, que se reconocían por subcadenas y dejaban pasar `"sanserif bolt"` sin negrita.
+`"Times-Roman"` y `"helvetica"` siguen valiendo. `dash=[10, 2]` ya era error y se queda así.
+
+📌 En `polyline`, `marker=` a secas estampa todos los vértices de una vez y no mira los ajustes por
+extremo; en los arcos sí los mira. Por eso `marker_start_orient=` con solo `marker=` es error en la
+primera y válido en los segundos.

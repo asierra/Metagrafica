@@ -245,15 +245,18 @@ orden de la lista es la ejecución.
 ## 📥 Silencios que quedan (crítica de la gramática, 2026-12-22)
 
 - [x] ~~Argumentos que una primitiva acepta e ignora (`dot(r=2)`)~~ — CERRADO 2026-12-22: tabla por
-  primitiva (`primArgs`). Queda `marker_size=` y similares sin ningún `marker=`, que no hacen nada.
+  primitiva (`primArgs`). Los ajustes sin su marcador
+  (`marker_size=` sin `marker=`) son error desde el mismo día.
 - [ ] Marcadores en `bezier`, `smooth` y `sine`: hoy son error con la salida de `sample`. Falta una
   figura que pida construirlos.
 - [x] ~~Tipos equivocados: `circle("3")` daba radio 0~~ — CERRADO 2026-12-22 (`Value::numero()`).
 - [x] ~~`path p = { (1,1) (2,2) }` no aceptaba puntos y `polyline { … }` sí~~ — CERRADO 2026-12-22
   (`puntosDe`, la lectura única de los bloques). `bezier` sigue sin admitirlos.
-- [ ] `color "none"` está en la especificación (§7.3) como «sin trazo» y no está construido: avisa.
-- [ ] `dash=[10, 2]` está en la especificación (§4.10) y no está construido: es error.
-- [ ] `font` busca subcadenas, así que `"sanserif bolt"` se acepta como sanserif.
+- [x] ~~`color "none"` avisaba y dibujaba el trazo~~ — CERRADO 2026-12-22: es error. Construirlo
+  después no rompería ningún archivo.
+- [ ] `dash=[10, 2]` está en la especificación (§4.10) y no está construido: es error, así que
+  puede añadirse después de congelar sin romper nada.
+- [x] ~~`font` buscaba subcadenas y `"sanserif bolt"` pasaba por sanserif~~ — CERRADO 2026-12-22.
 
 ---
 
