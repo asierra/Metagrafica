@@ -575,9 +575,15 @@ ejemplo dónde recortar un arco ([§4](#4-primitivas))— en vez de medirlos sob
 > entra en una coordenada se propaga sin ruido hasta el archivo de salida. Si tu construcción
 > puede salirse por redondeo, o porque el caso límite es legítimo —un arco que queda entero
 > oculto—, acota tú el valor antes: es lo que hace `angulo_solido` con su recorte a [−1, 1], y
-> esa saturación **es** la geometría, no un parche.
+> esa saturación **es** la geometría, no un parche. Igual abortan dividir entre cero, `mod(a, 0)`
+> y elevar un negativo a un exponente fraccionario, aunque el valor no se llegue a dibujar.
 
 **Operadores:** `+ - * / ^`, comparación `== != < <= > >=`, lógicos `and` `or` `not`.
+
+**Los tipos no se convierten solos.** Un texto o una lista donde va un número es error:
+`circle("3")`, `xs + [3]`, `closed="true"` (sin comillas: `closed=true`). `==` y `!=` comparan
+también textos, `if tono == "red" { … }`, pero no un texto con un número; el orden (`<`, `>`) es
+solo de números. La excepción es `+` con un texto, que convierte el número: `"n = " + 3`.
 
 ```octave
 for i = 0 to n-1 {

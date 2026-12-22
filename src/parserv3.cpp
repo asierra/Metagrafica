@@ -551,7 +551,9 @@ static int get_color(const std::string &c) {
 // Un color puede darse como cadena (nombre/hex) o como número (RGB directo, p.ej.
 // el resultado de gray()/un entero 0xRRGGBB).
 static int colorFromValue(const Value &v) {
-  return v.type == Value::STRING ? get_color(v.str) : (int)v.num;
+  if (v.type == Value::LIST)
+    evalError("un color no es una lista; escribe un nombre, \"#rrggbb\" o gray(g)");
+  return v.type == Value::STRING ? get_color(v.str) : (int)v.numero();
 }
 
 static bool emitStyleAttr(const std::string &, const Value &, GraphicsItemList &);   // adelantada
@@ -595,7 +597,7 @@ static int valignCode(const std::string &quien, const Value &v) {
 // El `hatch=<número>` sobrecargado sigue siendo el atajo de la familia simple.
 static FillPattern buildHatchPattern(const Value &v, double gap,
                                      double angle, bool angleGiven) {
-  if (v.type == Value::NUMBER) return { HatchLine{v.num, gap} };
+  if (v.type == Value::NUMBER) return { HatchLine{v.numero(), gap} };
   switch (valorDeLista("hatch", v, {"hatch", "hatchback", "crosshatch"},
                        " o un ángulo en grados")) {
     case 0:  return { HatchLine{angleGiven ? angle :  45.0, gap} };
@@ -863,14 +865,14 @@ static void emitPrimStyle(const std::map<std::string, ExprPtr> &named, Scope &s,
     evalError("hatch y gradient son rellenos incompatibles en la misma primitiva");
   if (named.count("hatch")) {   // §4.11: hatch=ángulo|"estilo" [+ hatch_gap/hatch_angle]
     Value hv = named.at("hatch")->eval(s);
-    double gap = named.count("hatch_gap") ? named.at("hatch_gap")->eval(s).num : 4.0;
+    double gap = named.count("hatch_gap") ? named.at("hatch_gap")->eval(s).numero() : 4.0;
     bool angGiven = named.count("hatch_angle");
-    double ang = angGiven ? named.at("hatch_angle")->eval(s).num : 0.0;
+    double ang = angGiven ? named.at("hatch_angle")->eval(s).numero() : 0.0;
     emitHatch(hv, gap, attrs, ang, angGiven);
   }
   if (named.count("gradient")) {   // §4.14: gradient=[colores] [+ gradient_angle]
     Value gv = named.at("gradient")->eval(s);
-    double ang = named.count("gradient_angle") ? named.at("gradient_angle")->eval(s).num : 0.0;
+    double ang = named.count("gradient_angle") ? named.at("gradient_angle")->eval(s).numero() : 0.0;
     emitGradient(gv, ang, attrs);
   }
   // color= junto a un relleno (fill=, hatch o gradient) = contornear (§4). El
@@ -905,13 +907,13 @@ static bool emitStyleAttr(const std::string &name, const Value &v, GraphicsItemL
   }
   if (name == "line_width") {
     auto a = std::make_unique<Attribute>();
-    a->setF(AT_LWIDTH, v.num);                                      // pt directo (§4.10)
+    a->setF(AT_LWIDTH, v.numero());                                      // pt directo (§4.10)
     out.push_back(std::move(a));
     return true;
   }
   if (name == "font_size") {                                        // §14: alto de texto en pt
     auto a = std::make_unique<Attribute>();
-    a->set(AT_THEIGHT, (int)v.num);   // estado en el flujo (V1 THEIGHT): conmutable mid-doc
+    a->set(AT_THEIGHT, (int)v.numero());   // estado en el flujo (V1 THEIGHT): conmutable mid-doc
     out.push_back(std::move(a));
     return true;
   }
@@ -1041,20 +1043,20 @@ struct StateStmt : Stmt {
       // (eso solo aplica al registro por-primitiva, §4); aquí es explícito.
       // `outlinefill` / `outlinefill true` = on; `outlinefill false` = off.
       bool on = args.empty() || (args[0].isStr ? args[0].str != "false"
-                                                : args[0].num->eval(s).num != 0.0);
+                                                : args[0].num->eval(s).numero() != 0.0);
       out.push_back(std::make_unique<GraphicsState>(on ? GS_OUTLINEFILL : GS_NOOUTLINEFILL));
       return;
     }
     if (args.empty()) return;
     if (name == "hatch") {          // §4.11: hatch <ángulo>|"estilo" [paso] (posicionales)
       Value v = args[0].isStr ? Value(args[0].str) : args[0].num->eval(s);
-      double gap = (args.size() > 1 && !args[1].isStr) ? args[1].num->eval(s).num : 4.0;
+      double gap = (args.size() > 1 && !args[1].isStr) ? args[1].num->eval(s).numero() : 4.0;
       emitHatch(v, gap, out);
       return;
     }
     if (name == "gradient") {       // §4.14: gradient [colores] [ángulo] (posicionales)
       Value v = args[0].isStr ? Value(args[0].str) : args[0].num->eval(s);
-      double ang = (args.size() > 1 && !args[1].isStr) ? args[1].num->eval(s).num : 0.0;
+      double ang = (args.size() > 1 && !args[1].isStr) ? args[1].num->eval(s).numero() : 0.0;
       emitGradient(v, ang, out);
       return;
     }
@@ -1083,7 +1085,7 @@ struct TransformStmt : Stmt {
   std::vector<ExprPtr> args;
   bool isTransform() const override { return true; }
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &out) override {
-    auto n = [&](size_t i) { return i < args.size() ? args[i]->eval(s).num : 0.0; };
+    auto n = [&](size_t i) { return i < args.size() ? args[i]->eval(s).numero() : 0.0; };
     Matrix m;
     switch (mop) {
       case OPMTL: m.translate(n(0), n(1)); break;
@@ -1168,7 +1170,7 @@ struct ConfigStmt : Stmt {
   std::vector<ExprPtr> args;
   ExprPtr stretchE;                        // world_window ... stretch= (null = meet)
   void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &) override {
-    auto n = [&](size_t i) { return args[i]->eval(s).num; };
+    auto n = [&](size_t i) { return args[i]->eval(s).numero(); };
     if (which == "display_size")      mg.setDimension(n(0), n(1));
     else if (which == "max_depth") {           // §18: tope de expansión recursiva
       int d = (int)n(0);
@@ -1178,7 +1180,7 @@ struct ConfigStmt : Stmt {
     else if (which == "world_window") {
       checkWindow(n(0), n(1), n(2), n(3), "world_window");
       mg.setWindow(n(0), n(2), n(1) - n(0), n(3) - n(2));
-      mg.setStretch(stretchE && stretchE->eval(s).num != 0.0);    // §13.7 marco de datos
+      mg.setStretch(stretchE && stretchE->eval(s).numero() != 0.0);    // §13.7 marco de datos
     }
   }
 };
@@ -1239,8 +1241,8 @@ struct StructDef {
 struct Box { double x = 0, y = 0, dx = 1, dy = 1; };
 static Box structBox(Scope &s, const StructDef *def) {
   if (def->localWindow.size() == 4) {
-    double a = def->localWindow[0]->eval(s).num, b = def->localWindow[1]->eval(s).num;
-    double c = def->localWindow[2]->eval(s).num, d = def->localWindow[3]->eval(s).num;
+    double a = def->localWindow[0]->eval(s).numero(), b = def->localWindow[1]->eval(s).numero();
+    double c = def->localWindow[2]->eval(s).numero(), d = def->localWindow[3]->eval(s).numero();
     checkWindow(a, b, c, d, ("world_window de la struct " + def->name).c_str(),
                 /*allowInverted=*/true);
     return Box{a, c, b - a, d - c};
@@ -1347,6 +1349,8 @@ using PathExprPtr = std::unique_ptr<PathExpr>;
 // es un double corriente). Nombre PROVISIONAL: primer miembro construido de
 // una familia reservada (path_height, path_x_bounds — decisión 7), se refina
 // cuando todo funcione.
+static point puntoDe(const char *, const Value &);
+
 struct PathWidthExpr : Expr {
   PathExprPtr arg;
   Value eval(Scope &s) const override {
@@ -1369,14 +1373,14 @@ struct PathXBoundExpr : Expr {
   ExprPtr expand;                    // opcional (nulo = 0)
   bool wantMax = false;
   Value eval(Scope &s) const override {
-    const double y = level->eval(s).num;
+    const double y = level->eval(s).numero();
     double xmin = 0, xmax = 0;
     if (!path_x_bounds_at_y(arg->evalPath(s), y, xmin, xmax))
       evalError(wantMax ? "path_x_max_at_y: el path no cruza y = "
                         : "path_x_min_at_y: el path no cruza y = ",
                 std::to_string(y));
     if (expand) {
-      const double f = expand->eval(s).num * (xmax - xmin);
+      const double f = expand->eval(s).numero() * (xmax - xmin);
       xmin -= f;
       xmax += f;
     }
@@ -1396,8 +1400,8 @@ struct PathPointExpr : Expr {
   ExprPtr curve;                     // opcional (nulo = false)
   bool wantAngle = false;
   Value eval(Scope &s) const override {
-    double t = param->eval(s).num;
-    bool c = curve ? curve->eval(s).num != 0.0 : false;
+    double t = param->eval(s).numero();
+    bool c = curve ? curve->eval(s).numero() != 0.0 : false;
     Path p = arg->evalPath(s);
     if (wantAngle) return Value(path_angle(p, t, c));
     point q = path_point(p, t, c);
@@ -1509,7 +1513,7 @@ struct PathLiteral : PathExpr {
   Path evalPath(Scope &s) const override {
     Path p;
     for (size_t i = 0; i + 1 < coords.size(); i += 2)
-      p.push_back(point(coords[i]->eval(s).num, coords[i + 1]->eval(s).num));
+      p.push_back(point(coords[i]->eval(s).numero(), coords[i + 1]->eval(s).numero()));
     return p;
   }
 };
@@ -1577,8 +1581,8 @@ struct PathSample : PathExpr {
   ExprPtr count;
   ExprPtr curve;                     // opcional (nulo = false)
   Path evalPath(Scope &s) const override {
-    int n = (int)count->eval(s).num;
-    bool c = curve ? curve->eval(s).num != 0.0 : false;
+    int n = (int)count->eval(s).numero();
+    bool c = curve ? curve->eval(s).numero() != 0.0 : false;
     return path_sample(arg->evalPath(s), n, c);
   }
 };
@@ -1610,7 +1614,7 @@ struct PathSmooth : PathExpr {
     if (arg) return smoothPath(arg->evalPath(s));
     Path p;
     for (size_t i = 0; i + 1 < coords.size(); i += 2)
-      p.push_back(point(coords[i]->eval(s).num, coords[i + 1]->eval(s).num));
+      p.push_back(point(coords[i]->eval(s).numero(), coords[i + 1]->eval(s).numero()));
     return smoothPath(p);
   }
   bool isBezier(Scope &) const override { return true; }
@@ -1714,13 +1718,15 @@ struct InvokeStmt : Stmt {
     auto ait = named.find("at"), rit = named.find("rotate"), sit = named.find("scale");
     if (ait != named.end() && ait->second.e) {
       Value v = ait->second.e->eval(caller);
-      if (v.type == Value::LIST && v.items.size() >= 2) { frame.translate(v.items[0].num, v.items[1].num); hasFrame = true; }
+      const point p = puntoDe("at", v);
+      frame.translate(p.x, p.y);
+      hasFrame = true;
     }
-    if (rit != named.end() && rit->second.e) { frame.rotate(rit->second.e->eval(caller).num); hasFrame = true; }
+    if (rit != named.end() && rit->second.e) { frame.rotate(rit->second.e->eval(caller).numero()); hasFrame = true; }
     if (sit != named.end() && sit->second.e) {
       Value v = sit->second.e->eval(caller);
-      if (v.type == Value::LIST && v.items.size() >= 2) frame.scale(v.items[0].num, v.items[1].num);
-      else                                              frame.scale(v.num, v.num);
+      if (v.type == Value::LIST && v.items.size() >= 2) frame.scale(v.items[0].numero(), v.items[1].numero());
+      else                                              frame.scale(v.numero(), v.numero());
       hasFrame = true;
     }
 
@@ -1772,9 +1778,9 @@ struct ForStmt : Stmt {
   ExprPtr start, end, step;      // step null = 1
   StmtPtr body;                  // BlockStmt
   void exec(Scope &parent, MetaGrafica &mg, GraphicsItemList &out) override {
-    double a = start->eval(parent).num;
-    double b = end->eval(parent).num;
-    double s = step ? step->eval(parent).num : 1.0;
+    double a = start->eval(parent).numero();
+    double b = end->eval(parent).numero();
+    double s = step ? step->eval(parent).numero() : 1.0;
     if (s == 0.0) { evalError("step 0 en for (bucle infinito)"); return; }
     Scope loop(&parent);         // aloja la variable del for; se descarta al salir
     const double eps = 1e-9;
@@ -1793,7 +1799,7 @@ struct IfStmt : Stmt {
   StmtPtr thenB;                 // BlockStmt
   StmtPtr elseB;                 // BlockStmt, IfStmt (else if), o null
   void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &out) override {
-    if (cond->eval(s).num != 0.0) thenB->run(s, mg, out);
+    if (cond->eval(s).numero() != 0.0) thenB->run(s, mg, out);
     else if (elseB)               elseB->run(s, mg, out);
   }
 };
@@ -1801,27 +1807,32 @@ struct IfStmt : Stmt {
 // --- Helpers para leer args nombrados (número, punto, escala) ----------------
 static double namedNum(Scope &s, const std::map<std::string, ExprPtr> &m, const char *k, double def) {
   auto it = m.find(k);
-  return it == m.end() ? def : it->second->eval(s).num;
+  return it == m.end() ? def : it->second->eval(s).numero();
+}
+// Un punto (x, y). Cualquier otra cosa se cambiaba por el default, en silencio: `at=3`.
+static point puntoDe(const char *k, const Value &v) {
+  if (v.type != Value::LIST || v.items.size() != 2)
+    evalError(k, "= tiene que ser un punto (x, y)");
+  return point(v.items[0].numero(), v.items[1].numero());
 }
 static point namedPoint(Scope &s, const std::map<std::string, ExprPtr> &m, const char *k, double dx, double dy) {
   auto it = m.find(k);
   if (it == m.end()) return point(dx, dy);
-  Value v = it->second->eval(s);
-  if (v.type == Value::LIST && v.items.size() >= 2) return point(v.items[0].num, v.items[1].num);
-  return point(dx, dy);
+  return puntoDe(k, it->second->eval(s));
 }
 static point namedScale(Scope &s, const std::map<std::string, ExprPtr> &m, const char *k) {
   auto it = m.find(k);
   if (it == m.end()) return point(1, 1);
   Value v = it->second->eval(s);
-  if (v.type == Value::LIST && v.items.size() >= 2) return point(v.items[0].num, v.items[1].num);
-  return point(v.num, v.num);   // scale=s uniforme
+  if (v.type == Value::LIST && v.items.size() >= 2) return point(v.items[0].numero(), v.items[1].numero());
+  return point(v.numero(), v.numero());   // scale=s uniforme
 }
 static std::string namedStr(Scope &s, const std::map<std::string, ExprPtr> &m, const char *k) {
   auto it = m.find(k);
   if (it == m.end()) return "";
   Value v = it->second->eval(s);
-  return v.type == Value::STRING ? v.str : "";
+  if (v.type != Value::STRING) evalError(k, "= tiene que ser un texto, entre comillas");
+  return v.str;
 }
 
 // `scale=` de un eje, `xscale=`/`yscale=` de un plot.
@@ -1840,7 +1851,7 @@ static void namedVec3(Scope &s, const std::map<std::string, ExprPtr> &m,
   Value v = it->second->eval(s);
   if (v.type != Value::LIST || v.items.size() < 3)
     evalError("plane3d: tiene que ser una lista de tres, [x,y,z], el argumento ", k);
-  for (int i = 0; i < 3; i++) out[i] = v.items[i].num;
+  for (int i = 0; i < 3; i++) out[i] = v.items[i].numero();
 }
 
 // view3d(azimuth=, elevation=) / view3d(type="oblique", angle=, foreshorten=)
@@ -1912,8 +1923,8 @@ struct MatrixCtor { int op = OPMID; std::vector<ExprPtr> args; };
 static Matrix buildTransform(Scope &s, const std::vector<MatrixCtor> &ctors) {
   Matrix m;   // identidad
   for (const auto &c : ctors) {
-    double a0 = !c.args.empty() ? c.args[0]->eval(s).num : 0.0;
-    double a1 = c.args.size() > 1 ? c.args[1]->eval(s).num : a0;   // 1 arg → uniforme
+    double a0 = !c.args.empty() ? c.args[0]->eval(s).numero() : 0.0;
+    double a1 = c.args.size() > 1 ? c.args[1]->eval(s).numero() : a0;   // 1 arg → uniforme
     switch (c.op) {
       case OPMTL: m.translate(a0, a1); break;
       case OPMRT: m.rotate(a0);        break;
@@ -2012,9 +2023,9 @@ struct FitStmt : Stmt {
 
   void exec(Scope &caller, MetaGrafica &mg, GraphicsItemList &out) override {
     if (coords.size() < 4) { evalError("fit requiere un rectángulo (2 puntos)"); return; }
-    double x1 = coords[0]->eval(caller).num, y1 = coords[1]->eval(caller).num;
-    double x2 = coords[2]->eval(caller).num, y2 = coords[3]->eval(caller).num;
-    bool stretch = stretchE && stretchE->eval(caller).num != 0.0;
+    double x1 = coords[0]->eval(caller).numero(), y1 = coords[1]->eval(caller).numero();
+    double x2 = coords[2]->eval(caller).numero(), y2 = coords[3]->eval(caller).numero();
+    bool stretch = stretchE && stretchE->eval(caller).numero() != 0.0;
 
     // fit de un path (§9): usa el bbox REAL del path como caja fuente y hornea la
     // matriz en los puntos (Polyline), sin OPMPUSH/OPMPOP (nada que se fugue).
@@ -2100,7 +2111,7 @@ struct PlaceStmt : Stmt {
     double shift = namedNum(caller, named, "shift", 1.0);   // default: instancia en el 2º punto (§10.1)
     double gap   = namedNum(caller, named, "gap", 0.0);
     int    count = (int)namedNum(caller, named, "count", 1);
-    bool   both  = named.count("both_sides") && named.at("both_sides")->eval(caller).num != 0.0;
+    bool   both  = named.count("both_sides") && named.at("both_sides")->eval(caller).numero() != 0.0;
 
     // locus = arco. `r` es el circular de siempre; `rx`/`ry` lo hacen ELÍPTICO
     // (§10.1), como `arc` en §4.5 — el locus de una órbita no tiene por qué ser
@@ -2111,8 +2122,8 @@ struct PlaceStmt : Stmt {
       double rx = namedNum(caller, named, "rx", namedNum(caller, named, "r", 1));
       double ry = namedNum(caller, named, "ry", rx);
       double from = namedNum(caller, named, "from", 0), to = namedNum(caller, named, "to", 360);
-      point c(coords.size() > 1 ? coords[0]->eval(caller).num : 0,
-              coords.size() > 1 ? coords[1]->eval(caller).num : 0);
+      point c(coords.size() > 1 ? coords[0]->eval(caller).numero() : 0,
+              coords.size() > 1 ? coords[1]->eval(caller).numero() : 0);
       auto sr = std::make_unique<StructureArc>();
       sr->setStructure(s); sr->setScale(scale, scale); sr->setRadii(rx, ry);
       sr->setAngles(from, to); sr->setPoint(c); sr->setShift(shift); sr->setBothSides(both);
@@ -2121,9 +2132,9 @@ struct PlaceStmt : Stmt {
         Value av = ait->second->eval(caller);
         std::vector<double> stops;
         if (av.type == Value::LIST)
-          for (const Value &e : av.items) stops.push_back(e.num);
+          for (const Value &e : av.items) stops.push_back(e.numero());
         else
-          stops.push_back(av.num);
+          stops.push_back(av.numero());
         sr->setStops(stops);
       }
       out.push_back(std::move(sr));
@@ -2135,7 +2146,7 @@ struct PlaceStmt : Stmt {
     if (coords.size() >= 6) {
       Path pth;
       for (size_t i = 0; i + 1 < coords.size(); i += 2)
-        pth.push_back(point(coords[i]->eval(caller).num, coords[i + 1]->eval(caller).num));
+        pth.push_back(point(coords[i]->eval(caller).numero(), coords[i + 1]->eval(caller).numero()));
       auto sp = std::make_unique<StructurePath>();
       sp->setStructure(s); sp->setScale(scale); sp->setPath(std::move(pth)); sp->setOrient(true);
       out.push_back(std::move(sp));
@@ -2144,8 +2155,8 @@ struct PlaceStmt : Stmt {
 
     // locus = línea (2 puntos)
     if (coords.size() < 4) { evalError("place sobre línea requiere 2 puntos"); return; }
-    point p1(coords[0]->eval(caller).num, coords[1]->eval(caller).num);
-    point p2(coords[2]->eval(caller).num, coords[3]->eval(caller).num);
+    point p1(coords[0]->eval(caller).numero(), coords[1]->eval(caller).numero());
+    point p2(coords[2]->eval(caller).numero(), coords[3]->eval(caller).numero());
 
     // count>1: reparte count instancias UNIFORMES a lo largo del segmento (§10.1).
     // Cada instancia se posiciona directo del locus (sin acumular transformación,
@@ -2238,12 +2249,12 @@ static Path sinePathFromArgs(Scope &s, const std::map<std::string, ExprPtr> &nam
   double n = namedNum(s, named, "half_cycles", 1);
   double A = namedNum(s, named, "amplitude", 1);
   double phase = namedNum(s, named, "phase", 0);
-  bool squared = named.count("squared") && named.at("squared")->eval(s).num != 0.0;
+  bool squared = named.count("squared") && named.at("squared")->eval(s).numero() != 0.0;
   if (coords.size() < 4) { evalError("sine requiere una base (2 puntos)"); return Path(); }
   if (phase != 0.0 && squared)
     std::fprintf(stderr, "sine: phase!=0 con squared aún no implementado; se dibuja phase=0\n");
-  point p1(coords[0]->eval(s).num, coords[1]->eval(s).num);
-  point p2(coords[2]->eval(s).num, coords[3]->eval(s).num);
+  point p1(coords[0]->eval(s).numero(), coords[1]->eval(s).numero());
+  point p2(coords[2]->eval(s).numero(), coords[3]->eval(s).numero());
   return sineBezierPath(p1, p2, n, A, phase, squared);
 }
 
@@ -2299,10 +2310,10 @@ struct PrimStmt : Stmt {
 
   double namedOr(Scope &s, const char *k, double def) const {
     auto it = named.find(k);
-    return it == named.end() ? def : it->second->eval(s).num;
+    return it == named.end() ? def : it->second->eval(s).numero();
   }
   double posOr(Scope &s, size_t i, double def) const {
-    return i < pos.size() ? pos[i]->eval(s).num : def;
+    return i < pos.size() ? pos[i]->eval(s).numero() : def;
   }
 
   // §4.5/§4.9 — radios de circle/ellipse/arc. La magnitud que define la forma va
@@ -2319,17 +2330,17 @@ struct PrimStmt : Stmt {
     auto namedNum = [&](const char *k, double &out) {
       auto it = named.find(k);
       if (it == named.end()) return false;
-      out = it->second->eval(s).num;
+      out = it->second->eval(s).numero();
       return true;
     };
     if (!pos.empty())
-      rx = pos[0]->eval(s).num;
+      rx = pos[0]->eval(s).numero();
     else if (!namedNum("r", rx) && !namedNum("rx", rx))
       evalError((name + " requiere un radio: " +
                  (circular ? "(r) o (r=…)" : "(r), (rx, ry) o (rx=…, ry=…)")).c_str());
     ry = rx;
     if (circular) return;
-    if (pos.size() > 1) ry = pos[1]->eval(s).num;
+    if (pos.size() > 1) ry = pos[1]->eval(s).numero();
     else namedNum("ry", ry);
   }
 
@@ -2351,10 +2362,10 @@ struct PrimStmt : Stmt {
           evalError("una coordenada-lista debe ser un punto [x,y] (2 valores), en ", name);
         if (pending)
           evalError("coordenada suelta sin pareja antes de un punto [x,y], en ", name);
-        path.push_back(point(v.items[0].num, v.items[1].num));
+        path.push_back(point(v.items[0].numero(), v.items[1].numero()));
       } else {                                  // un escalar: se empareja
-        if (!pending) { px = v.num; pending = true; }
-        else { path.push_back(point(px, v.num)); pending = false; }
+        if (!pending) { px = v.numero(); pending = true; }
+        else { path.push_back(point(px, v.numero())); pending = false; }
       }
     }
     if (pending)
@@ -2420,7 +2431,7 @@ struct PrimStmt : Stmt {
     // polyline/polygon/bezier(<PathExpr>): un path del álgebra §9 (§9) como único
     // subtrayecto. El resultado del álgebra es una secuencia plana de puntos.
     if (pathArg && isPoly) {
-      bool closed = named.count("closed") && named.at("closed")->eval(s).num != 0.0;
+      bool closed = named.count("closed") && named.at("closed")->eval(s).numero() != 0.0;
       Path path = pathArg->evalPath(s);
       // `polygon` y `polyline` unen con rectas los controles de una curva generada:
       // sale una cometa (o una quebrada) en vez de la curva. Una vez por sentencia, aunque esté en un lazo.
@@ -2444,7 +2455,7 @@ struct PrimStmt : Stmt {
       // §4.1: closed=true cierra cada subtrayecto (closepath) sin repetir el
       // punto inicial. Default false = polilínea abierta. En polygon es redundante
       // (el relleno ya cierra); solo cambia algo si se pide explícitamente.
-      bool closed = named.count("closed") && named.at("closed")->eval(s).num != 0.0;
+      bool closed = named.count("closed") && named.at("closed")->eval(s).numero() != 0.0;
       size_t start = 0;
       auto flush = [&](size_t end) {
         Path path = evalPath(s, start, end);
@@ -2480,15 +2491,15 @@ struct PrimStmt : Stmt {
             evalError("rectangle: da las esquinas O (w,h,at), no ambos (§4.4)");
           if (!named.count("w") && !named.count("h"))
             evalError("rectangle con at= necesita un tamaño: w= y h= (§4.4)");
-          double w = named.count("w") ? named.at("w")->eval(s).num
-                                      : named.at("h")->eval(s).num;   // solo h → cuadrado
-          double h = named.count("h") ? named.at("h")->eval(s).num : w;
+          double w = named.count("w") ? named.at("w")->eval(s).numero()
+                                      : named.at("h")->eval(s).numero();   // solo h → cuadrado
+          double h = named.count("h") ? named.at("h")->eval(s).numero() : w;
           double cx = 0, cy = 0;
           if (named.count("at")) {
             Value a = named.at("at")->eval(s);
             if (a.type != Value::LIST || a.items.size() < 2)
               evalError("rectangle: at= debe ser un punto (x, y) (§4.4)");
-            cx = a.items[0].num; cy = a.items[1].num;
+            cx = a.items[0].numero(); cy = a.items[1].numero();
           }
           Path r;
           r.push_back(point(cx - w / 2.0, cy - h / 2.0));
@@ -2531,7 +2542,7 @@ struct PrimStmt : Stmt {
         auto oit = named.find("marker_orient");
         if (oit != named.end()) {
           Value ov = oit->second->eval(s);
-          if (ov.type == Value::NUMBER) { orient = false; p->setFixedAngle(ov.num); }  // ángulo fijo en grados
+          if (ov.type == Value::NUMBER) { orient = false; p->setFixedAngle(ov.numero()); }  // ángulo fijo en grados
           else if (ov.str == "auto") orient = true;
           else if (ov.str == "fixed") orient = false;
           else evalError("marker_orient debe ser \"auto\", \"fixed\" o un ángulo en grados: ", ov.str);
@@ -2637,7 +2648,7 @@ struct PrimStmt : Stmt {
       auto it = named.find(key);
       if (it == named.end()) { mode = 0; return; }
       Value ov = it->second->eval(s);
-      if (ov.type == Value::NUMBER)  { mode = 4; angle = ov.num; }
+      if (ov.type == Value::NUMBER)  { mode = 4; angle = ov.numero(); }
       else if (ov.str == "auto")     mode = 1;
       else if (ov.str == "fixed")    mode = 2;
       else if (ov.str == "reverse")  mode = 3;
@@ -2792,7 +2803,7 @@ struct PrimStmt : Stmt {
       if (it == named.end()) { mode = gMode; abs = gAbs; return; }
       Value ov = it->second->eval(s);
       mode = 0; abs = 0;
-      if (ov.type == Value::NUMBER)  { mode = 3; abs = ov.num; }
+      if (ov.type == Value::NUMBER)  { mode = 3; abs = ov.numero(); }
       else if (ov.str == "auto")     mode = 0;
       else if (ov.str == "reverse")  mode = 1;
       else if (ov.str == "fixed")    mode = 2;
@@ -2841,9 +2852,9 @@ struct PrimStmt : Stmt {
         evalError("marker_at necesita `marker=` (la forma que se estampa)");
       Value av = named.at("marker_at")->eval(s);
       if (av.type == Value::LIST)
-        for (const Value &e : av.items) add(mit->second.get(), e.num, gMode, gAbs);
+        for (const Value &e : av.items) add(mit->second.get(), e.numero(), gMode, gAbs);
       else
-        add(mit->second.get(), av.num, gMode, gAbs);
+        add(mit->second.get(), av.numero(), gMode, gAbs);
     }
     if (start) add(start, a0, sMode, sAbs);
     if (end)   add(end, a1, eMode, eAbs);
@@ -2883,7 +2894,7 @@ struct TextStmt : Stmt {
     Value c = content->eval(s);
     std::string str;
     if (c.type == Value::STRING) str = c.str;
-    else { char buf[64]; formatLabel(buf, sizeof buf, "%g", c.num); str = conMenos(buf); }
+    else { char buf[64]; formatLabel(buf, sizeof buf, "%g", c.numero()); str = conMenos(buf); }
 
     // Estilo por-primitiva (§7.5), acotado a este text() con push/pop de estado
     // (como PrimStmt); sin esto los parámetros nombrados se parsean pero se
@@ -2938,10 +2949,10 @@ struct TextStmt : Stmt {
             evalError("una coordenada-lista debe ser un punto [x,y] (2 valores), en text");
           if (pending)
             evalError("coordenada suelta sin pareja antes de un punto [x,y], en text");
-          pts.push_back(point(v.items[0].num, v.items[1].num));
+          pts.push_back(point(v.items[0].numero(), v.items[1].numero()));
         } else {
-          if (!pending) { px = v.num; pending = true; }
-          else { pts.push_back(point(px, v.num)); pending = false; }
+          if (!pending) { px = v.numero(); pending = true; }
+          else { pts.push_back(point(px, v.numero())); pending = false; }
         }
       }
       if (pending)
@@ -3038,7 +3049,7 @@ struct TicksStmt : Stmt {
   std::map<std::string, ExprPtr> named;
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &out) override {
     checkKnownArgs("ticks", named, kTicksArgs);
-    int count = pos.empty() ? (int)namedNum(s, named, "count", 0) : (int)pos[0]->eval(s).num;
+    int count = pos.empty() ? (int)namedNum(s, named, "count", 0) : (int)pos[0]->eval(s).numero();
     point mark = namedPoint(s, named, "mark", 0, 0);
     point at   = namedPoint(s, named, "at", 0, 0);
     point adv  = namedPoint(s, named, "advance", 0, 0);
@@ -3065,8 +3076,8 @@ struct GridStmt : Stmt {
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &out) override {
     checkKnownArgs("grid", named, kGridArgs);
     if (coords.size() < 4) return;
-    double x0 = coords[0]->eval(s).num, y0 = coords[1]->eval(s).num;
-    double x1 = coords[2]->eval(s).num, y1 = coords[3]->eval(s).num;
+    double x0 = coords[0]->eval(s).numero(), y0 = coords[1]->eval(s).numero();
+    double x1 = coords[2]->eval(s).numero(), y1 = coords[3]->eval(s).numero();
     double xstep = namedNum(s, named, "xstep", 0);
     double ystep = namedNum(s, named, "ystep", 0);
     GraphicsItemList attrs;
@@ -3149,8 +3160,8 @@ struct AxisStmt : Stmt {
     checkRenamedAxisArgs(named);
     checkKnownArgs("axis", named, kAxisArgs);
     if (coords.size() < 4) return;
-    point p1(coords[0]->eval(s).num, coords[1]->eval(s).num);
-    point p2(coords[2]->eval(s).num, coords[3]->eval(s).num);
+    point p1(coords[0]->eval(s).numero(), coords[1]->eval(s).numero());
+    point p2(coords[2]->eval(s).numero(), coords[3]->eval(s).numero());
     double from = namedNum(s, named, "from", 0), to = namedNum(s, named, "to", 1);
     double step = namedNum(s, named, "step", 1);
     double startv = named.count("start") ? namedNum(s, named, "start", from) : from;
@@ -3183,8 +3194,8 @@ struct AxisStmt : Stmt {
     { auto it = named.find("extend");
       if (it != named.end()) {
         Value ev = it->second->eval(s);
-        if (ev.type == Value::LIST && ev.items.size() >= 2) { extLo = ev.items[0].num; extHi = ev.items[1].num; }
-        else extLo = extHi = ev.num;
+        if (ev.type == Value::LIST && ev.items.size() >= 2) { extLo = ev.items[0].numero(); extHi = ev.items[1].numero(); }
+        else extLo = extHi = ev.numero();
       } }
 
     // scale="log": from/to en valores (no exponentes); step = décadas enteras
@@ -3681,7 +3692,7 @@ struct LegendStmt : Stmt {
 
         Value lv = e.label->eval(s);
         if (lv.type == Value::STRING) str = lv.str;
-        else { char buf[64]; formatLabel(buf, sizeof buf, "%g", lv.num); str = conMenos(buf); }
+        else { char buf[64]; formatLabel(buf, sizeof buf, "%g", lv.numero()); str = conMenos(buf); }
       }
 
       // Texto de la entrada (hereda align/valign/font_size del push de arriba).
@@ -3727,8 +3738,8 @@ struct TableStmt : Stmt {
     { auto it = named.find("col_widths");
       if (it == named.end()) { evalError("table: requiere col_widths=(…) en puntos"); return; }
       Value v = it->second->eval(s);
-      if (v.type == Value::LIST) for (auto &e : v.items) cw.push_back(e.num);
-      else cw.push_back(v.num);
+      if (v.type == Value::LIST) for (auto &e : v.items) cw.push_back(e.numero());
+      else cw.push_back(v.numero());
     }
     if (cw.empty()) { evalError("table: col_widths= vacío"); return; }
     for (auto &r : rows)
@@ -3761,7 +3772,7 @@ struct TableStmt : Stmt {
     auto itAt = named.find("at");
     Value atv = itAt != named.end() ? itAt->second->eval(s) : Value();
     if (itAt != named.end() && atv.type == Value::LIST && atv.items.size() >= 2) {
-      x0 = atv.items[0].num; y1 = atv.items[1].num;
+      x0 = atv.items[0].numero(); y1 = atv.items[1].numero();
     } else {
       std::string at = (itAt != named.end() && atv.type == Value::STRING) ? atv.str : "top-right";
       if (!inPlot) {
@@ -3795,12 +3806,12 @@ struct TableStmt : Stmt {
     { auto it = named.find("border");
       if (it != named.end()) { Value v = it->second->eval(s);
         if (v.type == Value::STRING) gridColor = colorFromValue(v);
-        else if (v.num == 0.0) hasGrid = false; } }
+        else if (v.numero() == 0.0) hasGrid = false; } }
     int  labColor = 0xf0f0f0; bool hasLab = false;       // 1ª columna, como el original
     { auto it = named.find("label_col");
       if (it != named.end()) { Value v = it->second->eval(s);
         if (v.type == Value::STRING) { hasLab = true; labColor = colorFromValue(v); }
-        else if (v.num != 0.0) { hasLab = true; if (v.num != 1.0) labColor = (int)v.num; } } }
+        else if (v.numero() != 0.0) { hasLab = true; if (v.numero() != 1.0) labColor = (int)v.numero(); } } }
 
     auto rect = [&](double a, double b, double c, double d, int color) {
       out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
@@ -3859,7 +3870,7 @@ struct TableStmt : Stmt {
         Value v = rows[r].cells[c]->eval(s);
         std::string str;
         if (v.type == Value::STRING) str = v.str;
-        else { char buf[64]; formatLabel(buf, sizeof buf, fmt, v.num); str = conMenos(buf); }
+        else { char buf[64]; formatLabel(buf, sizeof buf, fmt, v.numero()); str = conMenos(buf); }
         // La cara de la 1ª columna se ACOTA con push/pop: `parse_text` la hornea en el
         // Text y `Text::draw` la deja puesta en el dispositivo, así que sin esto un
         // label_font="bold" se fugaría a las celdas de valor de la misma fila (que van
@@ -3904,7 +3915,7 @@ struct PlotStmt : Stmt {
       if (v.type != Value::LIST || v.items.size() < 2) {
         evalError("plot: requiere una tupla (from,to) en el arg ", k); return false;
       }
-      r = point(v.items[0].num, v.items[1].num); return true;
+      r = point(v.items[0].numero(), v.items[1].numero()); return true;
     };
     point xr, yr;
     if (!getRange("x", xr) || !getRange("y", yr)) return;
@@ -3920,8 +3931,8 @@ struct PlotStmt : Stmt {
       if (bv.type != Value::LIST || bv.items.size() < 4) {
         evalError("plot: box= requiere 4 valores (x0,y0, x1,y1)"); return;
       }
-      bx0 = bv.items[0].num; by0 = bv.items[1].num;
-      bx1 = bv.items[2].num; by1 = bv.items[3].num;
+      bx0 = bv.items[0].numero(); by0 = bv.items[1].numero();
+      bx1 = bv.items[2].numero(); by1 = bv.items[3].numero();
     } else {
       double wx, wy, wdx, wdy; mg.getWindow(wx, wy, wdx, wdy);
       bx0 = wx; by0 = wy; bx1 = wx + wdx; by1 = wy + wdy;
@@ -3946,7 +3957,7 @@ struct PlotStmt : Stmt {
       if (it == m.end()) return;                       // no dice nada: hereda
       Value gv = it->second->eval(s);
       if (gv.type == Value::STRING) { on = true; color = colorFromValue(gv); }
-      else if (gv.num != 0.0) { on = true; if (gv.num != 1.0) color = (int)gv.num; }
+      else if (gv.numero() != 0.0) { on = true; if (gv.numero() != 1.0) color = (int)gv.numero(); }
       else on = false;                                 // grid=false apaga explícitamente
     };
     bool hasGrid = false;
@@ -4108,8 +4119,8 @@ struct PlotStmt : Stmt {
         Value fv = it->second->eval(s);
         bool on = true; int fcol = 0x000000;
         if (fv.type == Value::STRING) fcol = colorFromValue(fv);
-        else if (fv.num == 0.0) on = false;
-        else if (fv.num != 1.0) fcol = (int)fv.num;
+        else if (fv.numero() == 0.0) on = false;
+        else if (fv.numero() != 1.0) fcol = (int)fv.numero();
         if (on) {
           out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
           { auto a = std::make_unique<Attribute>(); a->set(AT_LCOLOR, fcol); out.push_back(std::move(a)); }
@@ -4148,7 +4159,7 @@ struct PlotStmt : Stmt {
       if (it == ax.named.end()) return dflt;
       const SrcPos plotPos = g_evalPos;
       g_evalPos = ax.pos;
-      double v = it->second->eval(s).num;
+      double v = it->second->eval(s).numero();
       if (log && v <= 0) {
         evalError("plot: base= requiere un valor positivo en eje log, en ", which);
         return dflt;

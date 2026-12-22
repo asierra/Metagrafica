@@ -38,7 +38,11 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
     mensaje dice cuáles valen;
   - un argumento que esa primitiva no usa: `dot(r=2)` dibujaba con radio 1 (es `size=`), y
     `bezier(marker_end="arrow")` salía sin flecha. También los valores sin nombre que sobran
-    (`grid(1, 1)`) y los repetidos (`dot(3, size=2)`).
+    (`grid(1, 1)`) y los repetidos (`dot(3, size=2)`);
+  - un texto o una lista donde va un número: valían 0, así que `circle("3")` salía de radio 0 y
+    `"red" == "blue"` era **verdadero**. `==` y `!=` comparan ahora textos;
+  - una cuenta sin resultado: dividir entre cero o elevar un negativo a un exponente fraccionario
+    dejaba `nan` en la salida. Aborta aunque el valor se reemplace después.
 - **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
   valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
   es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como

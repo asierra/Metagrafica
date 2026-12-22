@@ -5402,3 +5402,23 @@ primitiva de trayecto» la lleva. La implementación siempre fue solo de `polyli
 construyó —ninguna figura lo pide—: el error da la salida, una polilínea sobre `sample`, y la
 referencia ya dice la verdad. Fixtures: nueve `arg_*` que deben fallar y
 `arg_por_primitiva_legitimo`, con cada primitiva y todos los suyos.
+
+## 2026-12-22 (octies) — Un texto ya no vale 0
+
+`Value` guarda número, texto y lista en campos separados, y todo el compilador leía `.num` sin mirar
+el tipo: un texto o una lista valían 0. `circle("3")` tenía radio 0 y, lo peor, `"red" == "blue"` era
+**verdadero**, porque comparaba 0 con 0. Ahora se lee con `Value::numero()`, que aborta diciendo qué
+llegó. `==` y `!=` comparan textos; mezclar tipos es error. También abortan las cuentas sin resultado
+(`1/0`, `mod(a, 0)`, `(-8)^(1/3)`), que dejaban `nan` en la salida con código 0.
+
+**Cómo se midió antes de prohibir.** Una copia temporal del compilador anotaba cada lectura de `.num`
+sobre algo que no fuera número: cero en el corpus, los fixtures, V1 traducido y los bloques de la
+documentación. Como un cero es sospechoso, se comprobó con un caso malo que el instrumento sí detecta.
+
+📌 **La medición cubría las conversiones y no los `nan`**, y ahí sí había un uso: `turning_points`
+evaluaba `((xq-xm)/wr)^qr` también a la izquierda del mínimo, donde la base es negativa, y pisaba el
+resultado en la línea siguiente. El `nan` nunca llegaba al dibujo. Se corrigió el ejemplo con `abs`,
+sin mover su salida, y no se relajó la regla: es la misma que ya tenía `sqrt`.
+
+La comparación de textos la guarda `test/errors/tipo_legitimo.mg`: si vuelve a ser siempre verdadera,
+la rama equivocada pide un índice que no existe y deja de compilar.

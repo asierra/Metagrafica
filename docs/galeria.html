@@ -1022,7 +1022,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">Sq</span> = <span class="n">0</span>
 <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> NQ {
     <span class="a">xq</span> = x1 + (i-<span class="n">0.5</span>)*hq
-    <span class="a">Vq</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xq-xm)/wr)^qr))
+    <span class="a">Vq</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xq-xm)/wr)^qr))
     <span class="k">if</span> xq &lt; xm { <span class="a">Vq</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xq)/wl)^pl)) }
     <span class="a">dq</span> = Ec - Vq
     <span class="k">if</span> dq &gt; <span class="n">0</span> { <span class="a">Sq</span> = Sq + <span class="f">sqrt</span>(dq)*hq }
@@ -1041,7 +1041,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="k">path</span> <span class="a">curvaV</span> = { <span class="n">0</span> <span class="n">0</span> }
 <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> NV {
     <span class="a">xv</span> = xmin + i*hv
-    <span class="a">Vv</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xv-xm)/wr)^qr))
+    <span class="a">Vv</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xv-xm)/wr)^qr))
     <span class="k">if</span> xv &lt; xm { <span class="a">Vv</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xv)/wl)^pl)) }
     <span class="k">path</span> curvaV += { <span class="n">0</span> <span class="n">0</span>  hv Vv-Vprev }
     <span class="a">Vprev</span> = Vv
@@ -1103,13 +1103,13 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> N {
         <span class="a">x</span> = xa + i*h
         <span class="a">xc</span> = x - h/<span class="n">2</span>
-        <span class="a">Vc</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xc-xm)/wr)^qr))
+        <span class="a">Vc</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xc-xm)/wr)^qr))
         <span class="k">if</span> xc &lt; xm { <span class="a">Vc</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xc)/wl)^pl)) }
         <span class="a">dd</span> = E - Vc
         <span class="k">if</span> dd &gt; <span class="n">0</span> { <span class="a">fase</span> = fase + C*<span class="f">sqrt</span>(dd)*h }
         <span class="c">% Los extremos de ψ ~ cos(φ−π/4)/√k caen cada π de fase</span>
         <span class="k">if</span> fase &gt; <span class="n">pi</span>/<span class="n">4</span> + kk*<span class="n">pi</span> {
-            <span class="a">Vx</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((x-xm)/wr)^qr))
+            <span class="a">Vx</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(x-xm)/wr)^qr))
             <span class="k">if</span> x &lt; xm { <span class="a">Vx</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-x)/wl)^pl)) }
             <span class="a">mag</span> = S*((E-Vx)^(<span class="n">0</span>-<span class="n">0.25</span>))
             <span class="a">ecur</span> = mag
@@ -1141,9 +1141,9 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
         <span class="k">if</span> hay == <span class="n">1</span> {
             <span class="a">xp</span> = xr + ee
             <span class="a">xn</span> = xr - ee
-            <span class="a">Vp</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xp-xm)/wr)^qr))
+            <span class="a">Vp</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xp-xm)/wr)^qr))
             <span class="k">if</span> xp &lt; xm { <span class="a">Vp</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xp)/wl)^pl)) }
-            <span class="a">Vn</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xn-xm)/wr)^qr))
+            <span class="a">Vn</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xn-xm)/wr)^qr))
             <span class="k">if</span> xn &lt; xm { <span class="a">Vn</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xn)/wl)^pl)) }
             <span class="a">pend</span> = <span class="f">abs</span>((Vp-Vn)/(<span class="n">2</span>*ee))
             <span class="a">dd</span> = KAIRY*(pend^(<span class="n">0</span>-<span class="n">1</span>/<span class="n">3</span>))

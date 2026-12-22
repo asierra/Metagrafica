@@ -248,8 +248,9 @@ orden de la lista es la ejecución.
   primitiva (`primArgs`). Queda `marker_size=` y similares sin ningún `marker=`, que no hacen nada.
 - [ ] Marcadores en `bezier`, `smooth` y `sine`: hoy son error con la salida de `sample`. Falta una
   figura que pida construirlos.
-- [ ] Tipos equivocados: `circle(xs)` con una lista o `circle("3")` dan radio 0; `xs + [3]` da algo
-  de longitud 0.
+- [x] ~~Tipos equivocados: `circle("3")` daba radio 0~~ — CERRADO 2026-12-22 (`Value::numero()`).
+- [ ] `path p = { (1,1) (2,2) }`: el literal de `path` no acepta puntos, y `polyline { … }` sí. Era
+  silencioso; ahora es error de tipos. Aprobado admitirlos, en commit aparte.
 - [ ] `color "none"` está en la especificación (§7.3) como «sin trazo» y no está construido: avisa.
 - [ ] `dash=[10, 2]` está en la especificación (§4.10) y no está construido: es error.
 - [ ] `font` busca subcadenas, así que `"sanserif bolt"` se acepta como sanserif.

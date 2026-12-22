@@ -572,9 +572,15 @@ to trim an arc, for instance ([§4](#4-primitives))— instead of measuring them
 > construction can step outside through rounding, or because the limiting case is legitimate
 > —an arc that ends up entirely hidden—, clamp the value yourself first: that is what
 > `angulo_solido` does with its clamp to [−1, 1], and that saturation **is** the geometry, not
-> a patch.
+> a patch. Dividing by zero, `mod(a, 0)` and raising a negative number to a fractional exponent
+> abort too, even if the value is never drawn.
 
 **Operators:** `+ - * / ^`, comparison `== != < <= > >=`, logical `and` `or` `not`.
+
+**Types are not converted for you.** A string or a list where a number goes is an error:
+`circle("3")`, `xs + [3]`, `closed="true"` (no quotes: `closed=true`). `==` and `!=` also compare
+strings, `if shade == "red" { … }`, but not a string with a number; ordering (`<`, `>`) is for numbers
+only. The exception is `+` with a string, which converts the number: `"n = " + 3`.
 
 ```octave
 for i = 0 to n-1 {
@@ -1432,4 +1438,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 12a3ad5243c2d3837ad6e9efd338b38861b3f128 -->
+<!-- translated-from: referencia.md @ 2de1f5c483fd82cfdda58276dc914fe1620ff367 -->

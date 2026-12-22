@@ -18,9 +18,13 @@
 // --- Valor V3: número, cadena o lista (una tupla es una lista de 2) ---------
 struct Value {
   enum Type { NUMBER, STRING, LIST } type = NUMBER;
-  double num = 0.0;
+  double num = 0.0;          // solo vale si type == NUMBER; para LEERLO, numero()
   std::string str;
   std::vector<Value> items;
+
+  // El número, o error si es otra cosa. Leer `num` directamente daba 0 con un texto o
+  // una lista, sin aviso: `circle("3")` tenía radio 0 y `"red" == "blue"` era verdadero.
+  double numero() const;
 
   Value() {}
   Value(double n) : type(NUMBER), num(n) {}
@@ -57,8 +61,11 @@ extern View3D g_view3d;
 // Representación textual de un Value, para la concatenación con '+' (§6.1) y el
 // estampado de text(). Un número se formatea con %g (entero sin punto, decimales
 // mínimos), igual que TextStmt cuando el contenido evalúa a número.
+inline Value evalError(const char *msg, const std::string &extra = "");
 inline std::string valueToStr(const Value &v) {
   if (v.type == Value::STRING) return v.str;
+  if (v.type == Value::LIST)
+    evalError("una lista no se convierte en texto; usa sus elementos, p. ej. str(xs[0])");
   char buf[64];
   std::snprintf(buf, sizeof buf, "%g", v.num);
   return buf;
@@ -96,12 +103,31 @@ void printCallStack();                 // del más interno al más externo
 //
 // Para condiciones con respaldo sensato (color desconocido → negro) está `warn`,
 // que sí continúa; los sitios que llaman a evalError son errores duros.
-inline Value evalError(const char *msg, const std::string &extra = "") {
+inline Value evalError(const char *msg, const std::string &extra) {
   const std::string donde = g_evalPos.line ? " en " + lugar(g_evalPos) : std::string();
   std::fprintf(stderr, "Error de evaluación%s: %s%s\n", donde.c_str(), msg, extra.c_str());
   printCallStack();
   std::exit(1);
   return Value(0.0);                  // inalcanzable; conserva el tipo de retorno
+}
+
+inline double Value::numero() const {
+  if (type == NUMBER) return num;
+  if (type == LIST)
+    evalError("se esperaba un número y llegó una lista de ", std::to_string(items.size()));
+  std::string pista;
+  char *fin = nullptr;
+  if (str == "true" || str == "false") pista = "; true y false van sin comillas";
+  else if (!str.empty() && (std::strtod(str.c_str(), &fin), *fin == '\0'))
+    pista = "; los números van sin comillas";
+  evalError("se esperaba un número y llegó el texto ", "\"" + str + "\"" + pista);
+  return 0;
+}
+
+// Una cuenta sin resultado (inf o NaN) acababa como `-nan` en la salida, con código 0.
+inline Value finito(double r, const char *msg) {
+  if (!std::isfinite(r)) evalError(msg);
+  return Value(r);
 }
 
 // Aviso NO fatal: imprime y sigue, sin alterar la semántica (a diferencia de
@@ -216,7 +242,7 @@ struct UnExpr : Expr {           // solo '-' unario (§2)
   explicit UnExpr(ExprPtr x) : e(std::move(x)) {}
   Value eval(Scope &sc) const override {
     Value a = e->eval(sc);
-    return Value(-a.num);
+    return Value(-a.numero());
   }
 };
 
@@ -227,7 +253,7 @@ struct NotExpr : Expr {
   ExprPtr e;
   explicit NotExpr(ExprPtr x) : e(std::move(x)) {}
   Value eval(Scope &sc) const override {
-    return Value(e->eval(sc).num == 0.0 ? 1.0 : 0.0);
+    return Value(e->eval(sc).numero() == 0.0 ? 1.0 : 0.0);
   }
 };
 
@@ -238,20 +264,40 @@ struct BinExpr : Expr {          // + - * / ^   y comparación/lógicos (§6.1)
   Value eval(Scope &sc) const override {
     // and/or con cortocircuito: no evalúa la rama derecha si no hace falta
     // (permite guardas como `i < len(a) and a[i] > 0`). Booleano = número !=0.
-    if (op == T_AND) return Value(l->eval(sc).num != 0.0 && r->eval(sc).num != 0.0 ? 1.0 : 0.0);
-    if (op == T_OR)  return Value(l->eval(sc).num != 0.0 || r->eval(sc).num != 0.0 ? 1.0 : 0.0);
+    if (op == T_AND) return Value(l->eval(sc).numero() != 0.0 && r->eval(sc).numero() != 0.0 ? 1.0 : 0.0);
+    if (op == T_OR)  return Value(l->eval(sc).numero() != 0.0 || r->eval(sc).numero() != 0.0 ? 1.0 : 0.0);
     Value lv = l->eval(sc), rv = r->eval(sc);
     // '+' con al menos un operando de cadena = concatenación (§6.1); el número se
     // formatea con %g. Los demás operadores son numéricos.
     if (op == T_PLUS && (lv.type == Value::STRING || rv.type == Value::STRING))
       return Value(valueToStr(lv) + valueToStr(rv));
-    double a = lv.num, b = rv.num;
+    // Los textos se comparan como textos. Mezclar tipos es error y no «distintos»: casi
+    // siempre es un nombre sin comillas o un número con ellas.
+    if (op == T_EQ || op == T_NE) {
+      if (lv.type == Value::LIST || rv.type == Value::LIST)
+        evalError("las listas no se comparan; compara sus elementos, xs[0] == ys[0]");
+      if (lv.type != rv.type)
+        evalError("se compara un texto con un número: el texto es ",
+                  "\"" + (lv.type == Value::STRING ? lv : rv).str + "\"");
+      if (lv.type == Value::STRING)
+        return Value((lv.str == rv.str) == (op == T_EQ) ? 1.0 : 0.0);
+    }
+    if (op == T_PLUS && (lv.type == Value::LIST || rv.type == Value::LIST))
+      evalError("las listas no se suman; escribe los elementos en una sola, [a, b, c]");
+    double a = lv.numero(), b = rv.numero();
     switch (op) {
-      case T_PLUS:  return Value(a + b);
-      case T_MINUS: return Value(a - b);
-      case T_STAR:  return Value(a * b);
-      case T_SLASH: return Value(a / b);
-      case T_CARET: return Value(std::pow(a, b));
+      case T_PLUS:  return finito(a + b, "la suma se sale del rango de los números");
+      case T_MINUS: return finito(a - b, "la resta se sale del rango de los números");
+      case T_STAR:  return finito(a * b, "el producto se sale del rango de los números");
+      case T_SLASH:
+        if (b == 0) evalError("división entre cero");
+        return finito(a / b, "el cociente se sale del rango de los números");
+      case T_CARET:
+        if (a < 0 && b != std::floor(b))
+          evalError("una base negativa no admite exponente fraccionario: ",
+                    "(" + valueToStr(lv) + ")^" + valueToStr(rv));
+        if (a == 0 && b < 0) evalError("cero elevado a un exponente negativo");
+        return finito(std::pow(a, b), "la potencia se sale del rango de los números");
       case T_EQ:    return Value(a == b ? 1.0 : 0.0);
       case T_NE:    return Value(a != b ? 1.0 : 0.0);
       case T_LT:    return Value(a <  b ? 1.0 : 0.0);
@@ -270,7 +316,7 @@ struct IndexExpr : Expr {        // lista[i]  (base 0)
   Value eval(Scope &sc) const override {
     Value *v = sc.find(name);
     if (!v || v->type != Value::LIST) return evalError("no es una lista: ", name);
-    int i = (int)idx->eval(sc).num;
+    int i = (int)idx->eval(sc).numero();
     if (i < 0 || i >= (int)v->items.size()) return evalError("índice fuera de rango en ", name);
     return v->items[i];
   }
@@ -294,9 +340,9 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
     std::vector<Value> a;
     for (auto &e : args) a.push_back(e->eval(sc));
     auto need = [&](size_t n) { return a.size() == n; };
-    if (fn == "sin"   && need(1)) return Value(std::sin(a[0].num));
-    if (fn == "cos"   && need(1)) return Value(std::cos(a[0].num));
-    if (fn == "tan"   && need(1)) return Value(std::tan(a[0].num));
+    if (fn == "sin"   && need(1)) return Value(std::sin(a[0].numero()));
+    if (fn == "cos"   && need(1)) return Value(std::cos(a[0].numero()));
+    if (fn == "tan"   && need(1)) return Value(std::tan(a[0].numero()));
     // sqrt con GUARDA (2026-08-01). Era el último hueco por donde un NaN entraba
     // sin ruido: `sqrt(negativo)` devolvía NaN callando, y de ahí salían coordenadas
     // `-nan` con exit 0 — exactamente el modo de falla que evalError se volvió fatal
@@ -305,12 +351,12 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
     // (el clamp de `angulo_solido` es eso), y una tolerancia silenciosa taparía el
     // caso real. Si alguna figura tropieza con un cero por redondeo, se revisa.
     if (fn == "sqrt"  && need(1)) {
-      if (a[0].num < 0)
-        return evalError("sqrt: argumento negativo: ", std::to_string(a[0].num));
-      return Value(std::sqrt(a[0].num));
+      if (a[0].numero() < 0)
+        return evalError("sqrt: argumento negativo: ", std::to_string(a[0].numero()));
+      return Value(std::sqrt(a[0].numero()));
     }
-    if (fn == "abs"   && need(1)) return Value(std::fabs(a[0].num));
-    if (fn == "atan2" && need(2)) return Value(std::atan2(a[0].num, a[1].num));
+    if (fn == "abs"   && need(1)) return Value(std::fabs(a[0].numero()));
+    if (fn == "atan2" && need(2)) return Value(std::atan2(a[0].numero(), a[1].numero()));
     // asin/acos/atan (2026-08-01): antes solo estaba atan2, y la referencia ENSEÑABA
     // el rodeo —`asin(s)` = `atan2(s, sqrt(1-s*s))`—. Que la documentación tenga que
     // enseñar un rodeo para algo que cabe en cuatro líneas ya era señal; lo que lo
@@ -318,34 +364,35 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
     // atan2 lo propagaba y la figura salía con coordenadas -nan y código 0. Con
     // guarda de dominio el mismo error aborta diciendo qué pasó.
     if (fn == "asin"  && need(1)) {
-      if (a[0].num < -1 || a[0].num > 1)
-        return evalError("asin: argumento fuera de [-1, 1]: ", std::to_string(a[0].num));
-      return Value(std::asin(a[0].num));
+      if (a[0].numero() < -1 || a[0].numero() > 1)
+        return evalError("asin: argumento fuera de [-1, 1]: ", std::to_string(a[0].numero()));
+      return Value(std::asin(a[0].numero()));
     }
     if (fn == "acos"  && need(1)) {
-      if (a[0].num < -1 || a[0].num > 1)
-        return evalError("acos: argumento fuera de [-1, 1]: ", std::to_string(a[0].num));
-      return Value(std::acos(a[0].num));
+      if (a[0].numero() < -1 || a[0].numero() > 1)
+        return evalError("acos: argumento fuera de [-1, 1]: ", std::to_string(a[0].numero()));
+      return Value(std::acos(a[0].numero()));
     }
     // `atan` de un argumento entra aunque `atan2` lo exprese: quien lo busca lo
     // busca por su nombre, y `atan2(y, 1)` no se le ocurre a nadie.
-    if (fn == "atan"  && need(1)) return Value(std::atan(a[0].num));
+    if (fn == "atan"  && need(1)) return Value(std::atan(a[0].numero()));
     // deg/rad: el corpus llevaba 15 conversiones `* 180 / pi` escritas a mano, diez
     // de ellas en una sola figura. Usan `deg2rad` de matrix.h —la misma constante
     // que el motor— para que un ángulo escrito en el .mg y uno calculado por el
     // compilador no puedan divergir en el último dígito.
-    if (fn == "deg"   && need(1)) return Value(a[0].num / deg2rad);
-    if (fn == "rad"   && need(1)) return Value(a[0].num * deg2rad);
+    if (fn == "deg"   && need(1)) return Value(a[0].numero() / deg2rad);
+    if (fn == "rad"   && need(1)) return Value(a[0].numero() * deg2rad);
     // exp/ln (§5.2): entran porque el corpus las exige — un potencial de Morse,
     // D(1-exp(-a(r-re)))², no es escribible sin ellas, y con ellas sus puntos de
     // retorno salen en forma cerrada en vez de medirse sobre la curva dibujada.
-    if (fn == "exp"   && need(1)) return Value(std::exp(a[0].num));
+    if (fn == "exp"   && need(1)) return finito(std::exp(a[0].numero()), "exp: el resultado se sale del rango de los números");
     if (fn == "ln"    && need(1)) {
-      if (a[0].num <= 0)
-        return evalError("ln: argumento no positivo: ", std::to_string(a[0].num));
-      return Value(std::log(a[0].num));
+      if (a[0].numero() <= 0)
+        return evalError("ln: argumento no positivo: ", std::to_string(a[0].numero()));
+      return Value(std::log(a[0].numero()));
     }
-    if (fn == "mod"   && need(2)) return Value(std::fmod(a[0].num, a[1].num));
+    if (fn == "mod"   && need(2) && a[1].numero() == 0) return evalError("mod: el divisor es cero");
+    if (fn == "mod"   && need(2)) return Value(std::fmod(a[0].numero(), a[1].numero()));
     // xyz(x,y,z): un punto del espacio de la escena, proyectado con la `view3d`
     // vigente. Devuelve un PUNTO (lista de dos), igual que point_at, así que
     // sirve donde va una coordenada — sin tocar la gramática.
@@ -353,28 +400,31 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
     // del documento, y dentro de un plane3d se transformaría dos veces.
     if (fn == "xyz" && need(3)) {
       double X, Y;
-      g_view3d.project(a[0].num, a[1].num, a[2].num, X, Y);
+      g_view3d.project(a[0].numero(), a[1].numero(), a[2].numero(), X, Y);
       Value v; v.type = Value::LIST;
       v.items.push_back(Value(X));
       v.items.push_back(Value(Y));
       return v;
     }
+    if (fn == "len"   && need(1) && a[0].type != Value::LIST)
+      return evalError("len: cuenta los elementos de una lista, y llegó ",
+                       a[0].type == Value::STRING ? "el texto \"" + a[0].str + "\"" : "un número");
     if (fn == "len"   && need(1)) return Value((double)a[0].items.size());
     // str(x): número→cadena en formato mínimo (reusa valueToStr). str(x, dec):
     // con dec decimales fijos. Útil para etiquetas concatenadas con '+'; complementa
     // el `decimals` de numbers (§13.2) cuando se arma texto suelto.
     if (fn == "str" && need(1)) return Value(valueToStr(a[0]));
     if (fn == "str" && need(2)) {
-      int dec = (int)a[1].num;
+      int dec = (int)a[1].numero();
       char buf[64];
-      std::snprintf(buf, sizeof buf, "%.*f", dec < 0 ? 0 : dec, a[0].num);
+      std::snprintf(buf, sizeof buf, "%.*f", dec < 0 ? 0 : dec, a[0].numero());
       return Value(std::string(buf));
     }
     // gray(g): color gris como entero RGB. g∈[0,1], 0=negro, 1=blanco (§4).
     // Sirve donde iría un color (fill=/color=): esos aceptan número (RGB directo)
     // o cadena (nombre/hex). Fuera de rango se satura.
     if (fn == "gray" && need(1)) {
-      double g = a[0].num < 0 ? 0 : (a[0].num > 1 ? 1 : a[0].num);
+      double g = a[0].numero() < 0 ? 0 : (a[0].numero() > 1 ? 1 : a[0].numero());
       int c = (int)(g * 255 + 1e-9);   // trunca (como el motor); eps absorbe el error fp (0.2→51, no 50)
       return Value((double)((c << 16) | (c << 8) | c));
     }
