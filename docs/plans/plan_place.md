@@ -1,6 +1,9 @@
 # Plan — `place` se queda con una sola forma
 
 **Estado:** reescrito el 2026-11-29, **sin aprobar**. No se ha cambiado código.
+⏸️ **En espera desde el 2026-12-22:** Alejandro prefiere que `place` sea un comando más útil, que
+complemente lo que ya existe, y busca figuras para discutirlo. El recorte de abajo **no está
+decidido**; ver «Notas para rediseñarlo», al final.
 Sustituye a la versión anterior, «`place` no debe ignorar nada en silencio», que conservaba
 las cuatro formas y convertía en error cada argumento sobrante.
 
@@ -247,3 +250,53 @@ entre copias: `LNST` mueve los dos extremos y `ARCST` el centro. El traductor lo
 en `LNST`. En `ARCST` emite `count=`, que el compilador ignora, así que las repeticiones se
 pierden. Ningún fixture actual lo usa en un arco, por eso ninguna prueba lo ve. El error
 existe se apruebe o no el recorte.
+
+---
+
+## Notas para rediseñarlo (2026-12-22)
+
+**El hueco que se ve hoy:** sembrar una struct completa a lo largo de un trayecto cualquiera,
+orientada y espaciada. Se logra con un `for` y `point_at`/`angle_at`; `place` no acepta un
+`&path`. Lo demás ya está cubierto: avance regular con `repeat`, una copia con
+`S(at=, rotate=, scale=)`, puntas y símbolos simples con marcadores.
+
+**Qué anotar de cada figura:**
+
+- **dónde** van las copias: vértices, cada cierta distancia o puntos elegidos;
+- **cómo se orientan**: tangente, normal o fijas;
+- **qué cambia** de una a otra: tamaño, color, rótulo o la struct misma.
+
+Si varias figuras coinciden, de ahí sale el diseño. Si cada una pide algo distinto, quizá
+baste el `for`.
+
+**Candidatas en el libro de meteorología de Ahrens.** Lista hecha de memoria, sin el libro
+delante: falta confirmar cada figura, con edición y número.
+
+| figura | qué le pediría a `place` |
+|---|---|
+| Las estaciones: la Tierra en cuatro puntos de su órbita | elipse con `at=`, pero con el eje siempre en la misma dirección, no según la tangente |
+| Símbolos de frentes: frío, cálido, ocluido, estacionario | espaciado sobre una curva; el ocluido alterna dos símbolos del mismo lado, el estacionario en lados opuestos |
+| Viento geostrófico: la parcela se desvía hasta quedar paralela a las isobaras | posiciones elegidas; la fuerza de presión fija, Coriolis gira y crece con el viento |
+| Viento del gradiente alrededor de una alta y una baja | copias sobre isobaras cerradas, con fuerzas radiales |
+| Ascenso orográfico de una parcela | seguir el perfil sin girar; tamaño y rótulos distintos en cada copia |
+| Ciclo de vida del ciclón | los mismos frentes sobre curvas que cambian en cada etapa |
+
+**Otras ideas, sin fuente:** dipolos o espines sobre una línea de campo (tangente más un giro
+propio), átomos en una cadena o anillo (en los vértices o entre ellos), sensores o árboles
+sobre un perfil de terreno (siguen la curva pero quedan verticales).
+
+**Orden propuesto:**
+
+1. **Las estaciones.** Toca la única forma que el recorte conservaba: el arco con `at=`
+   orienta siempre a la tangente. Si se confirma, el primer requisito es poder elegir la
+   orientación (tangente, normal o fija).
+2. **Los frentes**, por el espaciado y la alternancia.
+3. **El viento geostrófico**, que quizá marque el límite: con fuerzas distintas en cada copia,
+   un `for` con una struct parametrizada puede ser más claro.
+
+**Siguiente paso:** Alejandro revisa el libro y propone figuras en otra sesión. Cada una se
+escribe primero con el lenguaje actual, para ver qué tendría que aportar `place`. Se
+reconstruyen con composición propia y la procedencia en las NOTAS, sin calcar el original.
+
+**Límite de tiempo:** las formas que se retiren deben salir antes de congelar la gramática;
+añadir capacidades puede esperar.
