@@ -266,7 +266,8 @@ coseno de un giro recto —`cos(pi/2)` da 6.123e-17, y quien lo imprimía era `H
 libharu, que hereda la libm de la plataforma—. Redondear ACERCA al valor exacto (`0 1 -1 0`),
 no se aleja. Es una divergencia que se reintroduce sola con cualquier `printf` que dependa de
 la plataforma, y **no la caza ningún golden**, porque el golden se genera en una sola.
-(El 72/72 es la medición de esa fecha, con 24 ejemplos; hoy el workflow compara **93**.)
+(El 72/72 es la medición de esa fecha, con 24 ejemplos; hoy el workflow compara todo
+`examples/*.mg` × 3 —108 el 2026-12-22— y la página del release cuenta el número sola.)
 
 ⚠️ **La cabecera DSC del EPS: `%%Title` lleva el `.mg` de ORIGEN, `%%Creator` la versión**
 (2026-08-04). **No devuelvas `%%Title` a la ruta de salida**, que es lo que llevaba antes: se

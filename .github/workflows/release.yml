@@ -319,7 +319,7 @@ jobs:
           silencio**.
 
           La salida sí es estable, y está medida: cada cambio pasa por una red
-          de regresión sobre el corpus completo, y los mismos **93 archivos
+          de regresión sobre el corpus completo, y los mismos **N_SALIDAS archivos
           salen idénticos byte a byte en Linux, Windows y macOS**.
 
           Si escribes figuras con ella ahora, tu opinión sobre los nombres y la
@@ -338,12 +338,16 @@ jobs:
               mg figura.mg fig.svg    → SVG
               mg figura.mg fig.eps    → EPS
           FIN
-          sed -i "s/RELEASE_TAG/${GITHUB_REF_NAME}/" cuerpo.md
+          # El número se CUENTA y no se escribe: a mano decía 93 cuando el corpus ya
+          # daba 108. Son los archivos que los smoke de Windows y macOS compararon.
+          n="$(find dist/salidas-linux -type f | wc -l | tr -d ' ')"
+          test "$n" -gt 0
+          sed -i -e "s/RELEASE_TAG/${GITHUB_REF_NAME}/" -e "s/N_SALIDAS/$n/" cuerpo.md
 
       - uses: softprops/action-gh-release@v3
         with:
           # Solo los PAQUETES. `dist/**/*` subiría también el artefacto
-          # `salidas-linux` —93 archivos de referencia de la comparación entre
+          # `salidas-linux` —los archivos de referencia de la comparación entre
           # plataformas— a la página de descarga, que no es para eso.
           files: |
             dist/**/metagrafica-*.tar.gz
