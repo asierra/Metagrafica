@@ -519,8 +519,9 @@ inspiración pero describía mal lo que el código hace):
   miembro en clase.
 - Idioma de comentarios y mensajes: **español**. Las características nuevas van **en el
   compilador** (nada de preprocesadores externos).
-- **El nombre oficial es `MetaGráfica`, CON ACENTO** (regla asentada el 2026-11-26), y es un
-  guiño a **MetaPost**, que inspiró el proyecto hace cuarenta años. Se escribe así en prosa
+- **El nombre oficial es `MetaGráfica`, CON ACENTO** (regla asentada el 2026-11-26).
+  ⚠️ **No viene de MetaPost** (corregido el 2026-12-22; ver `plan_tugboat.md`): la versión 0 es
+  anterior, y su inspiración fueron PHIGS y los lenguajes de plotter. Se escribe así en prosa
   (los dos README, el man, la galería, la referencia) y en los **mensajes** del compilador,
   que ya lo hacen —`parserv3.cpp:4584` dice «es un comando de MetaGráfica» y **esa cadena la
   afirma una prueba negativa**, `test/errors/name_collision.mg`—, la ayuda de `mg -h` y

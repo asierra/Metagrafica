@@ -60,7 +60,9 @@ El problema que resuelve y para quién. Ideas del plan (PENDIENTES.md):
 <!--
 Frente a qué existe y por qué construir esto en vez de contribuir a otro proyecto (JOSS lo
 pregunta explícitamente: «build vs. contribute»).
-- MetaPost [@hobby_1989_metapost]: la inspiración; el acento de MetaGráfica es un guiño.
+- MetaPost [@hobby_1989_metapost]: contemporáneo, NO la inspiración (V0 es de 1988). La
+  inspiración fueron PHIGS y los lenguajes de plotter [@aguilarsierra_1991_metagrafic, p. 32];
+  PostScript influyó en la versión 2. Alejandro nunca usó MetaPost; sí usaba TeX y LaTeX.
 - Asymptote [@bowman_2008_asymptote] y TikZ/PGF [@tantau_tikz]: atados a TeX.
 - matplotlib [@hunter_2007_matplotlib]: orientado a datos, imperativo; la Fig. 3 de ceniza
   se portó de matplotlib a MetaGráfica (ver Research Impact).

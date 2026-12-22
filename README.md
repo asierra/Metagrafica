@@ -390,8 +390,11 @@ Approach](https://doi.org/10.1017/9781009679633)* (Cambridge University Press, 2
 cuántica](https://www.fondodeculturaeconomica.com/Ficha/9786071601766/F)* by Luis de la
 Peña (FCE/UNAM, 3rd ed.), and other scientific papers, it has evolved in stages over
 nearly four decades.
-Like other graphics languages, it was initially loosely inspired by MetaPost (hence some
-conventions, like `%` comments). Its output can be embedded in a LaTeX document:
+It grew out of its author's experience in computer graphics, partly inspired by standard
+systems of the time, such as PHIGS, and by plotter languages, which is why its first grammar
+looked like machine language. It is a contemporary of MetaPost and shares with it the idea of
+describing a figure instead of drawing it, but does not derive from it. Its output can be
+embedded in a LaTeX document:
 
 | Version | Year | Language | Output |
 |---|---|---|---|
@@ -403,8 +406,9 @@ conventions, like `%` comments). Its output can be embedded in a LaTeX document:
 Version 0 drove a laser printer directly and was written when no graphics application
 produced output of the quality a scientific paper needed. Version 2 began in 1999 with
 the decision to emit Encapsulated PostScript — then *the* graphics language for
-publishing. Its text was Latin-1, with the standard `symbol` font for Greek and
-mathematics. PostScript stagnated and never caught the Unicode revolution, but it is
+publishing — which also influenced it: the grammar stayed the same, but the implementation
+changed and the language grew richer. Its text was Latin-1, with the standard `symbol` font
+for Greek and mathematics. PostScript stagnated and never caught the Unicode revolution, but it is
 still widely supported and converts trivially to PDF — and, as it turns out, its fonts
 were never the limitation the encoding made them look (see below).
 

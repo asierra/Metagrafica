@@ -340,7 +340,7 @@ La lista completa de lo que falta para el 1.0 está en [§22.7 de la especificac
 Creado originalmente para publicaciones científicas como los libros de texto de Mecánica Cuántica de Ana María Cetto y Luis de la Peña *[Quantum
 Mechanics: A Physical Approach](https://doi.org/10.1017/9781009679633)* (Cambridge University Press, 2025) y *[Introducción a la mecánica
 cuántica](https://www.fondodeculturaeconomica.com/Ficha/9786071601766/F)* de Luis de la Peña (FCE/UNAM, 3ª ed.) y otros artículos científicos, ha evolucionado escalonadamente durante cerca de cuatro décadas.
-Como otros lenguajes gráficos, al principio se inspiró superficialmente en MetaPost (de ahí algunas convenciones, como los comentarios `%`). Su salida puede incluirse en un documento LaTeX:
+Nació de la experiencia de su autor en graficación por computadora, inspirado en parte en sistemas estándar de la época, como PHIGS, y en los lenguajes de los plotters; por eso su primera gramática parecía lenguaje de máquina. Es contemporáneo de MetaPost, con el que comparte la idea de describir la figura en vez de dibujarla, pero no deriva de él. Su salida puede incluirse en un documento LaTeX:
 
 | Versión | Año | Lenguaje | Salida |
 |---|---|---|---|
@@ -350,7 +350,7 @@ Como otros lenguajes gráficos, al principio se inspiró superficialmente en Met
 | **3** | 2026 | C++14 | EPS, SVG, PDF |
 
 La versión 0 controlaba directamente una impresora láser y se escribió cuando ninguna aplicación gráfica daba la calidad que un documento científico necesitaba para publicarse. La versión 2 arrancó en 1999 con la decisión de generar Encapsulated PostScript —entonces *el* lenguaje gráfico por excelencia
-para publicaciones. Su texto iba en Latin-1, con la fuente `symbol` para griegas y matemáticas; PostScript se estancó y no alcanzó la revolución de Unicode, pero sigue soportado por casi todo y se convierte a PDF sin dificultad — y resultó que sus fuentes nunca fueron la limitación que la codificación aparentaba (ver abajo).
+para publicaciones—, que también influyó en ella: conservó la gramática, pero cambió la implementación y enriqueció el lenguaje. Su texto iba en Latin-1, con la fuente `symbol` para griegas y matemáticas; PostScript se estancó y no alcanzó la revolución de Unicode, pero sigue soportado por casi todo y se convierte a PDF sin dificultad — y resultó que sus fuentes nunca fueron la limitación que la codificación aparentaba (ver abajo).
 
 Esta versión conserva el núcleo descriptivo y agrega los backends SVG y PDF, un modelo de coordenadas isométrico, Latin Modern Math para los símbolos, y la familia `plot` para figuras de datos. La gramática de dos letras desapareció y el lenguaje dejó de parecer lenguaje ensamblador y ahora es mucho más poderoso. Ver *Estado del proyecto*.
 
