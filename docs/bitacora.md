@@ -5529,6 +5529,9 @@ De paso entran `\degree`, otro nombre de `\textdegree`, y `\circ`, el anillo de 
 español, cita el texto y da la salida para `\text{}`: el anterior lo recibió un modelo tres veces seguidas
 sin poder corregirse.
 
+El generador del Modelfile cortaba la referencia por el número de sección, y desde que se renumeró llevaba
+«Errores comunes» en vez de la «Referencia rápida». Ahora busca el título y aborta si no está.
+
 ## 2026-12-23 (bis) — `/n` baja lo que pida una fracción
 
 `/n` bajaba siempre 1.2 veces la letra. Una fracción sube 1.24 y baja 0.64, así que se encimaba con el

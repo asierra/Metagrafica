@@ -15,9 +15,9 @@ Emite el archivo COMPLETO (parámetros + SYSTEM) en `docs/modelfile_llm.txt`, li
    compilaba igual que los demás, y ALUCINABA mobiliario —un `legend` vacío, un `table`
    con filas inventadas, argumentos que no existen (`frame=`, `grid_dash=`)—: darle el
    catálogo entero a un modelo chico hace que use todo lo que ve. Y era el único brazo
-   que no lograba corregirse con el mensaje del compilador ni en dos vueltas. Va §15
-   (la referencia rápida) y nada más.
-2. §15 va ANTES de los ejemplos. Es el destilado, y en la referencia vive al final
+   que no lograba corregirse con el mensaje del compilador ni en dos vueltas. Va
+   la referencia rápida y nada más.
+2. La referencia rápida va ANTES de los ejemplos. Es el destilado, y en la referencia vive al final
    —donde le toca, para un lector humano—, que es justo lo primero que se pierde si algo
    se trunca. Reordenar es trabajo del Modelfile, no del documento.
 3. Los ejemplos van SIN sus `% NOTAS` y son una lista EXPLÍCITA, no todos. Las NOTAS son
@@ -157,14 +157,20 @@ def reglas_del_skill(raiz):
 
 
 def referencia_rapida(raiz):
-    """La §15 de la referencia, tal cual. Es el destilado que va PRIMERO (decisión 2)."""
+    """La sección «Referencia rápida», tal cual. Es el destilado que va PRIMERO (decisión 2).
+
+    ⚠ Se busca por TÍTULO y nunca por número: hasta el 2026-12-23 se cortaba en `## 15.`, y
+    al renumerarse la referencia (2026-08-01) el Modelfile pasó a llevar «Errores comunes»
+    entera, seis veces más larga, sin que `--check` pudiera verlo: compara el archivo consigo
+    mismo. Si el título no está, se aborta.
+    """
     texto = (raiz / "docs" / "referencia.md").read_text(encoding="utf-8")
-    marca = "\n## 15."
-    if marca not in texto:
-        print("aviso: no encontré la §15 en docs/referencia.md — el Modelfile va sin ella",
+    m = re.search(r"^## \d+\. Referencia rápida\s*$.*?(?=^## |\Z)", texto, flags=re.S | re.M)
+    if not m:
+        print("error: docs/referencia.md no tiene la sección «Referencia rápida»",
               file=sys.stderr)
-        return ""
-    return texto[texto.index(marca):].strip()
+        return None
+    return m.group(0).strip()
 
 
 def main():
@@ -177,9 +183,10 @@ def main():
     partes = [PAPEL, "", reglas, "", ESTILO, ""]
 
     rapida = referencia_rapida(raiz)
-    if rapida:
-        partes += ["--- INICIO DE REFERENCIA RÁPIDA MG ---", rapida,
-                   "--- FIN DE REFERENCIA RÁPIDA MG ---", ""]
+    if rapida is None:
+        return 1
+    partes += ["--- INICIO DE REFERENCIA RÁPIDA MG ---", rapida,
+               "--- FIN DE REFERENCIA RÁPIDA MG ---", ""]
 
     partes.append("--- INICIO DE GALERÍA DE EJEMPLOS ---")
     for idx, nombre in enumerate(EJEMPLOS, 1):
@@ -206,7 +213,7 @@ def main():
 
     # --check: regenera EN MEMORIA y compara, igual que galeria.py. `docs/modelfile_llm.txt`
     # es un asset generado y committeado, y hasta el 2026-08-04 no lo miraba nada: se
-    # encontró con 7.4k bytes de atraso —la §15 de la referencia y los ejemplos habían
+    # encontró con 7.4k bytes de atraso —la referencia rápida y los ejemplos habían
     # cambiado— sin que ninguna compuerta pudiera verlo. Ahora lo mueve CUALQUIER cambio
     # en la referencia, en los ejemplos de la lista o en el skill, que es justo el punto:
     # es derivado de cuatro fuentes y ninguna avisa cuando se mueve.
@@ -221,7 +228,7 @@ def main():
     destino.write_text(modelfile, encoding="utf-8")
     print(f"escrito {destino}")
     print(f"  {len(modelfile)} bytes, ~{len(modelfile)//35*10} tokens, "
-          f"{len(EJEMPLOS)} ejemplos sin NOTAS, §15 al frente")
+          f"{len(EJEMPLOS)} ejemplos sin NOTAS, referencia rápida al frente")
     print(f"  reglas duras: derivadas de skills/figuras-mg/SKILL.md "
           f"({len(SECCIONES_SKILL)} secciones)")
     print("  crear el modelo:  ollama create mg -f docs/modelfile_llm.txt")
