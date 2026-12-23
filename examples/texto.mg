@@ -180,7 +180,7 @@ text("índice: $x^\{$ $x^\sin$ $x^\,y$") { 2.2 -3.05 }
 % que es el anillo de `\circ` en superíndice.
 { align "left"
   valign "bottom"
-  text("$±25° = \pm 25\degree$, $25^\circ$") { 2.15 0.25 }
+  text("$±25° = \pm 25\degree$, $25^\circ$, $5%$") { 2.15 0.25 }
   text("$10 µm$, $x² + ½$, $e^{i\omega t}$") { 2.15 -0.25 }
 }
 

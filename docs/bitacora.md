@@ -5514,7 +5514,7 @@ relleno) y se queda así, pero la referencia no lo decía; ahora sí.
 
 Salió revisando el skill del agente: `$µ$` dibujaba θ, sin aviso y en los tres formatos. El texto viaja
 como un byte más una cara, y en la cara matemática el byte Latin-1 de `°`, `µ`, `±`, `·` o `²` es el de una
-letra griega. Ahora `addLatin1Math` los traduce antes: a su símbolo, a superíndice (`¹²³`) o a la itálica
+letra griega. Ahora `addTecladoMath` los traduce antes: a su símbolo, a superíndice (`¹²³`) o a la itálica
 de texto.
 
 Al mirar la lámina de símbolos apareció el mismo choque en algo peor. **`\omega` salía como «!» desde el
@@ -5540,3 +5540,13 @@ cosas. Ahora la distancia es el máximo entre el interlineado y las alturas medi
 más 0.1, y el centrado vertical usa la suma real. **Solo cuenta si hay una fracción**: un superíndice
 también roza el límite, y medirlo movería bloques ya publicados. Tampoco cuenta junto a un renglón vacío,
 para no mover a quien ya lo separaba con `/n/n`.
+
+## 2026-12-23 (ter) — ¿Había otro como `\omega`? `$50%$`
+
+Barrido de los 112 nombres (en `$…$`, sueltos y en subíndice), las letras, los signos ASCII y todo Latin-1,
+comparando el carácter que sale en el SVG, el contorno que nombra cada byte en el EPS y los anchos con que
+se mide. Los 112 nombres están bien. Fallaban los signos ASCII 34 a 39, por el mismo choque de bytes:
+dentro de una fórmula `%` salía ϱ, `#` ϑ, `&` ς, `\$` ϖ y `\'` φ. Van ahora en redonda de texto.
+
+El barrido se queda como compuerta (`simfail`, `tools/simbolos.py`), porque la causa de fondo es que
+ninguna prueba sabía qué símbolo debía salir. Contra el árbol de ayer da 110 fallos.

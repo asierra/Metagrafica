@@ -24,7 +24,7 @@ make clean
 ./bin/mg examples/primitives.mg          # → primitives.pdf (default desde 2026-11-28)
 ./bin/mg examples/fig2-5.mg out.svg      # backend by extension (.eps/.svg/.pdf)
 
-bash test/run.sh check    # golden + gs + paridad + docs/img + negativas + galería + traducción + bloques de doc + citas + humo: ok=105 … humofail=0
+bash test/run.sh check    # golden + gs + paridad + docs/img + negativas + galería + traducción + bloques de doc + citas + humo + símbolos: ok=105 … simfail=0
 bash test/run.sh capture  # re-bless goldens (only after verifying changes are intended)
 bash test/run.sh images   # regenera docs/img/*.svg + la galería es/en (PUBLICADO; capture NO los toca)
 
@@ -42,7 +42,7 @@ bitácora y `plans/` **NO se instalan** (mantenedor). `uninstall` lo refleja. Ve
 **Harness golden ACTIVO (reactivado 2026-07-11; ampliado 2026-07-14/15/17).** Corre el corpus
 de `examples/` (35 `.mg` × EPS/SVG/**PDF** = 105 goldens) y compara contra la red golden
 (salida del propio renderer V3, regresión — no el oráculo V1). Tras tocar el motor:
-`make` y `bash test/run.sh check` (debe dar **ok=105 fail=0 error=0 psfail=0 c3fail=0 imgfail=0 errfail=0 galfail=0 trfail=0 docfail=0 citafail=0 humofail=0**);
+`make` y `bash test/run.sh check` (debe dar **ok=105 fail=0 error=0 psfail=0 c3fail=0 imgfail=0 errfail=0 galfail=0 trfail=0 docfail=0 citafail=0 humofail=0 simfail=0**);
 re-bendecir con `capture` solo tras verificar que los cambios son intencionales. Golden
 files (`test/golden/`) **no están en git** (se regeneran con `capture`).
 
@@ -54,7 +54,7 @@ un espacio suelto que dejó de emitirse con `plan_text_space`). Ninguno era un f
 traductor. **Tras tocar el motor, corre también `bash test/run_translator.sh check` y
 re-captúralo** si el cambio era intencional.
 
-**Diez compuertas, cada una caza una clase distinta** (razonadas en `plan_plot.md`,
+**Once compuertas, cada una caza una clase distinta** (razonadas en `plan_plot.md`,
 "Lecciones de ingeniería"):
 - **Golden por bytes** (eps/svg/pdf) — caza *regresiones*. El PDF entró a la red el
   2026-07-14: la salida de libharu resultó byte-determinista (sin `CreationDate` ni
@@ -192,6 +192,15 @@ re-captúralo** si el cambio era intencional.
   de en medio** (el README cita `E`, `s`, `rm`, `rp` y omite el `Es`), y no tolera la cuarta.
   Es **simétrica**: la dispara tanto editar el documento como editar el archivo citado. Se
   omite con aviso si no hay `python3`.
+
+- **Los SÍMBOLOS** (`simfail`, nueva 2026-12-23, `tools/simbolos.py`) — la única que sabe **qué
+  debería salir**: lleva escrito el carácter de cada `\comando` y comprueba además los signos ASCII y
+  Latin-1, en fórmula y fuera. Las otras comparan contra la salida anterior o entre formatos, y por eso
+  `\omega` fue «!» y `$50%$` «50ϱ» cinco meses, en los tres por igual y con todo en verde. SVG por el
+  carácter, EPS por el contorno del glifo, más los anchos de `text.cpp`; del PDF, que comparte tabla y
+  fuente con el SVG, solo mira el alias de las itálicas. **No hay nada que bendecir**: un símbolo nuevo se
+  añade a `ESPERADO` o falla. Verificada contra los commits con los errores reales. Se omite con aviso si
+  no hay `python3`.
 
 - **HUMO de las herramientas auxiliares** (`humofail`, nueva 2026-08-05) — las otras nueve
   vigilan la salida, la documentación o el árbol; ninguna **corre** las herramientas de

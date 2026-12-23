@@ -88,7 +88,7 @@ Las decisiones de arquitectura y sus compromisos:
 - Espacio isométrico por construcción; el arco/elipse viaja como marco afín (centro +
   semidiámetros conjugados), la única forma cerrada bajo afinidad.
 - C++14 sin excepciones ni RTTI; sin dependencias en tiempo de ejecución.
-- Pruebas: diez compuertas, cada una para una clase distinta de fallo (golden por bytes,
+- Pruebas: once compuertas, cada una para una clase distinta de fallo (golden por bytes,
   Ghostscript, paridad entre backends, negativas, documentación ejecutable, citas…), CI en
   cada push.
 -->

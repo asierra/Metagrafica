@@ -24,7 +24,7 @@ A C++14 compiler (`clang++` or `g++`), GNU `make` and **zlib**. libharu is vendo
 `third_party/`. `flex` is needed only if you modify `src/lexer.l`; `pandoc` only for the man
 page. The build must stay **warning-free** under `-Wall -Wpedantic -Wsuggest-override`.
 
-## Test — ten gates, all of them green
+## Test — eleven gates, all of them green
 
 **On a fresh clone, start with `capture`:** goldens are not kept in git, so there is
 nothing for `check` to compare against yet (it says so and stops).
@@ -32,7 +32,7 @@ nothing for `check` to compare against yet (it says so and stops).
 ```bash
 bash test/run.sh capture   # first time: every gate except the byte comparison
 bash test/run.sh check     # from then on
-# ok=105 fail=0 error=0 psfail=0 c3fail=0 imgfail=0 errfail=0 galfail=0 trfail=0 docfail=0 citafail=0 humofail=0
+# ok=105 fail=0 error=0 psfail=0 c3fail=0 imgfail=0 errfail=0 galfail=0 trfail=0 docfail=0 citafail=0 humofail=0 simfail=0
 bash test/run_translator.sh check   # the V1→V3 translator (capture first, likewise)
 ```
 
@@ -52,6 +52,7 @@ have caught your bug:
 | `docfail` | code blocks in the reference that no longer compile |
 | `citafail` | code the docs quote that no longer matches the file it quotes |
 | `humofail` | auxiliary tools in `tools/` that broke without anyone running them |
+| `simfail` | a symbol drawn as something else, in every backend alike |
 
 Gates that need an external tool (`gs`, `python3`, `ffmpeg`) are skipped with a warning
 when it is missing. The reasoning behind each one is in `CLAUDE.md`.

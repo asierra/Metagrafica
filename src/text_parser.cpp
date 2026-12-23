@@ -646,16 +646,26 @@ void add_word(string word, FontFace font_face, double pre_space = 0)
   tspop();
 }
 
-// Un carácter Latin-1 TECLEADO dentro de una fórmula (`$25°$`, `$±2$`, `$x²$`).
+// Un carácter TECLEADO dentro de una fórmula cuyo byte la cara del math leería como griego
+// (`$25°$`, `$±2$`, `$x²$`, `$50%$`).
 //
-// Llega como su byte Latin-1, pero la cara del math lee los bytes con la tabla cmmi, que
+// El de Latin-1 llega como su byte, pero la cara del math lee los bytes con la tabla cmmi, que
 // usa ese rango para el griego: `°` salía γ, `µ` salía θ y `²` salía ε, sin aviso. Aquí se
 // traduce antes de que se confunda: al símbolo del mismo nombre si lo hay, a superíndice
 // si es una cifra volada, y si no, con la itálica de texto, que es donde ya caían los que
 // no chocan (`é`). Devuelve false si el carácter no necesita nada de esto.
-static bool addLatin1Math(unsigned char c, bool math_mode, bool &using_fontcmmi)
+static bool addTecladoMath(unsigned char c, bool math_mode, bool &using_reencode,
+                           bool &using_fontcmmi)
 {
-  if (c < 0x80 || text_state.font_face != FN_TEX_CMMI) return false;
+  if (text_state.font_face != FN_TEX_CMMI) return false;
+  if (c < 0x80) {
+    // Los signos ASCII 34..39 tienen el mismo choque: `$50%$` salía 50ϱ. Van en redonda
+    // de texto, como en TeX. (La prima, `'` sin escapar, no llega aquí.)
+    if (c < '"' || c > '\'') return false;
+    if (c == '\'') using_reencode = true;
+    add_symbol(c, FN_SERIF, math_mode ? mathAtomSpace(MC_ORD) : 0);
+    return true;
+  }
   const char *nombre = nullptr, *cifra = nullptr;
   switch (c) {
   case 0xB0: nombre = "degree"; break;
@@ -861,7 +871,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
         // al menos hablaba.
         if (ALFABETIC.find(nx) == string::npos) {
           it++;                                  // consume el carácter escapado
-          if (addLatin1Math(nx, math_mode, using_fontcmmi)) { tspop(); break; }
+          if (addTecladoMath(nx, math_mode, using_reencode, using_fontcmmi)) { tspop(); break; }
           if (nx == '-' || nx == '\'' || nx == '`') using_reencode = true;   // mismo trato que el `case '-'`
           accum.push_back(nx);
           textflush();
@@ -925,7 +935,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
                   tspop();   // sub/superíndice vacío o al final: balancea el tspush
                   break;}
         for (int k = it; k < v_end; k++)
-          if (!addLatin1Math(input[k], math_mode, using_fontcmmi))
+          if (!addTecladoMath(input[k], math_mode, using_reencode, using_fontcmmi))
             accum.push_back(input[k]);
       }
       textflush();
@@ -1072,7 +1082,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
       }
       if (ALFABETIC.find(nx) == string::npos) {
         it++;                       // consume el carácter escapado
-        if (addLatin1Math(nx, math_mode, using_fontcmmi)) break;
+        if (addTecladoMath(nx, math_mode, using_reencode, using_fontcmmi)) break;
         // En math el literal SIGUE SIENDO UN ÁTOMO y toma la clase que le toca: `\{`
         // abre (MC_OPEN) y `\}` cierra. No se descarga con add_symbol —no es un
         // símbolo de LM Math sino un byte de la cara vigente— sino que se acumula en
@@ -1173,7 +1183,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
       // su clase (Ord/Bin/Rel/…); si no es cero, se sella el run previo y se marca la
       // entradilla del nuevo. Ord–Ord (letras, dígitos) da 0 → sigue acumulando en el
       // mismo run (plan_text_space, Parte B).
-      if (addLatin1Math(c, math_mode, using_fontcmmi)) break;
+      if (addTecladoMath(c, math_mode, using_reencode, using_fontcmmi)) break;
       if (math_mode) {
         double sp = mathAtomSpace(mathClassOfByte(c));
         if (sp != 0) { mathSeal(); text_state.pre_space = sp; }

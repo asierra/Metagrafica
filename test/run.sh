@@ -8,7 +8,7 @@
 #   ./run.sh images    - regenerate docs/img/*.svg + la galería es/en (salida
 #                        PUBLICADA y versionada)
 #
-# Diez compuertas, cada una caza una clase distinta (plan_plot.md, "Lecciones"):
+# Once compuertas, cada una caza una clase distinta (plan_plot.md, "Lecciones"):
 #   - Golden por bytes (eps/svg/pdf): caza REGRESIONES de salida. No caza un bug
 #     preexistente: se bendice como correcto.
 #   - Ghostscript sobre el EPS (psfail): caza los bugs de PRÓLOGO, que el golden
@@ -94,6 +94,9 @@
 #     dice. Son disjuntas: una cita rancia compila —es MG válida, solo que ya no es
 #     la del archivo—, así que docfail la bendice. Es la única que compara la
 #     documentación contra el ÁRBOL, y no hay nada que bendecir en ella.
+#   - SÍMBOLOS (simfail): que cada símbolo salga como lo que es. Las demás comparan
+#     con la salida anterior o entre formatos, y `\omega` fue «!» cinco meses en los
+#     tres por igual. tools/simbolos.py lleva escrito lo esperado: no se bendice.
 #   - HUMO de las herramientas auxiliares (humofail): las otras nueve vigilan salida,
 #     documentación o árbol; ninguna CORRE las herramientas de tools/ que no
 #     participan en un check, y ésas se rompen solas —dependen de la interfaz de
@@ -325,6 +328,7 @@ trfail_count=0
 docfail_count=0
 citafail_count=0
 humofail_count=0
+simfail_count=0
 err_ok=0
 
 for example in $EXAMPLES; do
@@ -625,6 +629,17 @@ else
     echo "WARN: python3 no encontrado; se omite la compuerta de citas"
 fi
 
+# --- Compuerta: cada SÍMBOLO sale como lo que es (simfail) -------------------
+if command -v python3 >/dev/null 2>&1; then
+    if ! simout="$(python3 "$ROOT/tools/simbolos.py" 2>&1)"; then
+        echo "SIMFAIL símbolos que no salen como lo que son:"
+        echo "$simout" | sed 's/^/        /' | head -40
+        simfail_count=$((simfail_count + 1))
+    fi
+else
+    echo "WARN: python3 no encontrado; se omite la compuerta de símbolos"
+fi
+
 # --- Compuerta 11: HUMO de las herramientas auxiliares (humofail) ------------
 # Las otras nueve vigilan la salida, la documentación o el árbol. Ninguna corre las
 # herramientas de tools/ que no participan en un `check`, y ésas se rompen SOLAS:
@@ -874,14 +889,14 @@ done
 
 echo "---"
 if [ "$MODE" = "capture" ]; then
-    echo "capture done. errors: $error_count psfail: $psfail_count c3fail: $c3fail_count imgfail: $imgfail_count errfail: $errfail_count galfail: $galfail_count trfail: $trfail_count docfail: $docfail_count citafail: $citafail_count humofail: $humofail_count"
-    if [ "$error_count" -ne 0 ] || [ "$psfail_count" -ne 0 ] || [ "$c3fail_count" -ne 0 ] || [ "$imgfail_count" -ne 0 ] || [ "$errfail_count" -ne 0 ] || [ "$galfail_count" -ne 0 ] || [ "$trfail_count" -ne 0 ] || [ "$docfail_count" -ne 0 ] || [ "$citafail_count" -ne 0 ] || [ "$humofail_count" -ne 0 ]; then
+    echo "capture done. errors: $error_count psfail: $psfail_count c3fail: $c3fail_count imgfail: $imgfail_count errfail: $errfail_count galfail: $galfail_count trfail: $trfail_count docfail: $docfail_count citafail: $citafail_count humofail: $humofail_count simfail: $simfail_count"
+    if [ "$error_count" -ne 0 ] || [ "$psfail_count" -ne 0 ] || [ "$c3fail_count" -ne 0 ] || [ "$imgfail_count" -ne 0 ] || [ "$errfail_count" -ne 0 ] || [ "$galfail_count" -ne 0 ] || [ "$trfail_count" -ne 0 ] || [ "$docfail_count" -ne 0 ] || [ "$citafail_count" -ne 0 ] || [ "$humofail_count" -ne 0 ] || [ "$simfail_count" -ne 0 ]; then
         exit 1
     fi
     exit 0
 else
-    echo "check summary: ok=$ok_count fail=$fail_count error=$error_count psfail=$psfail_count c3fail=$c3fail_count imgfail=$imgfail_count errfail=$errfail_count galfail=$galfail_count trfail=$trfail_count docfail=$docfail_count citafail=$citafail_count humofail=$humofail_count (err_ok=$err_ok)"
-    if [ "$fail_count" -ne 0 ] || [ "$error_count" -ne 0 ] || [ "$psfail_count" -ne 0 ] || [ "$c3fail_count" -ne 0 ] || [ "$imgfail_count" -ne 0 ] || [ "$errfail_count" -ne 0 ] || [ "$galfail_count" -ne 0 ] || [ "$trfail_count" -ne 0 ] || [ "$docfail_count" -ne 0 ] || [ "$citafail_count" -ne 0 ] || [ "$humofail_count" -ne 0 ]; then
+    echo "check summary: ok=$ok_count fail=$fail_count error=$error_count psfail=$psfail_count c3fail=$c3fail_count imgfail=$imgfail_count errfail=$errfail_count galfail=$galfail_count trfail=$trfail_count docfail=$docfail_count citafail=$citafail_count humofail=$humofail_count simfail=$simfail_count (err_ok=$err_ok)"
+    if [ "$fail_count" -ne 0 ] || [ "$error_count" -ne 0 ] || [ "$psfail_count" -ne 0 ] || [ "$c3fail_count" -ne 0 ] || [ "$imgfail_count" -ne 0 ] || [ "$errfail_count" -ne 0 ] || [ "$galfail_count" -ne 0 ] || [ "$trfail_count" -ne 0 ] || [ "$docfail_count" -ne 0 ] || [ "$citafail_count" -ne 0 ] || [ "$humofail_count" -ne 0 ] || [ "$simfail_count" -ne 0 ]; then
         exit 1
     fi
     exit 0
