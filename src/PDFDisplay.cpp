@@ -891,6 +891,14 @@ void PDFDisplay::text(string s) {
         // Latin-1 (incluidos los acentos, bytes >= 0xA0) es su propio codepoint.
         t += utf8(e ? e->codepoint : (c > 0 && c < 32 ? ' ' : c));
       } else if (c > 0 && c < 32) {
+        if (e && !e->winansi && e->codepoint != 0x2212) {
+          // EPS y SVG sí lo dibujan, así que callarlo sería perder una letra solo aquí.
+          static bool avisado[32];
+          if (!avisado[c])
+            fprintf(stderr, "Aviso: el PDF no puede dibujar U+%04X en sans-serif ni monoespaciada; "
+                    "queda un espacio. Usa font \"roman\", o SVG o EPS\n", e->codepoint);
+          avisado[c] = true;
+        }
         t += e && e->winansi ? (char)e->winansi
            : (e && e->codepoint == 0x2212) ? (char)0x96 : ' ';
       } else {

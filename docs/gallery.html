@@ -2043,6 +2043,77 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 <span class="p">text</span>(<span class="s">&quot;detector&quot;</span>) { pD[<span class="n">0</span>]-<span class="n">0.38</span> pD[<span class="n">1</span>]-<span class="n">1.58</span> }</pre></details>
         </div>
       </article>
+      <article class="tarjeta">
+        <div class="lienzo"><img src="img/camaras.svg" alt="One box, six cameras — view3d on the same scene" loading="lazy"></div>
+        <div class="cuerpo">
+          <h3>One box, six cameras — view3d on the same scene</h3>
+          <p>The same 3 × 2 × 2 box and the same plate, drawn six times; the only thing that changes is the view3d statement. The azimuth turns the scene, the elevation raises the camera, and the oblique projection leaves the front face undistorted, so it can be measured. The pseudo3d.mg library works out which faces are visible.</p>
+          <div class="pie"><code>camaras.mg</code>
+            <a href="https://github.com/asierra/Metagrafica/blob/main/examples/camaras.mg">view on GitHub</a></div>
+          <details><summary>See the source that draws it</summary>
+            <pre class="mg"><span class="c">% Una caja y seis cámaras — view3d con la misma escena.</span>
+<span class="c">%</span>
+<span class="c">% La misma caja de 3 × 2 × 2 y la misma placa, dibujadas seis veces; lo único que cambia</span>
+<span class="c">% es la sentencia view3d. El acimut gira la escena, la elevación levanta la cámara y la</span>
+<span class="c">% proyección oblicua deja la cara del frente sin deformar, para poder medirla. La</span>
+<span class="c">% biblioteca pseudo3d.mg decide qué caras se ven.</span>
+<span class="c">%</span>
+<span class="c">% NOTAS ————————————————————————————————————————————————————————————————</span>
+<span class="c">%</span>
+<span class="c">% COBERTURA EXCLUSIVA: es la única figura que usa `prisma` y `lamina`, y la única con</span>
+<span class="c">% `view3d(type=&quot;oblique&quot;)`. Hasta el 2026-12-23 `prisma` pintaba siempre las mismas</span>
+<span class="c">% tres caras y con acimut positivo la caja salía abierta: ninguna compuerta lo veía,</span>
+<span class="c">% porque nadie la dibujaba.</span>
+<span class="c">%</span>
+<span class="c">% VERIFICADOR INCORPORADO: en cada panel la caja tiene que leerse CERRADA. El acimut</span>
+<span class="c">% positivo enseña el costado izquierdo, el negativo el derecho y la elevación negativa</span>
+<span class="c">% la base. Las caras de una pareja comparten gris, así que si se cuela una trasera se</span>
+<span class="c">% ve como un hueco.</span>
+<span class="c">%</span>
+<span class="c">% La placa va del lado que la cámara no tapa con la caja (`px`), porque entre piezas</span>
+<span class="c">% sigue mandando el orden de escritura.</span>
+
+<span class="k">include</span> <span class="s">&quot;../lib/pseudo3d.mg&quot;</span>
+
+<span class="k">display_size</span> <span class="n">13</span> <span class="n">9</span>
+<span class="k">world_window</span> <span class="n">0</span> <span class="n">13</span> <span class="n">0</span> <span class="n">9</span>
+<span class="e">font_size</span> <span class="n">9</span>
+<span class="e">align</span> <span class="s">&quot;center&quot;</span>
+
+<span class="k">struct</span> <span class="t">Escena</span>(px) {
+    <span class="c">% centrada en el origen, para que girar la cámara no la mueva del panel</span>
+    <span class="t">lamina</span>(<span class="n">2</span>, <span class="n">2</span>, <span class="a">pos</span>=[px, -<span class="n">1</span>, -<span class="n">1</span>])
+    <span class="t">prisma</span>(<span class="n">3</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="a">pos</span>=[-<span class="n">1.5</span>, -<span class="n">1</span>, -<span class="n">1</span>])
+}
+
+<span class="a">az</span> = [-<span class="n">30</span>, <span class="n">30</span>, -<span class="n">60</span>, <span class="n">30</span>]
+<span class="a">el</span> = [ <span class="n">20</span>, <span class="n">20</span>,  <span class="n">35</span>, -<span class="n">20</span>]
+<span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">3</span> {
+    <span class="a">col</span> = <span class="f">mod</span>(i, <span class="n">3</span>)
+    <span class="a">x</span> = <span class="n">2.2</span>+<span class="n">4.3</span>*col
+    <span class="a">y</span> = <span class="n">6.6</span>-<span class="n">4.4</span>*(i-col)/<span class="n">3</span>
+    <span class="a">lado</span> = -<span class="n">2.2</span>
+    <span class="k">if</span> az[i] &lt; <span class="n">0</span> { <span class="a">lado</span> = <span class="n">2.2</span> }
+    { <span class="e">translate</span> x y
+      <span class="e">scale</span> <span class="n">0.72</span>
+      <span class="g">view3d</span>(<span class="a">azimuth</span>=az[i], <span class="a">elevation</span>=el[i])
+      <span class="t">Escena</span>(lado) }
+    <span class="p">text</span>(<span class="s">&quot;acimut <span class="m">$&quot;</span></span> + <span class="f">str</span>(az[i]) + <span class="s">&quot;<span class="x">\degree</span><span class="m">$, elevación $</span>&quot;</span> + <span class="f">str</span>(el[i]) + <span class="s">&quot;<span class="x">\degree</span><span class="m">$&quot;</span></span>) { x y-<span class="n">2.0</span> }
+}
+
+{ <span class="e">translate</span> <span class="n">6.5</span> <span class="n">2.2</span>
+  <span class="e">scale</span> <span class="n">0.72</span>
+  <span class="g">view3d</span>(<span class="a">type</span>=<span class="s">&quot;oblique&quot;</span>, <span class="a">angle</span>=<span class="n">45</span>, <span class="a">foreshorten</span>=<span class="n">0.5</span>)
+  <span class="t">Escena</span>(<span class="n">2.2</span>) }
+<span class="p">text</span>(<span class="s">&quot;oblicua, 45<span class="x">\degree</span>&quot;</span>) { <span class="n">6.5</span> <span class="n">0.2</span> }
+
+{ <span class="e">translate</span> <span class="n">10.8</span> <span class="n">2.2</span>
+  <span class="e">scale</span> <span class="n">0.72</span>
+  <span class="g">view3d</span>(<span class="a">azimuth</span>=<span class="n">0</span>, <span class="a">elevation</span>=<span class="n">0</span>)
+  <span class="t">Escena</span>(<span class="n">2.2</span>) }
+<span class="p">text</span>(<span class="s">&quot;de frente&quot;</span>) { <span class="n">10.8</span> <span class="n">0.2</span> }</pre></details>
+        </div>
+      </article>
     </div>
     <h2>Data plots</h2>
     <p class="grupo-desc">A plot maps data units to a box in centimetres; the axes inherit the ranges and label themselves.</p>

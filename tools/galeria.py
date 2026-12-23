@@ -102,7 +102,7 @@ GRUPOS = [
       "circle in the drawing is a circle of the scene, and the exact ellipse of its "
       "projection is worked out by the compiler. Change the camera and it all moves "
       "together."),
-     ["angulo_solido", "onda_electromagnetica", "irradiancia", "seccion_eficaz"]),
+     ["angulo_solido", "onda_electromagnetica", "irradiancia", "seccion_eficaz", "camaras"]),
     (("Gráficas de datos", "Data plots"),
      ("El plot mapea unidades de datos a una caja en centímetros; los ejes "
       "heredan los rangos y se rotulan solos.",
@@ -171,6 +171,12 @@ TRAD = {
         "cylinder— come straight out of the scene through `include "
         "\"../lib/pseudo3d.mg\"`, and the axes labelled x/y/z are CONTENT of the "
         "figure, not the frame of the camera."),
+    "camaras": (
+        "One box, six cameras — view3d on the same scene",
+        "The same 3 × 2 × 2 box and the same plate, drawn six times; the only thing that changes "
+        "is the view3d statement. The azimuth turns the scene, the elevation raises the camera, "
+        "and the oblique projection leaves the front face undistorted, so it can be measured. "
+        "The pseudo3d.mg library works out which faces are visible."),
     "irradiancia": (
         "The irradiance law — the solid angle dA subtends from P",
         "A patch ΔP on a surface, its normal, and the cone running from P to the area element "

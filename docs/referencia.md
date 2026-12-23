@@ -1285,14 +1285,13 @@ text("CIV") { xyz(3*d, 0, 5*d) }
 ### Piezas sólidas
 
 `lib/pseudo3d.mg` ([§12](#12-bibliotecas)) trae dos, construidas sobre lo anterior: `prisma(w,
-h, d, pos=[x,y,z])`, una caja de tres caras visibles sombreadas de claro a oscuro, y
+h, d, pos=[x,y,z])`, una caja sombreada de claro a oscuro que dibuja las caras visibles desde la cámara vigente, y
 `lamina(h, d, pos=…)`, la placa de una sola cara con trama. Ambas se colocan en coordenadas de
 la **escena** con `pos=` — `at=` sigue siendo la palabra de colocación de una struct
 ([§8](#8-estructuras)), y sirve para correr la pieza en la página *después* de proyectarla.
 
-⚠️ El orden en que `prisma` pinta sus caras es el correcto para un observador arriba y a la
-derecha (elevación positiva, o `angle` oblicuo entre 0 y 90°). Con la cámara del otro lado hay
-que reordenar a mano: sin z-buffer, eso es **modelado**, y ninguna biblioteca puede adivinarlo.
+⚠️ **Entre dos piezas manda el orden de escritura:** la más lejana se escribe primero. Cuál es la
+más lejana depende de la cámara, y no hay z-buffer que lo decida.
 
 ---
 

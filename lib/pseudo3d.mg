@@ -36,19 +36,22 @@
 % =====================================================================
 
 % --- prisma(w, h, d): caja de w×h×d puesta en la ESCENA ----------------
-% Tres caras visibles (techo, costado derecho y frente), cada una un plano del
-% espacio, sombreadas de claro a oscuro y pintadas de atrás hacia adelante.
+% Las caras que miran a la cámara —tres, o menos si se la ve de frente—, cada una un
+% plano del espacio. `frente`, `lado` y `techo` son los rellenos de cada pareja de
+% caras opuestas.
 %
 % `pos` es la esquina inferior-izquierda-trasera, en coordenadas de la ESCENA, y la
 % caja crece hacia +x (ancho), +y (alto) y +z (hacia el observador). Se llama `pos`
 % y no `at` porque `at=` es palabra de COLOCACIÓN de una struct (§8): sigue
 % disponible, y sirve para correr la pieza en la página DESPUÉS de proyectarla.
 %
-% ⚠️ Qué cara queda detrás depende de la cámara. Este orden —techo, costado, frente—
-%   es el correcto para la vista de siempre (observador arriba y a la derecha, que es
-%   lo que dan `view3d` con elevación positiva o la oblicua con `angle` entre 0 y 90).
-%   Con la cámara del otro lado hay que reordenar: es MODELADO, no algo que la
-%   biblioteca pueda adivinar sin un z-buffer.
+% QUÉ CARAS SE VEN lo decide la proyección, no el usuario: una cara mira a la cámara si
+% sus dos aristas, ya proyectadas, giran en sentido antihorario. En un cuerpo convexo
+% las visibles no se tapan entre sí, así que no hace falta z-buffer ni orden de pintado.
+% Hasta el 2026-12-23 se dibujaban siempre techo, costado derecho y frente, y con
+% azimut positivo la caja salía abierta.
+% ⚠️ Eso vale DENTRO de una caja. Entre dos cajas sigue mandando el orden de escritura.
+%
 % ORIENTACIÓN: `ex`, `ey` y `ez` son las direcciones de las tres aristas, y por default
 % son los ejes del mundo. Se dan como vectores —el mismo estilo con el que `plane3d`
 % toma `u` y `v`— en vez de como un ángulo, porque un ángulo obliga a elegir alrededor
@@ -57,24 +60,39 @@
 %
 % ⚠️ NO se comprueba que sean ortonormales. Si no lo son sale un paralelepípedo
 %   oblicuo, que a veces es justo lo que se quiere; la biblioteca no tiene por qué
-%   decidir eso. Lo que SÍ hay que cuidar es el orden de pintado (ver abajo).
+%   decidir eso.
+struct prisma_cara(o, u, v, relleno, contorno) {
+    q0 = xyz(o[0], o[1], o[2])
+    q1 = xyz(o[0]+u[0], o[1]+u[1], o[2]+u[2])
+    q2 = xyz(o[0]+v[0], o[1]+v[1], o[2]+v[2])
+    giro = (q1[0]-q0[0])*(q2[1]-q0[1]) - (q1[1]-q0[1])*(q2[0]-q0[0])
+    if giro > 0.000001 {
+        { plane3d(at=o, u=u, v=v)
+          polygon(fill=relleno, color=contorno) { 0 0  1 0  1 1  0 1 } }
+    }
+}
+
 struct prisma(w, h, d, pos=[0,0,0], ex=[1,0,0], ey=[0,1,0], ez=[0,0,1],
               frente=gray(0.85), techo=gray(0.7), lado=gray(0.55),
               contorno="black", lw=0.6) {
     px = pos[0]   py = pos[1]   pz = pos[2]
-    ax = w*ex[0]   ay = w*ex[1]   az = w*ex[2]      % arista de ancho
-    bx = h*ey[0]   by = h*ey[1]   bz = h*ey[2]      % arista de alto
-    cx = d*ez[0]   cy = d*ez[1]   cz = d*ez[2]      % arista de profundidad
+    a = [w*ex[0], w*ex[1], w*ex[2]]      % arista de ancho
+    b = [h*ey[0], h*ey[1], h*ey[2]]      % arista de alto
+    c = [d*ez[0], d*ez[1], d*ez[2]]      % arista de profundidad
+    % Con un triedro izquierdo las seis caras girarían al revés: se le da la vuelta a c.
+    det = a[0]*(b[1]*c[2]-b[2]*c[1]) - a[1]*(b[0]*c[2]-b[2]*c[0]) + a[2]*(b[0]*c[1]-b[1]*c[0])
+    if det < 0 {
+        px = px+c[0]   py = py+c[1]   pz = pz+c[2]
+        c = [0-c[0], 0-c[1], 0-c[2]]
+    }
+    o = [px, py, pz]
     line_width lw
-    % techo (la cara desplazada por la arista de alto), extendido en profundidad
-    { plane3d(at=[px+bx, py+by, pz+bz], u=[ax, ay, az], v=[cx, cy, cz])
-      polygon(fill=techo, color=contorno) { 0 0  1 0  1 1  0 1 } }
-    % costado (la cara desplazada por la arista de ancho)
-    { plane3d(at=[px+ax, py+ay, pz+az], u=[cx, cy, cz], v=[bx, by, bz])
-      polygon(fill=lado, color=contorno) { 0 0  1 0  1 1  0 1 } }
-    % frente (la cara desplazada por la profundidad): la más cercana, al final
-    { plane3d(at=[px+cx, py+cy, pz+cz], u=[ax, ay, az], v=[bx, by, bz])
-      polygon(fill=frente, color=contorno) { 0 0  1 0  1 1  0 1 } }
+    prisma_cara(o, a, c, techo, contorno)                                  % base
+    prisma_cara([px+b[0], py+b[1], pz+b[2]], c, a, techo, contorno)        % techo
+    prisma_cara(o, c, b, lado, contorno)                                   % costado izquierdo
+    prisma_cara([px+a[0], py+a[1], pz+a[2]], b, c, lado, contorno)         % costado derecho
+    prisma_cara(o, b, a, frente, contorno)                                 % atrás
+    prisma_cara([px+c[0], py+c[1], pz+c[2]], a, b, frente, contorno)       % frente
 }
 
 % --- lamina(h, d): placa delgada perpendicular al eje x ----------------

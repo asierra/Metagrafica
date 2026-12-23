@@ -186,7 +186,7 @@ FORMATS="eps svg pdf"
 # la struct recibe los vértices del triángulo y se llama con los puntos de corte, sin
 # `rotate` ni `scale` (fractal_tree, la otra recursión, compone transformaciones). Es
 # también la figura más pesada del corpus en número de primitivas (1165 polígonos).
-EXAMPLES="angulo_solido ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
+EXAMPLES="angulo_solido camaras ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
 
 export LC_ALL=C
 
@@ -765,7 +765,7 @@ fi
 # disparar un diagnóstico:
 #     % EXPECT_NO_WARN: <fragmento que NO debe aparecer en stderr>
 #
-# Opcional, solo para los fatales (`EXPECT`): el archivo de salida que se le pide
+# Opcional, para `EXPECT` y `EXPECT_WARN`: el archivo de salida que se le pide
 # a mg, para probar la línea de comandos y no solo el documento. Sin él, out.svg:
 #     % OUTPUT: out.sgv
 #
@@ -853,7 +853,7 @@ for case in "$ERRDIR"/*.mg; do
         elif ! grep -qF "$want_warn" "$errtmp/stderr"; then
             echo "ERRFAIL $name (compiló en silencio: se esperaba el aviso «$want_warn»)"
             errfail_count=$((errfail_count + 1))
-        elif [ ! -e "$errtmp/out.svg" ]; then
+        elif [ ! -e "$errtmp/$out" ]; then
             echo "ERRFAIL $name (avisó PERO no dejó archivo de salida: avisar no es abortar)"
             errfail_count=$((errfail_count + 1))
         else

@@ -32,7 +32,7 @@ nothing for `check` to compare against yet (it says so and stops).
 ```bash
 bash test/run.sh capture   # first time: every gate except the byte comparison
 bash test/run.sh check     # from then on
-# ok=105 fail=0 error=0 psfail=0 c3fail=0 imgfail=0 errfail=0 galfail=0 trfail=0 docfail=0 citafail=0 humofail=0 simfail=0
+# ok=108 fail=0 error=0 psfail=0 c3fail=0 imgfail=0 errfail=0 galfail=0 trfail=0 docfail=0 citafail=0 humofail=0 simfail=0
 bash test/run_translator.sh check   # the V1→V3 translator (capture first, likewise)
 ```
 

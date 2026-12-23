@@ -5550,3 +5550,14 @@ dentro de una fórmula `%` salía ϱ, `#` ϑ, `&` ς, `\$` ϖ y `\'` φ. Van aho
 
 El barrido se queda como compuerta (`simfail`, `tools/simbolos.py`), porque la causa de fondo es que
 ninguna prueba sabía qué símbolo debía salir. Contra el árbol de ayer da 110 fallos.
+
+## 2026-12-23 (quáter) — `prisma` elige sus caras
+
+`prisma` dibujaba siempre techo, costado derecho y frente. Con `azimuth=35`, el primer ejemplo de
+`view3d` en la referencia, eso son dos caras traseras y una caja abierta. La biblioteca lo advertía como
+«modelado» que no podía adivinar sin z-buffer, y era falso: en un cuerpo convexo las caras visibles no se
+tapan entre sí, y cuáles son lo dice el signo del giro de sus aristas ya proyectadas con `xyz()`. Entre
+dos piezas sí sigue mandando el orden de escritura. `examples/camaras.mg` lo vigila.
+
+En la misma revisión: el PDF cambiaba `Ł`, `ł` e `ı` por un espacio en Helvetica y Courier, que no van
+incrustadas, sin decirlo. Ahora avisa. El arreglo de fondo es incrustarlas (`PENDIENTES.md`).

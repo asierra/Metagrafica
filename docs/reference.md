@@ -1259,13 +1259,12 @@ text("CIV") { xyz(3*d, 0, 5*d) }
 ### Solid pieces
 
 `lib/pseudo3d.mg` ([§12](#12-libraries)) brings two, built on the above: `prisma(w, h, d, pos=[x,y,z])`, a
-box of three visible faces shaded from light to dark, and `lamina(h, d, pos=…)`, the single-face plate
+box shaded from light to dark that draws the faces visible from the current camera, and `lamina(h, d, pos=…)`, the single-face plate
 with hatching. Both are placed in **scene** coordinates with `pos=` — `at=` is still the placement word of
 a struct ([§8](#8-structures)), and serves to shift the piece on the page *after* projecting it.
 
-⚠️ The order in which `prisma` paints its faces is the right one for a viewer up and to the right
-(positive elevation, or an oblique `angle` between 0 and 90°). With the camera on the other side you have
-to reorder by hand: with no z-buffer that is **modelling**, and no library can guess it.
+⚠️ **Between two pieces, writing order rules:** write the farthest one first. Which one is farthest
+depends on the camera, and there is no z-buffer to decide it.
 
 ---
 
@@ -1472,4 +1471,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 85adc8ac547a6eb135d920e6a637ca7dbc4a710d -->
+<!-- translated-from: referencia.md @ 63bbef8e5742a068516122724a85dbfc0304dd75 -->

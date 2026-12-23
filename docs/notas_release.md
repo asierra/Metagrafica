@@ -101,6 +101,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 ### Correcciones
 
 - **`\omega` dibujaba «!»** en los tres formatos. Si publicaste una figura con ω, recompílala.
+- **`prisma`, de `lib/pseudo3d.mg`, salía como una caja abierta** con acimut positivo. Ahora dibuja las
+  caras que se ven desde la cámara, sea cual sea.
+- **`Ł`, `ł` e `ı` desaparecían del PDF** en sans-serif y monoespaciada, sin decirlo. Siguen sin poder
+  dibujarse ahí, pero ahora avisa; en Times, y en SVG y EPS, salen.
 - **Una fracción en un texto de varios renglones se encimaba** con el renglón vecino. Ahora `/n` baja lo
   que haga falta.
 - **Dentro de `$…$`, `°`, `µ`, `±`, `·`, `²`, `%`, `#`, `&` y `\$` salían como otra letra**, sin aviso. Ahora son lo que

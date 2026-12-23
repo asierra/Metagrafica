@@ -216,7 +216,7 @@ estadística ni interactividad. Si tu figura es una vista de un conjunto de dato
 **TikZ** es el vecino de verdad: también declarativo, también figura-como-código, mismo
 público. Además ya está instalado en cualquier sistema TeX y tiene una década de paquetes que
 MG nunca va a tener. Lo que MG ofrece a cambio es que no arrastra LaTeX —el corpus completo,
-35 figuras, compila en **unos 0.15 s**—, que un mismo fuente produce EPS, SVG *y* PDF, y que una
+36 figuras, compila en **unos 0.15 s**—, que un mismo fuente produce EPS, SVG *y* PDF, y que una
 figura es un documento autónomo y no un fragmento de un artículo.
 
 MG es para el tercer caso: **sabes exactamente cómo tiene que ser la figura, y la necesitas
@@ -295,6 +295,7 @@ bin/mg examples/fig6-4.mg sal.svg
 | `fractal_tree.mg` | **recursión**: una estructura que se contiene a sí misma |
 | `angulo_solido.mg`, `onda_electromagnetica.mg` | **pseudo-3D**: `view3d`, `plane3d`, `xyz()` |
 | `irradiancia.mg`, `seccion_eficaz.mg` | pseudo-3D con **siluetas calculadas** y sólidos de revolución |
+| `camaras.mg` | una caja con seis **cámaras**: axonométricas y oblicua |
 | `espectro.mg` | rellenos **degradados** |
 | `primitives.mg`, `fill_styles.mg`, `line_patterns.mg` | láminas de referencia |
 

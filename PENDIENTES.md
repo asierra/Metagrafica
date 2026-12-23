@@ -80,8 +80,6 @@ Cosméticos, sin prisa:
 
 - [ ] **Compuerta para los mensajes que cita la referencia** (§14 y §15): cada mensaje citado debe
   aparecer en algún `% EXPECT*:` de `test/errors/`. Barata.
-- [ ] **`prisma` y `lamina`, de `lib/pseudo3d.mg`, no tienen figura en el corpus.** `docfail` comprueba
-  que compilan, no que dibujen bien.
 - [ ] **El detector de «línea rellena» de la Capa 3 depende del orden de los atributos del SVG.** Si
   `SVGDisplay` los reordena, deja de cazar sin avisar.
 - [ ] **Nadie prueba `mg -h`, `mg -v` ni la salida sin extensión** (`mg fig.mg salida`), que recibe `.pdf`.

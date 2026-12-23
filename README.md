@@ -246,7 +246,7 @@ has no statistics and no interactivity. If your figure is a view of a dataset, u
 
 **TikZ** is the real neighbour: declarative too, figure-as-source too, same readers. It is
 already installed on every TeX system and has a decade of packages MG will never have. What
-MG offers instead is that it drags no LaTeX along — the whole example corpus, 35 figures,
+MG offers instead is that it drags no LaTeX along — the whole example corpus, 36 figures,
 compiles in **about 0.15 s** — that one source produces EPS, SVG *and* PDF, and that a figure is a
 standalone document rather than a fragment of a paper.
 
@@ -331,6 +331,7 @@ bin/mg examples/fig6-4.mg out.svg
 | `fractal_tree.mg` | **recursion**: a structure that contains itself |
 | `angulo_solido.mg`, `onda_electromagnetica.mg` | **pseudo-3D**: `view3d`, `plane3d`, `xyz()` |
 | `irradiancia.mg`, `seccion_eficaz.mg` | pseudo-3D with **computed silhouettes** and solids of revolution |
+| `camaras.mg` | one box under six **cameras**: axonometric and oblique |
 | `espectro.mg` | **gradient** fills |
 | `primitives.mg`, `fill_styles.mg`, `line_patterns.mg` | reference sheets |
 
