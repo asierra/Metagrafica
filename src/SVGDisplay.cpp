@@ -874,7 +874,14 @@ void SVGDisplay::text(string s) {
       size_t bj = bi;
       while (bj < bn && (umap && umap->count((unsigned char)s[bj]) > 0) == math) bj++;
       const char *fam = family, *sty = style;
-      if (math) { fam = "'MGMath'"; sty = "normal"; }   // el @font-face ya se emitió arriba
+      if (math) {
+        // El @font-face ya se emitió arriba. El respaldo es para los visores que no cargan
+        // fuentes incrustadas (rsvg-convert, Inkscape): sin él caían a una sans de dígitos
+        // más anchos, y `20°` salía encimado. Los de Times miden lo mismo que los de LM Math.
+        fam = "'MGMath', 'Latin Modern Math', 'Times New Roman', Times, 'Liberation Serif', "
+              "'Nimbus Roman', serif";
+        sty = "normal";
+      }
       fprintf(file, "<tspan font-family=\"%s\" font-style=\"%s\" font-weight=\"%s\">%s</tspan>",
               fam, sty, weight, renderText(s.substr(bi, bj - bi)).c_str());
       bi = bj;

@@ -5561,3 +5561,11 @@ dos piezas sí sigue mandando el orden de escritura. `examples/camaras.mg` lo vi
 
 En la misma revisión: el PDF cambiaba `Ł`, `ł` e `ı` por un espacio en Helvetica y Courier, que no van
 incrustadas, sin decirlo. Ahora avisa. El arreglo de fondo es incrustarlas (`PENDIENTES.md`).
+
+## 2026-12-23 (quinquies) — El SVG lleva fuente matemática de respaldo
+
+`20°` se veía encimado en `camaras.svg` con `rsvg-convert`, y parecía un defecto de `\degree`. No lo es: con LM
+Math el hueco del 0 al ° es mayor que el del 7. El visor ignora el `@font-face` y ponía una sans de dígitos
+más anchos. El respaldo es ahora LM Math del sistema y luego Times, cuyos dígitos miden 500 como los
+nuestros. Los navegadores no cambian en un píxel. Sigue valiendo juzgar un SVG con un navegador: el respaldo
+hace legible la figura, no fiel.

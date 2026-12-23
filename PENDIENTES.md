@@ -56,9 +56,6 @@ Cosméticos, sin prisa:
 - [ ] **Fase de la trama:** EPS y PDF la barren desde el centro de la caja y SVG desde el origen, así que
   las líneas pueden salir desfasadas media separación. Se ve en el polígono de `primitives`.
 - [ ] **Fase de los guiones** de `dash`: difiere un poco entre EPS y PDF.
-- [ ] **La fuente math del SVG no lleva respaldo** (`'MGMath'` a secas, `SVGDisplay.cpp`). En `rsvg-convert`
-  o Inkscape cae a sans; los navegadores la cargan bien. Es una línea, pero mueve goldens y `docs/img`:
-  hacerlo junto con otro cambio en `SVGDisplay`.
 - [ ] **Un arco de exactamente 180° cae en la frontera de `ceil(|barrido|/90)`** y el ruido de coma
   flotante decide si lleva 2 o 3 segmentos. Si se toca `arc_bezier`, redondear ahí.
 

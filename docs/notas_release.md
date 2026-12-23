@@ -101,6 +101,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 ### Correcciones
 
 - **`\omega` dibujaba «!»** en los tres formatos. Si publicaste una figura con ω, recompílala.
+- **Las fórmulas de un SVG salían en sans-serif, con caracteres encimados, en Inkscape y otros visores**
+  que no cargan fuentes incrustadas. Ahora caen a Latin Modern Math o a Times. En un navegador no cambia nada.
 - **`prisma`, de `lib/pseudo3d.mg`, salía como una caja abierta** con acimut positivo. Ahora dibuja las
   caras que se ven desde la cámara, sea cual sea.
 - **`Ł`, `ł` e `ı` desaparecían del PDF** en sans-serif y monoespaciada, sin decirlo. Siguen sin poder

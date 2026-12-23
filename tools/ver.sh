@@ -12,7 +12,7 @@
 #  ─── Por qué Chrome y no rsvg/Inkscape (medido el 2026-07-31) ───
 #  SVGDisplay embebe Latin Modern Math como TTF base64 en un @font-face.
 #  Chrome y Firefox lo cargan —también en modo <img>, que es el de un
-#  README—; `rsvg-convert` e Inkscape lo IGNORAN y caen a una sans. O sea
+#  README—; `rsvg-convert` e Inkscape lo IGNORAN y ponen otra fuente. O sea
 #  que las dos herramientas de línea de comandos que uno usaría por
 #  reflejo MIENTEN sobre la tipografía matemática, y es facilísimo
 #  diagnosticar como bug del compilador lo que es sustitución del visor

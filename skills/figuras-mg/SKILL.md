@@ -221,7 +221,7 @@ mg figura.mg fig.eps      # EPS
 `mg` emite **avisos** que no hacen fallar la compilación y son fáciles de perderse: léelos.
 
 ⚠️ **Para rasterizar un SVG hace falta un NAVEGADOR.** `rsvg-convert` e Inkscape ignoran el
-`@font-face` con que `mg` incrusta Latin Modern Math y caen a una sans, así que **mienten** sobre
+`@font-face` con que `mg` incrusta Latin Modern Math y usan otra fuente, así que **mienten** sobre
 la tipografía matemática —una ρ correcta se ve como «ø»— y es facilísimo diagnosticar como bug de
 la figura lo que es sustitución del visor. En el árbol, `tools/ver.sh` ya lo hace bien.
 
