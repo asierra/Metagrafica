@@ -5509,3 +5509,31 @@ lazo en las coordenadas, y el mensaje solo decía que esperaba una expresión. A
 
 De los mismos ejercicios: `dot(5, color="red")` sale hueco. Es a propósito (`color` es la línea, `fill` el
 relleno) y se queda así, pero la referencia no lo decía; ahora sí.
+
+## 2026-12-23 — `\omega` se dibujaba como «!», y `$°$` como γ
+
+Salió revisando el skill del agente: `$µ$` dibujaba θ, sin aviso y en los tres formatos. El texto viaja
+como un byte más una cara, y en la cara matemática el byte Latin-1 de `°`, `µ`, `±`, `·` o `²` es el de una
+letra griega. Ahora `addLatin1Math` los traduce antes: a su símbolo, a superíndice (`¹²³`) o a la itálica
+de texto.
+
+Al mirar la lámina de símbolos apareció el mismo choque en algo peor. **`\omega` salía como «!» desde el
+2026-07-20**: su byte era el 33, y al entrar los signos ASCII en la tabla ganó el de admiración. Además
+**ω nunca estuvo en el subset de la fuente**. Estaba publicado en `docs/img/symbols.svg`, con las diez
+compuertas en verde: los tres formatos se equivocaban igual, y el golden lo había bendecido. ω pasa al byte
+171, y `tools/fuente_math.py` agrega glifos a los dos headers sin rehacerlos y comprueba que todo nombre
+tenga el suyo. **La lección es que una lámina de referencia hay que leerla, no solo tenerla.**
+
+De paso entran `\degree`, otro nombre de `\textdegree`, y `\circ`, el anillo de verdad (U+2218), con lo que
+`$f \circ g$` y `$25^\circ$` salen bien sin ninguna regla especial. El aviso de un símbolo desconocido pasa a
+español, cita el texto y da la salida para `\text{}`: el anterior lo recibió un modelo tres veces seguidas
+sin poder corregirse.
+
+## 2026-12-23 (bis) — `/n` baja lo que pida una fracción
+
+`/n` bajaba siempre 1.2 veces la letra. Una fracción sube 1.24 y baja 0.64, así que se encimaba con el
+renglón vecino; el ejemplo de la regla 2 del skill lo hacía, y ninguna figura del corpus juntaba las dos
+cosas. Ahora la distancia es el máximo entre el interlineado y las alturas medidas de los dos renglones
+más 0.1, y el centrado vertical usa la suma real. **Solo cuenta si hay una fracción**: un superíndice
+también roza el límite, y medirlo movería bloques ya publicados. Tampoco cuenta junto a un renglón vacío,
+para no mover a quien ya lo separaba con `/n/n`.

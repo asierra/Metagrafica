@@ -429,7 +429,7 @@ The `font` families are `"roman"`, `"sanserif"` and `"courier"`, alone or with `
 |---|---|
 | `/b` `/i` | bold, italic — of the current family (the one set by `font`) |
 | `/r` `/s` `/c` | roman, sans-serif, monospaced |
-| `/n` | **break the line** |
+| `/n` | **break the line** (and moves down as far as a fraction needs) |
 | `$…$` | math mode |
 | `\alpha`, `\nabla`, … | symbol (inside or outside math) |
 | `_x`  `^x`  `_{xy}`  `^{xy}` | sub- and superscript — **only inside `$…$`** |
@@ -523,7 +523,7 @@ text("$\vec{F} = m\vec{a}$   $\hat{n} \cdot \hat{r}$") { 1 5 }
 
 ### The symbols written `\command`
 
-There are **110**, and this is the full list. They can be written inside or outside `$…$`. The sheet
+There are **112**, and this is the full list. They can be written inside or outside `$…$`. The sheet
 [`examples/symbols.mg`](../examples/symbols.mg) shows them drawn, one by one.
 
 **Greek letters** (41) — lowercase, their variants, uppercase, and ħ:
@@ -536,10 +536,10 @@ There are **110**, and this is the full list. They can be written inside or outs
 \hbar
 ```
 
-**Operators and relations** (34):
+**Operators and relations** (35):
 
 ```
-\int \prod \sum \partial \nabla \surd \pm \cdot \times \div \oplus \otimes \oslash
+\int \prod \sum \partial \nabla \surd \pm \cdot \times \div \oplus \otimes \oslash \circ
 \wedge \vee \cap \cup \diamond \bullet \sharp \neg
 \leq \geq \neq \approx \cong \equiv \sim \propto \mid \in \ni \colon \angle
 ```
@@ -553,15 +553,20 @@ There are **110**, and this is the full list. They can be written inside or outs
 \langle \rangle \lceil \rceil \lfloor \rfloor
 ```
 
-**Others** (12):
+**Others** (13):
 
 ```
-\aleph \wp \Re \Im \infty \prime \textdegree
+\aleph \wp \Re \Im \infty \prime \degree \textdegree
 \clubsuit \diamondsuit \heartsuit \spadesuit
 ```
 
-> ⚠️ A name not in this list **does not abort compilation**: it warns on the error output (`Warning: symbol
-> name unknown alfa`) and **discards the symbol**, so the figure is generated with a gap where the glyph
+> **The degree sign** is written `\degree` (or `\textdegree`), without `^`; `^\circ`, the LaTeX way, also
+> works and sits slightly higher. `\circ` without `^` is function composition: `$f \circ g$`. You can also
+> type it directly: inside `$…$`, the characters `°` `µ` `±` `·` `×` `÷` `¬` are the symbol of the same name,
+> and `¹` `²` `³` are superscripts.
+
+> ⚠️ A name not in this list **does not abort compilation**: it warns on the error output (`\alfa no
+> existe, se descarta`, “does not exist, discarded”) and **discards the symbol**, so the figure is generated with a gap where the glyph
 > went. If a symbol is missing, the warning is in the terminal even though the `.svg` was written.
 
 ---
@@ -1403,7 +1408,7 @@ The coordinate block must start on the **same line** where the head of the primi
 ```octave
 rectangle(fill="red") { 0 0  4 3 }         % ✅
 rectangle(fill="red")
-    { 0 0  4 3 }                           % ❌ error, pointing at the 0
+    { 0 0  4 3 }                           % ❌ error: the { belongs on the line above
 ```
 
 Inside there is no restriction: the arguments, a list and the coordinate block itself may be
@@ -1467,4 +1472,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 89dcb1cb29b5eff8e57c8215dd6ec5ce0b598240 -->
+<!-- translated-from: referencia.md @ 85adc8ac547a6eb135d920e6a637ca7dbc4a710d -->

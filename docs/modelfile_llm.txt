@@ -257,7 +257,7 @@ cabeza de la primitiva —el `)` de los argumentos, o el nombre si no lleva—:
 ```octave
 rectangle(fill="red") { 0 0  4 3 }         % ✅
 rectangle(fill="red")
-    { 0 0  4 3 }                           % ❌ error, y señalando al 0
+    { 0 0  4 3 }                           % ❌ error: el { va en la línea de arriba
 ```
 
 Por dentro no hay restricción: los argumentos, una lista y el propio bloque de coordenadas
@@ -619,6 +619,24 @@ text("índice: $x^\{$ $x^\sin$ $x^\,y$") { 2.2 -3.05 }
   font "italic"                      % negrita itálica: tiene su propia tabla de anchos
   text("cursiva {/bnegra}") { -2.1 -0.68 }
 }
+
+% --- Latin-1 tecleado dentro de una fórmula ---------------------------------
+% El byte Latin-1 del grado, la micra o el cuadrado es también el de una letra
+% griega en la tabla de la fuente matemática: hasta el 2026-12-23 `$25°$` salía 25γ,
+% `$10 µm$` 10θm y `$x²$` xε, igual de mal en los tres formatos y sin aviso. Las dos
+% primeras cantidades deben verse idénticas; la tercera lleva el grado un poco más alto,
+% que es el anillo de `\circ` en superíndice.
+{ align "left"
+  valign "bottom"
+  text("$±25° = \pm 25\degree$, $25^\circ$") { 2.15 0.25 }
+  text("$10 µm$, $x² + ½$, $e^{i\omega t}$") { 2.15 -0.25 }
+}
+
+% --- Fracciones en un bloque de renglones -----------------------------------
+% Una fracción es más alta que el interlineado, y hasta el 2026-12-23 `/n` no lo
+% miraba: el numerador se encimaba con el renglón de arriba. Van los dos casos,
+% texto sobre fracción y fracción sobre fracción.
+text("razón/n$a = \frac{F}{m}$/n$v = \frac{dx}{dt}$", align="center", valign="middle") { -1.1 -1.55 }
 ```
 
 EJEMPLO 4: Marcadores — las siete formas del catálogo, y cómo se orientan.

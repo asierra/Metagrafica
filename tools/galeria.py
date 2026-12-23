@@ -341,7 +341,7 @@ TRAD = {
         "immune to the window, because only the position is transformed."),
     "symbols": (
         "Catalogue of the mathematical symbols written as \\command",
-        "All 110 names, typeset in Latin Modern Math: 69 of operators, relations, arrows "
+        "All 112 names, typeset in Latin Modern Math: 71 of operators, relations, arrows "
         "and delimiters, and 41 of Greek letters —lowercase, variants, uppercase and the ħ "
         "of `\\hbar`."),
     "texto": (

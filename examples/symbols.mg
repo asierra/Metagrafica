@@ -1,6 +1,6 @@
 % Catálogo de los símbolos matemáticos que se escriben \comando.
 %
-% Los 110 nombres, compuestos en Latin Modern Math: 69 de operadores, relaciones,
+% Los 112 nombres, compuestos en Latin Modern Math: 71 de operadores, relaciones,
 % flechas y delimitadores, y 41 de letras griegas —minúsculas, variantes,
 % mayúsculas y la ħ de `\hbar`—.
 %
@@ -52,7 +52,7 @@ simb = [
        "$\Downarrow$", "$\rangle$", "$\langle$", "$\rceil$",
        "$\lceil$", "$\rfloor$", "$\lfloor$", "$\angle$",
        "$\therefore$", "$\neq$", "$\textdegree$", "$\cong$",
-       "$\surd$"
+       "$\surd$", "$\circ$", "$\degree$"
 ]
 nom = [
        "aleph", "wp", "Re", "Im",
@@ -72,7 +72,7 @@ nom = [
        "Downarrow", "rangle", "langle", "rceil",
        "lceil", "rfloor", "lfloor", "angle",
        "therefore", "neq", "textdegree", "cong",
-       "surd"
+       "surd", "circ", "degree"
 ]
 
 % Las 41 de la tabla griega: 23 minúsculas, 6 variantes, 11 mayúsculas y hbar.
@@ -109,10 +109,10 @@ grnom = [
 
 align "center"
 
-% --- Bloque 1: símbolos (69) -------------------------------------------------
+% --- Bloque 1: símbolos (71) -------------------------------------------------
 font_size 9
 text("Símbolos") { 6 11.3 }
-for i = 0 to 68 {
+for i = 0 to 70 {
     col = mod(i, 12)
     fil = (i - col)/12
     x = col + 0.5

@@ -430,7 +430,7 @@ Las familias de `font` son `"roman"`, `"sanserif"` y `"courier"`, solas o con `b
 |---|---|
 | `/b` `/i` | negrita, itálica — de la familia vigente (la de `font`) |
 | `/r` `/s` `/c` | romana, sans-serif, monoespaciada |
-| `/n` | **rompe el renglón** |
+| `/n` | **rompe el renglón** (y baja lo que haga falta si hay una fracción) |
 | `$…$` | modo matemático |
 | `\alpha`, `\nabla`, … | símbolo (dentro o fuera de math) |
 | `_x`  `^x`  `_{xy}`  `^{xy}` | sub y superíndice — **solo dentro de `$…$`** |
@@ -526,7 +526,7 @@ text("$\vec{F} = m\vec{a}$   $\hat{n} \cdot \hat{r}$") { 1 5 }
 
 ### Los símbolos que se escriben `\comando`
 
-Son **110**, y esta es la lista completa. Se pueden escribir dentro o fuera de `$…$`.
+Son **112**, y esta es la lista completa. Se pueden escribir dentro o fuera de `$…$`.
 La lámina [`examples/symbols.mg`](../examples/symbols.mg) los muestra dibujados, uno a uno.
 
 **Letras griegas** (41) — minúsculas, sus variantes, mayúsculas, y la ħ:
@@ -539,10 +539,10 @@ La lámina [`examples/symbols.mg`](../examples/symbols.mg) los muestra dibujados
 \hbar
 ```
 
-**Operadores y relaciones** (34):
+**Operadores y relaciones** (35):
 
 ```
-\int \prod \sum \partial \nabla \surd \pm \cdot \times \div \oplus \otimes \oslash
+\int \prod \sum \partial \nabla \surd \pm \cdot \times \div \oplus \otimes \oslash \circ
 \wedge \vee \cap \cup \diamond \bullet \sharp \neg
 \leq \geq \neq \approx \cong \equiv \sim \propto \mid \in \ni \colon \angle
 ```
@@ -556,15 +556,20 @@ La lámina [`examples/symbols.mg`](../examples/symbols.mg) los muestra dibujados
 \langle \rangle \lceil \rceil \lfloor \rfloor
 ```
 
-**Otros** (12):
+**Otros** (13):
 
 ```
-\aleph \wp \Re \Im \infty \prime \textdegree
+\aleph \wp \Re \Im \infty \prime \degree \textdegree
 \clubsuit \diamondsuit \heartsuit \spadesuit
 ```
 
+> **El grado** se escribe `\degree` (o `\textdegree`), sin `^`; `^\circ`, a la manera de LaTeX, también
+> vale y queda un poco más alto. `\circ` sin `^` es la composición de funciones: `$f \circ g$`. Y se puede
+> teclear directamente: dentro de `$…$`, los caracteres `°` `µ` `±` `·` `×` `÷` `¬` son el símbolo del mismo
+> nombre, y `¹` `²` `³` son superíndices.
+
 > ⚠️ Un nombre que no esté en esta lista **no aborta la compilación**: avisa por la salida
-> de error (`Warning: symbol name unknown alfa`) y **descarta el símbolo**, así que la
+> de error (`\alfa no existe, se descarta`) y **descarta el símbolo**, así que la
 > figura se genera con un hueco donde iba el glifo. Si te falta un símbolo, el aviso está
 > en la terminal aunque el `.svg` se haya escrito.
 
@@ -1436,7 +1441,7 @@ cabeza de la primitiva —el `)` de los argumentos, o el nombre si no lleva—:
 ```octave
 rectangle(fill="red") { 0 0  4 3 }         % ✅
 rectangle(fill="red")
-    { 0 0  4 3 }                           % ❌ error, y señalando al 0
+    { 0 0  4 3 }                           % ❌ error: el { va en la línea de arriba
 ```
 
 Por dentro no hay restricción: los argumentos, una lista y el propio bloque de coordenadas

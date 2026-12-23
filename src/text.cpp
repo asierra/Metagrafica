@@ -1,6 +1,7 @@
 #include "text.h"
 #include "Display.h"
 #include "text_parser.h"   // cmmiUnicode(): partir un run math al MEDIR (plan_text_space, Parte A)
+#include <algorithm>       // std::max
 
 using std::string;
 
@@ -362,7 +363,7 @@ FontMetricsMap symbol_metrics_map = {
     {221, 611}, {222, 1000}, {223, 611}, {224, 500},  {225, 389},  {226, 790},
     {227, 790}, {228, 786}, {229, 1056}, {230, 384},  {231, 384},  {232, 384},
     {233, 444}, {234, 384}, {235, 444}, {236, 494},  {237, 494},  {238, 494},
-    {239, 494}, {241, 389}, {242, 665}, {243, 686},  {244, 686},  {245, 686},
+    {239, 494}, {240, 412}, {241, 389}, {242, 665}, {243, 686},  {244, 686},  {245, 686},
     {246, 384}, {247, 384}, {248, 384}, {249, 444},  {250, 384},  {251, 444},
     {252, 494}, {253, 494}, {254, 494},
 };
@@ -390,7 +391,7 @@ FontMetricsMap cmmi_metrics_map = {
     {122, 465}, {123, 322}, {124, 384}, {125, 636}, {126, 500}, {127, 277},
     {128, 651}, {160, 333}, {161, 625}, {162, 833}, {163, 778}, {164, 694},
     {165, 667}, {166, 750}, {167, 722}, {168, 778}, {169, 722}, {170, 778},
-    {172, 722}, {173, 772}, {174, 641}, {175, 558}, {176, 586}, {177, 474},
+    {171, 641}, {172, 722}, {173, 772}, {174, 641}, {175, 558}, {176, 586}, {177, 474},
     {178, 414}, {179, 530}, {180, 530}, {181, 488}, {182, 308}, {183, 530},
     {184, 537}, {185, 530}, {186, 502}, {187, 530}, {188, 586}, {189, 488},
     {190, 599}, {191, 530}, {192, 530}, {193, 641}, {194, 641}, {195, 641},
@@ -591,6 +592,31 @@ void TextLine::draw(Display &g) {
     g.setTextValign(text_valign);   // estado persistente: vale para los text() siguientes
 }
 
+static void childVExtent(GraphicsItem *g, double &ascent, double &descent);
+
+static bool tieneFraccion(GraphicsItem *g) {
+  if (g->getType() == GI_FRACTION) return true;
+  if (g->getType() != GI_TEXTLINE) return false;
+  TextLine *l = static_cast<TextLine *>(g);
+  for (std::size_t i = 0; i < l->length(); i++)
+    if (l->itemAt(i)->getType() == GI_FRACTION) return true;
+  return false;
+}
+
+// Distancia (em) entre las líneas base de dos renglones seguidos: el interlineado, o lo
+// que pidan sus alturas medidas si una fracción no cabe en él (una sube 1.24 em y el
+// interlineado es 1.2). Solo con fracciones: un superíndice también roza el límite, y
+// medirlo movería los bloques que ya existen. Un renglón vacío es interlineado puro.
+double TextBlock::leadBetween(GraphicsItem *arriba, GraphicsItem *abajo) const {
+  static constexpr double kHolgura = 0.1;
+  if (!arriba || !abajo || !(tieneFraccion(arriba) || tieneFraccion(abajo)))
+    return leading;
+  double asc, desc, nada;
+  childVExtent(arriba, nada, desc);
+  childVExtent(abajo, asc, nada);
+  return std::max(leading, desc + asc + kHolgura);
+}
+
 void TextBlock::draw(Display &g) {
   if (lines.empty()) return;
 
@@ -604,9 +630,11 @@ void TextBlock::draw(Display &g) {
   // El interlineado sale del tamaño de fuente VIGENTE, que es la razón de que esto
   // viva en el motor: en parse-time no se conoce. rmoveto no transforma (va en
   // unidades de dispositivo), igual que el desplazamiento de sub/superíndices de
-  // TextLine::draw, así que `lead` se usa tal cual.
-  const double lead = leading * g.getFontSize();
+  // TextLine::draw, así que las bajadas se usan tal cual.
   const std::size_t n = lines.size();
+  std::vector<double> baja(n, 0.0);      // de la 1ª línea base a la de cada renglón
+  for (std::size_t i = 1; i < n; i++)
+    baja[i] = baja[i-1] + leadBetween(lines[i-1].get(), lines[i].get()) * g.getFontSize();
 
   // valign se aplica AL BLOQUE, no a cada renglón: `middle` centra el conjunto. La
   // alineación fina dentro de cada renglón la sigue haciendo Text/TextLine con el
@@ -614,8 +642,8 @@ void TextBlock::draw(Display &g) {
   // idéntico al de antes (cero churn en todo el corpus).
   double y0 = 0;
   switch (g.getTextValign()) {
-    case 2: y0 = lead * (double)(n - 1) / 2.0; break;   // middle
-    case 3: y0 = lead * (double)(n - 1);       break;   // bottom
+    case 2: y0 = baja[n-1] / 2.0; break;   // middle
+    case 3: y0 = baja[n-1];       break;   // bottom
     default: break;                                     // baseline / top: 1ª línea en el ancla
   }
 
@@ -629,7 +657,7 @@ void TextBlock::draw(Display &g) {
     // ambiente" tiene que significar la del bloque, no la del vecino de arriba.
     g.pushDrawState();
     g.moveto_nopath(anchor.x, anchor.y);
-    g.rmoveto(0, y0 - lead * (double)i);
+    g.rmoveto(0, y0 - baja[i]);
     lines[i]->draw(g);
     g.popDrawState();
   }

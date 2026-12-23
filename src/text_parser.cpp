@@ -35,18 +35,21 @@ map<string, unsigned char> map_symbol = {
    {"ni", 39}, {"leftrightarrow", 171}, {"leftarrow", 172}, {"rightarrow", 174}, {"sim", 126}, {"equiv", 186},
    {"colon", 58}, {"uparrow", 173}, {"downarrow", 175}, {"Uparrow", 221}, {"Downarrow", 223}, {"rangle", 241},
    {"langle", 225}, {"rceil", 249}, {"lceil", 233}, {"rfloor", 251}, {"lfloor", 235}, {"angle", 208},
-   {"therefore", 92}, {"neq", 185}, {"textdegree", 176}, {"cong", 64}, {"surd", 214}
+   {"therefore", 92}, {"neq", 185}, {"textdegree", 176}, {"degree", 176}, {"cong", 64}, {"surd", 214}, {"circ", 240}
    
    };
 
 // TeX computer modern math font with hbar
+// ⚠ El byte de cada nombre no puede ser el de un carácter ASCII de addMathItalicLatin:
+// comparten tabla y gana el ASCII. omega estuvo en 33, el de '!', y del 2026-07-20 al
+// 2026-12-23 `\omega` dibujó un signo de admiración en los tres formatos.
 map<string, unsigned char> map_tex_cmmi = {
   {"alpha", 174},  {"beta", 175},  {"gamma", 176},
   {"delta", 177},  {"epsilon", 178},  {"zeta", 179},  {"eta", 180},
   {"theta", 181},  {"iota", 182},  {"kappa", 183},  {"lambda", 184},
   {"mu", 185},  {"nu", 186},  {"xi", 187},  {"pi", 188},
   {"rho", 189},  {"sigma", 190},  {"tau", 191},  {"upsilon", 192},
-  {"phi", 193},  {"chi", 194},  {"psi", 195},  {"omega", 33},
+  {"phi", 193},  {"chi", 194},  {"psi", 195},  {"omega", 171},
   {"varepsilon", 34},  {"vartheta", 35},  {"varpi", 36},  {"varrho", 37},
   {"varsigma", 38},  {"varphi", 39},  {"Gamma", 161},  {"Delta", 162},
   {"Theta", 163},  {"Lambda", 164},  {"Xi", 165},  {"Pi", 166},
@@ -94,8 +97,8 @@ static const std::map<std::string, unsigned int> kNameToUnicode = {
     {"colon",0x3A},{"uparrow",0x2191},{"downarrow",0x2193},{"Uparrow",0x21D1},
     {"Downarrow",0x21D3},{"rangle",0x232A},{"langle",0x2329},{"rceil",0x2309},
     {"lceil",0x2308},{"rfloor",0x230B},{"lfloor",0x230A},{"angle",0x2220},
-    {"therefore",0x2234},{"neq",0x2260},{"textdegree",0xB0},{"cong",0x2245},
-    {"surd",0x221A},{"hbar",0x210F}};
+    {"therefore",0x2234},{"neq",0x2260},{"textdegree",0xB0},{"degree",0xB0},{"cong",0x2245},
+    {"surd",0x221A},{"circ",0x2218},{"hbar",0x210F}};
 
 
 // ---------------------------------------------------------------------------
@@ -275,7 +278,7 @@ static int mathClassOfName(const string &n) {
     "Leftarrow","Rightarrow","Leftrightarrow","uparrow","downarrow","Uparrow","Downarrow" };
   static const std::set<string> bin = {
     "pm","cdot","times","div","cap","cup","vee","wedge","oplus","otimes","oslash",
-    "diamond","bullet" };
+    "diamond","bullet","circ" };
   static const std::set<string> open  = { "langle","lceil","lfloor" };
   static const std::set<string> close = { "rangle","rceil","rfloor" };
   static const std::set<string> op    = { "sum","int","prod" };
@@ -374,6 +377,19 @@ string UTF8toISO8859_1(const char * in)
     return out;
 }
 
+// La cadena que se está procesando, tal como la escribió el usuario: contexto de avisos.
+static string aviso_texto;
+
+// `\nombre` que no existe: se descarta y se avisa, con la salida cuando se conoce.
+static void avisaSimbolo(const string &nombre)
+{
+  const char *salida = "";
+  if (nombre == "text" || nombre == "mathrm" || nombre == "textrm")
+    salida = "; las palabras van fuera de $…$, o dentro como {/rpalabra}";
+  fprintf(stderr, "Aviso: \\%s no existe, se descarta%s — texto: \"%s\"\n",
+          nombre.c_str(), salida, aviso_texto.c_str());
+}
+
 string font_style_codes="beigrsct$";
 
 FontFace change_font_face(unsigned char code_font_face, FontFace font_face, bool& using_fontcmmi) {
@@ -401,7 +417,7 @@ FontFace change_font_face(unsigned char code_font_face, FontFace font_face, bool
   // sus dígitos y signos). Con LM Math la vía canónica del griego es TeX,
   // `\lambda`, que además nombra el glifo en vez de codificarlo en una posición
   // de byte. Al quitarlo, FN_SYMBOL solo se alcanza por `\comando` y basta con
-  // codificar los 69 símbolos: el font Symbol desaparece del lenguaje.
+  // codificar los símbolos: el font Symbol desaparece del lenguaje.
   // Cae al `default`, que ya avisa "font face style unknown".
 
   case 'r': 
@@ -491,7 +507,6 @@ unsigned char get_symbol_code(string symbol_name, FontFace &font_face, bool& usi
     // documento necesita LM Math", no "usa cmmi" (su nombre se quedó atrás).
     using_fontcmmi = true;
   } else {
-    //fprintf(stderr, "Warning: symbol name unknown %s\n", symbol_name.c_str());
     symbol_code = 0;
     font_face = FN_DEFAULT;
   }
@@ -631,6 +646,49 @@ void add_word(string word, FontFace font_face, double pre_space = 0)
   tspop();
 }
 
+// Un carácter Latin-1 TECLEADO dentro de una fórmula (`$25°$`, `$±2$`, `$x²$`).
+//
+// Llega como su byte Latin-1, pero la cara del math lee los bytes con la tabla cmmi, que
+// usa ese rango para el griego: `°` salía γ, `µ` salía θ y `²` salía ε, sin aviso. Aquí se
+// traduce antes de que se confunda: al símbolo del mismo nombre si lo hay, a superíndice
+// si es una cifra volada, y si no, con la itálica de texto, que es donde ya caían los que
+// no chocan (`é`). Devuelve false si el carácter no necesita nada de esto.
+static bool addLatin1Math(unsigned char c, bool math_mode, bool &using_fontcmmi)
+{
+  if (c < 0x80 || text_state.font_face != FN_TEX_CMMI) return false;
+  const char *nombre = nullptr, *cifra = nullptr;
+  switch (c) {
+  case 0xB0: nombre = "degree"; break;
+  case 0xB5: nombre = "mu";     break;
+  case 0xB1: nombre = "pm";     break;
+  case 0xB7: nombre = "cdot";   break;
+  case 0xD7: nombre = "times";  break;
+  case 0xF7: nombre = "div";    break;
+  case 0xAC: nombre = "neg";    break;
+  case 0xB9: cifra = "1"; break;
+  case 0xB2: cifra = "2"; break;
+  case 0xB3: cifra = "3"; break;
+  default: break;
+  }
+  if (nombre) {
+    FontFace face;
+    unsigned char code = get_symbol_code(nombre, face, using_fontcmmi);
+    add_symbol(code, face, math_mode ? mathAtomSpace(mathClassOfName(nombre)) : 0);
+  } else if (cifra) {                      // igual que `^2`: no es un átomo aparte
+    textflush();
+    tspush();
+    text_state.font_size *= fn_relsz_script;
+    text_state.script++;
+    accum = cifra;
+    textflush();
+    tspop();
+  } else if (cmmiUnicode().count(c)) {
+    add_symbol(c, FN_SERIF_ITALIC, math_mode ? mathAtomSpace(MC_ORD) : 0);
+  } else
+    return false;
+  return true;
+}
+
 // Cierra el renglón en curso y lo mete en el bloque (§14.1). El corte se hace
 // DENTRO del bucle principal, no partiendo la cadena de entrada antes, para que el
 // estado tipográfico —cara, tamaño, math abierto— siga vivo de un renglón al
@@ -717,6 +775,7 @@ std::unique_ptr<GraphicsItem> parse_text(string input_utf8, FontFace ff, bool& u
   // La codificación propia (acentos byte>=0x80 vía ISOLatin1Encoding + RANURAS 1..31 de
   // kExtraTextGlyphs que solo existen en el /Encoding que emite EPS, §14.4) se hace UNA
   // vez aquí; el núcleo y las recursiones de \frac trabajan ya sobre lo codificado.
+  aviso_texto = input_utf8;
   string input = UTF8toISO8859_1(input_utf8.c_str());
   return parse_text_core(input, ff, using_reencode, using_fontcmmi);
 }
@@ -802,6 +861,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
         // al menos hablaba.
         if (ALFABETIC.find(nx) == string::npos) {
           it++;                                  // consume el carácter escapado
+          if (addLatin1Math(nx, math_mode, using_fontcmmi)) { tspop(); break; }
           if (nx == '-' || nx == '\'' || nx == '`') using_reencode = true;   // mismo trato que el `case '-'`
           accum.push_back(nx);
           textflush();
@@ -849,7 +909,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
             // (§6: "avisa por la salida de error y DESCARTA el símbolo"): sin el
             // avance de `it` los caracteres restantes del nombre se escupían como
             // texto literal —`$^\circ$C` salía "irc C"— con código de salida 0.
-            fprintf(stderr, "Warning: symbol name unknown %s\n", variable.c_str());
+            avisaSimbolo(variable);
             tspop();   // balancea el tspush del sub/superíndice antes de salir
             it = v_end - 1;
             break;
@@ -864,7 +924,9 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
           //printf("punto %d %d %c\n", it, v_end, input[it]);
                   tspop();   // sub/superíndice vacío o al final: balancea el tspush
                   break;}
-        accum = input.substr(it, v_end - it);
+        for (int k = it; k < v_end; k++)
+          if (!addLatin1Math(input[k], math_mode, using_fontcmmi))
+            accum.push_back(input[k]);
       }
       textflush();
       tspop();
@@ -1010,6 +1072,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
       }
       if (ALFABETIC.find(nx) == string::npos) {
         it++;                       // consume el carácter escapado
+        if (addLatin1Math(nx, math_mode, using_fontcmmi)) break;
         // En math el literal SIGUE SIENDO UN ÁTOMO y toma la clase que le toca: `\{`
         // abre (MC_OPEN) y `\}` cierra. No se descarga con add_symbol —no es un
         // símbolo de LM Math sino un byte de la cara vigente— sino que se acumula en
@@ -1085,7 +1148,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
           if (f!=math_functions+6)
             add_word(variable, FN_SERIF, math_mode ? mathAtomSpace(MC_OP) : 0);
           else
-            fprintf(stderr, "Warning: symbol name unknown %s\n", variable.c_str());
+            avisaSimbolo(variable);
         }
         it = v_end-1;
       }
@@ -1110,6 +1173,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
       // su clase (Ord/Bin/Rel/…); si no es cero, se sella el run previo y se marca la
       // entradilla del nuevo. Ord–Ord (letras, dígitos) da 0 → sigue acumulando en el
       // mismo run (plan_text_space, Parte B).
+      if (addLatin1Math(c, math_mode, using_fontcmmi)) break;
       if (math_mode) {
         double sp = mathAtomSpace(mathClassOfByte(c));
         if (sp != 0) { mathSeal(); text_state.pre_space = sp; }

@@ -4065,13 +4065,13 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
         <div class="lienzo"><img src="img/symbols.svg" alt="Catalogue of the mathematical symbols written as \command" loading="lazy"></div>
         <div class="cuerpo">
           <h3>Catalogue of the mathematical symbols written as \command</h3>
-          <p>All 110 names, typeset in Latin Modern Math: 69 of operators, relations, arrows and delimiters, and 41 of Greek letters —lowercase, variants, uppercase and the ħ of <code>\hbar</code>.</p>
+          <p>All 112 names, typeset in Latin Modern Math: 71 of operators, relations, arrows and delimiters, and 41 of Greek letters —lowercase, variants, uppercase and the ħ of <code>\hbar</code>.</p>
           <div class="pie"><code>symbols.mg</code>
             <a href="https://github.com/asierra/Metagrafica/blob/main/examples/symbols.mg">view on GitHub</a></div>
           <details><summary>See the source that draws it</summary>
             <pre class="mg"><span class="c">% Catálogo de los símbolos matemáticos que se escriben \comando.</span>
 <span class="c">%</span>
-<span class="c">% Los 110 nombres, compuestos en Latin Modern Math: 69 de operadores, relaciones,</span>
+<span class="c">% Los 112 nombres, compuestos en Latin Modern Math: 71 de operadores, relaciones,</span>
 <span class="c">% flechas y delimitadores, y 41 de letras griegas —minúsculas, variantes,</span>
 <span class="c">% mayúsculas y la ħ de `\hbar`—.</span>
 <span class="c">%</span>
@@ -4123,7 +4123,7 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
        <span class="s">&quot;<span class="m">$\Downarrow$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\rangle$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\langle$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\rceil$</span>&quot;</span>,
        <span class="s">&quot;<span class="m">$\lceil$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\rfloor$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\lfloor$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\angle$</span>&quot;</span>,
        <span class="s">&quot;<span class="m">$\therefore$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\neq$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\textdegree$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\cong$</span>&quot;</span>,
-       <span class="s">&quot;<span class="m">$\surd$</span>&quot;</span>
+       <span class="s">&quot;<span class="m">$\surd$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\circ$</span>&quot;</span>, <span class="s">&quot;<span class="m">$\degree$</span>&quot;</span>
 ]
 <span class="a">nom</span> = [
        <span class="s">&quot;aleph&quot;</span>, <span class="s">&quot;wp&quot;</span>, <span class="s">&quot;Re&quot;</span>, <span class="s">&quot;Im&quot;</span>,
@@ -4143,7 +4143,7 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
        <span class="s">&quot;Downarrow&quot;</span>, <span class="s">&quot;rangle&quot;</span>, <span class="s">&quot;langle&quot;</span>, <span class="s">&quot;rceil&quot;</span>,
        <span class="s">&quot;lceil&quot;</span>, <span class="s">&quot;rfloor&quot;</span>, <span class="s">&quot;lfloor&quot;</span>, <span class="s">&quot;angle&quot;</span>,
        <span class="s">&quot;therefore&quot;</span>, <span class="s">&quot;neq&quot;</span>, <span class="s">&quot;textdegree&quot;</span>, <span class="s">&quot;cong&quot;</span>,
-       <span class="s">&quot;surd&quot;</span>
+       <span class="s">&quot;surd&quot;</span>, <span class="s">&quot;circ&quot;</span>, <span class="s">&quot;degree&quot;</span>
 ]
 
 <span class="c">% Las 41 de la tabla griega: 23 minúsculas, 6 variantes, 11 mayúsculas y hbar.</span>
@@ -4180,10 +4180,10 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 
 <span class="e">align</span> <span class="s">&quot;center&quot;</span>
 
-<span class="c">% --- Bloque 1: símbolos (69) -------------------------------------------------</span>
+<span class="c">% --- Bloque 1: símbolos (71) -------------------------------------------------</span>
 <span class="e">font_size</span> <span class="n">9</span>
 <span class="p">text</span>(<span class="s">&quot;Símbolos&quot;</span>) { <span class="n">6</span> <span class="n">11.3</span> }
-<span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">68</span> {
+<span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">70</span> {
     <span class="a">col</span> = <span class="f">mod</span>(i, <span class="n">12</span>)
     <span class="a">fil</span> = (i - col)/<span class="n">12</span>
     <span class="a">x</span> = col + <span class="n">0.5</span>
@@ -4389,7 +4389,25 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
   <span class="p">text</span>(<span class="s">&quot;mono {<span class="x">/b</span>negra} {<span class="x">/i</span>itál}&quot;</span>) { -<span class="n">2.1</span> -<span class="n">0.33</span> }
   <span class="e">font</span> <span class="s">&quot;italic&quot;</span>                      <span class="c">% negrita itálica: tiene su propia tabla de anchos</span>
   <span class="p">text</span>(<span class="s">&quot;cursiva {<span class="x">/b</span>negra}&quot;</span>) { -<span class="n">2.1</span> -<span class="n">0.68</span> }
-}</pre></details>
+}
+
+<span class="c">% --- Latin-1 tecleado dentro de una fórmula ---------------------------------</span>
+<span class="c">% El byte Latin-1 del grado, la micra o el cuadrado es también el de una letra</span>
+<span class="c">% griega en la tabla de la fuente matemática: hasta el 2026-12-23 `$25°$` salía 25γ,</span>
+<span class="c">% `$10 µm$` 10θm y `$x²$` xε, igual de mal en los tres formatos y sin aviso. Las dos</span>
+<span class="c">% primeras cantidades deben verse idénticas; la tercera lleva el grado un poco más alto,</span>
+<span class="c">% que es el anillo de `\circ` en superíndice.</span>
+{ <span class="e">align</span> <span class="s">&quot;left&quot;</span>
+  <span class="e">valign</span> <span class="s">&quot;bottom&quot;</span>
+  <span class="p">text</span>(<span class="s">&quot;<span class="m">$±25° = \pm 25\degree$</span>, <span class="m">$25^\circ$</span>&quot;</span>) { <span class="n">2.15</span> <span class="n">0.25</span> }
+  <span class="p">text</span>(<span class="s">&quot;<span class="m">$10 µm$</span>, <span class="m">$x² + ½$</span>, <span class="m">$e^{i\omega t}$</span>&quot;</span>) { <span class="n">2.15</span> -<span class="n">0.25</span> }
+}
+
+<span class="c">% --- Fracciones en un bloque de renglones -----------------------------------</span>
+<span class="c">% Una fracción es más alta que el interlineado, y hasta el 2026-12-23 `/n` no lo</span>
+<span class="c">% miraba: el numerador se encimaba con el renglón de arriba. Van los dos casos,</span>
+<span class="c">% texto sobre fracción y fracción sobre fracción.</span>
+<span class="p">text</span>(<span class="s">&quot;razón<span class="x">/n</span><span class="m">$a = \frac{F}{m}$</span><span class="x">/n</span><span class="m">$v = \frac{dx}{dt}$</span>&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>, <span class="a">valign</span>=<span class="s">&quot;middle&quot;</span>) { -<span class="n">1.1</span> -<span class="n">1.55</span> }</pre></details>
         </div>
       </article>
       <article class="tarjeta">

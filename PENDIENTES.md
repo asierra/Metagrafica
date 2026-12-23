@@ -68,7 +68,12 @@ Cosméticos, sin prisa:
   en PDF y EPS (Nimbus Sans y Nimbus Mono, con `tools/fuentes_texto.py`; unos 330 KB las once caras).
   Mientras tanto: `gs -sDEVICE=pdfwrite -dPDFSETTINGS=/prepress -dEmbedAllFonts=true`.
 - [ ] **Delimitador extensible en fórmulas** (`plan_llaves.md` §4.2). El subset de LM Math tampoco trae
-  `{` ni `}`, que salen en Times, y no hay script que lo regenere.
+  `{` ni `}`, que salen en Times; se agregan con `tools/fuente_math.py`.
+- [ ] **El texto viaja como un byte más una cara, no como Unicode.** `UTF8toISO8859_1` lo reduce antes de
+  analizar el marcado, y cada backend reconstruye el carácter con la tabla de la cara (`map_symbol`,
+  `map_tex_cmmi`). De esos choques salieron `$°$` como γ y `\omega` como «!». El arreglo de fondo es
+  llevar el codepoint hasta el backend y que solo EPS lo convierta en bytes; así ρ o π tecleadas
+  podrían dibujarse. Toca el analizador, la medición y los tres backends.
 - [ ] **Medir texto desde el lenguaje** (`plan_metricas_texto.md`). Sin figura que lo pida.
 
 ## 🧪 Pruebas

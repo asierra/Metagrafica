@@ -100,6 +100,11 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 
 ### Correcciones
 
+- **`\omega` dibujaba «!»** en los tres formatos. Si publicaste una figura con ω, recompílala.
+- **Una fracción en un texto de varios renglones se encimaba** con el renglón vecino. Ahora `/n` baja lo
+  que haga falta.
+- **Dentro de `$…$`, `°`, `µ`, `±`, `·` y `²` salían como otra letra**, sin aviso. Ahora son lo que
+  se teclea. Se añaden `\degree` y `\circ`, así que `$25^\circ$` también funciona.
 - Una sentencia de estado perdía el valor si era una cadena guardada en una variable:
   `c = "red"` seguido de `color c` dibujaba en negro. Pasaba igual con `align`, `dash` y `font`. Por eso tampoco
   hacía nada el `grid_color=` de los mapas.

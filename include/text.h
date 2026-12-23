@@ -210,8 +210,10 @@ public:
   void setLeading(double f) { leading = f; }
 
 private:
+  double leadBetween(GraphicsItem *arriba, GraphicsItem *abajo) const;
+
   std::vector<std::unique_ptr<GraphicsItem>> lines;
-  double leading = 1.2;     ///< múltiplo de font_size entre líneas base
+  double leading = 1.2;     ///< múltiplo de font_size entre líneas base (mínimo: ver leadBetween)
 };
 
 
