@@ -13,8 +13,8 @@ Las tres primeras son las caras.
 
 1. **`world_window` es la geometría de la PÁGINA, nunca las unidades de tus datos.** Escribir
    `world_window 0.4 2.5 0 100` porque los datos van de 0.4 a 2.5 y de 0 a 100 da una figura
-   ilegible: el motor es isométrico y el eje largo aplasta al otro. **Compila limpio**, así que
-   nada te avisa. Los datos van en `x=`/`y=` de `plot`, y `box=` es la región de la ventana que
+   ilegible: el motor es isométrico y el eje largo aplasta al otro. `mg` lo avisa solo cuando más
+   del 80 % del lienzo queda en blanco, y aun así escribe la figura. Los datos van en `x=`/`y=` de `plot`, y `box=` es la región de la ventana que
    ocupa la caja:
 
    ```octave
@@ -53,8 +53,8 @@ Las tres primeras son las caras.
    ```
 
 3. **Las griegas y los símbolos van por su NOMBRE, con barra invertida y dentro de `$…$`:**
-   `$\mu$`, `$\rho$`, `$\pi$`, `$\theta$`. Pegar el glifo Unicode (µ, ρ, π) no funciona: la
-   fuente no lo tiene por esa vía y el compilador lo descarta con aviso. Tampoco existe
+   `$\mu$`, `$\rho$`, `$\pi$`, `$\theta$`. No pegues la letra griega: ρ o π se descartan con
+   aviso. El grado es `\degree`, sin `^`. Tampoco existe
    `\text{}` ni ningún comando de LaTeX que no esté en la referencia; un subíndice de varias
    letras va con llaves, `$L_{tot}$`.
 
@@ -68,8 +68,7 @@ Las tres primeras son las caras.
    `sqrt(x)`, nunca `sqrt (x)`.
 
 6. **El bloque de coordenadas abre en la MISMA línea** en que acabó la cabeza de la primitiva.
-   `rectangle(fill="red") { 0 0  4 3 }` ✅; bajar la `{` al renglón siguiente es un error que
-   además señala al primer número, no a la llave.
+   `rectangle(fill="red") { 0 0  4 3 }` ✅; bajar la `{` al renglón siguiente es un error.
 
 7. **Un trayecto nombrado se pasa como PRIMER argumento y con `&`:**
    `polyline(&mi_ruta, color="red")`, `dot(&p, size=2)`.
@@ -98,12 +97,16 @@ Las tres primeras son las caras.
     nada. Las formas simétricas (`circle`, `square`, `diamond`, `triangle`, `cross`) se anclan
     por **el centro**, así que medio marcador —`marker_size` pt— se sale por delante. Contra una
     caja se nota, y **solo ampliando**: a tamaño completo pasa por buena. Para retirarlo hay que
-    convertir, porque `marker_size` es físico y las coordenadas son de mundo:
+    convertir, porque `marker_size` es físico y las coordenadas son de mundo. La escala es la
+    **menor** de las dos razones lienzo/ventana; usar siempre la de x falla sin aviso cuando la
+    que manda es la de y:
 
     ```octave
     display_size 12 6
     world_window 0 10 0 5
-    retiro = 5/72*2.54 / (12 / 10)
+    escala = 12/10                          % cm por unidad de mundo, en x
+    if 6/5 < escala { escala = 6/5 }        % y en y: manda la menor
+    retiro = 5/72*2.54 / escala
     rectangle { 6 1  9 4 }
     polyline(marker_end="circle", marker_size=5) { 1 2.5  6-retiro 2.5 }
     ```
@@ -138,6 +141,38 @@ Las tres primeras son las caras.
     path cierre = { 6 4  6 1 }                        % la soldadura de aquí es un no-op
     polygon(concat(&arriba, &cierre, reverse(&abajo)), fill=gray(0.85), color="black")
     ```
+
+14. **Una curva calculada se arma en un `path`, y se dibuja después.** Un `for` dentro de las
+    coordenadas es error. El `path` vacío va **antes** del lazo (dentro, `path p = …` lo empieza
+    de nuevo en cada vuelta), y `path p += { x y }` añade cada punto:
+
+    ```octave
+    display_size 10 5
+    world_window 0 10 0 5
+    n = 100
+    path onda = {}
+    for i = 0 to n {
+        x = 10*i/n
+        path onda += { x 2.5+2*exp(-x/4)*cos(2*pi*x/2) }
+    }
+    polyline(&onda, color="blue")
+    ```
+
+15. **`sin`, `cos` y `tan` reciben radianes, y `asin`, `acos` y `atan2` los devuelven; `arc`,
+    `rotate` y los demás ángulos de las primitivas van en GRADOS.** El puente es `rad(grados)` y
+    `deg(radianes)`. Confundirlos compila sin aviso:
+
+    ```octave
+    display_size 6 6
+    world_window -3 3 -3 3
+    angulo = 40
+    arc(r=1, from=0, to=angulo) { 0 0 }
+    polyline { 0 0  2.5*cos(rad(angulo)) 2.5*sin(rad(angulo)) }
+    ```
+
+16. **El estado se fija sin signo igual:** `color "red"`, `line_width 0.5`, `font_size 9`. Con
+    `=`, `color = "red"` crea una variable y no pinta nada. Dentro de los paréntesis de una
+    primitiva sí lleva `=`: `circle(r=1, color="red") { 0 0 }`.
 
 ⚠️ **No inventes argumentos ni añadas mobiliario que no se pidió** (leyendas, retículas, tablas):
 si no está en la referencia ni en `examples/`, no existe. Este fallo se midió — **darle el

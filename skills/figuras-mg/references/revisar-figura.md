@@ -6,7 +6,7 @@ limpio, **cinco se veían a simple vista** en el render y el sexto solo se caza 
 que la figura ilustra. Ninguno lo detecta el compilador, y ninguno lo detecta el propio autor si
 no se obliga a mirar.
 
-> ⚠️ Esto no lo cubre ninguna de las ocho compuertas de `test/run.sh`. Todas cazan clases de
+> ⚠️ Esto no lo cubre ninguna compuerta de `test/run.sh`. Todas cazan clases de
 > fallo —regresión, prólogo, paridad entre backends, rancidez de lo publicado— y **ninguna
 > contesta «¿se ve bien?»**, que es la pregunta que ha destapado más defectos con las compuertas
 > en verde.
@@ -14,6 +14,8 @@ no se obliga a mirar.
 ## El procedimiento, en este orden
 
 ### 1. Rasterizar y mirar — y decir en voz alta lo que se ve
+
+`mg figura.mg && pdftoppm -r 150 -png -singlefile figura.pdf figura`, y abrir `figura.png`.
 
 No «revisé la figura»: **describirla**. «Los rayos exteriores caen en las esquinas de la franja;
 ningún rótulo está cruzado; la flecha del sensor apunta al terreno.» Enunciarlo es lo que obliga
@@ -57,7 +59,7 @@ Sale de defectos reales, no de imaginar qué podría fallar.
 - [ ] ¿Se salió algo del lienzo? `mg` avisa solo cuando **todo** cae fuera; salirse por un borde
       es a menudo deliberado, así que se calla.
 - [ ] ¿La tipografía matemática salió bien? Una ρ que se ve como «ø» es sustitución de fuente del
-      visor, no un bug de la figura — rasteriza con un navegador, no con `rsvg-convert`.
+      visor, no un bug de la figura — rasteriza el PDF, o el SVG con un navegador; no con `rsvg-convert`.
 
 **Lo que solo se caza leyendo**
 
