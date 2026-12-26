@@ -22,6 +22,7 @@ struct Value {
   double num = 0.0;          // solo vale si type == NUMBER; para LEERLO, numero()
   std::string str;
   std::vector<Value> items;
+  const char *arg = nullptr;   // nombre del argumento del que salió (ArgExpr), para el error
 
   // El número, o error si es otra cosa. Leer `num` directamente daba 0 con un texto o
   // una lista, sin aviso: `circle("3")` tenía radio 0 y `"red" == "blue"` era verdadero.
@@ -114,14 +115,16 @@ inline Value evalError(const char *msg, const std::string &extra) {
 
 inline double Value::numero() const {
   if (type == NUMBER) return num;
+  const std::string quien = arg ? "`" + std::string(arg) + "=`: " : std::string();
   if (type == LIST)
-    evalError("se esperaba un número y llegó una lista de ", std::to_string(items.size()));
+    evalError((quien + "se esperaba un número y llegó una lista de ").c_str(),
+              std::to_string(items.size()));
   std::string pista;
   char *fin = nullptr;
   if (str == "true" || str == "false") pista = "; true y false van sin comillas";
   else if (!str.empty() && (std::strtod(str.c_str(), &fin), *fin == '\0'))
     pista = "; los números van sin comillas";
-  evalError("se esperaba un número y llegó el texto ", "\"" + str + "\"" + pista);
+  evalError((quien + "se esperaba un número y llegó el texto ").c_str(), "\"" + str + "\"" + pista);
   return 0;
 }
 
@@ -213,6 +216,22 @@ struct Expr {
   virtual bool puedeSerPunto() const { return true; }
 };
 using ExprPtr = std::unique_ptr<Expr>;
+
+// El valor de un argumento `nombre=…`: el mismo, con su nombre puesto. Quien lo lee solo
+// ve un Value, y sin esto una sentencia con cinco argumentos no decía cuál venía mal.
+struct ArgExpr : Expr {
+  std::string nombre;
+  ExprPtr e;
+  ArgExpr(std::string n, ExprPtr x) : nombre(std::move(n)), e(std::move(x)) {
+    line = e->line; col = e->col;
+  }
+  bool puedeSerPunto() const override { return e->puedeSerPunto(); }
+  Value eval(Scope &sc) const override {
+    Value v = e->eval(sc);
+    v.arg = nombre.c_str();
+    return v;
+  }
+};
 
 struct NumExpr : Expr {
   double v;

@@ -4404,7 +4404,7 @@ static void parseArgList(Lexer &lx, std::vector<ExprPtr> &pos,
           std::exit(1);
         }
         lx.next(); lx.next();                 // nombre y '='
-        named[k] = parseExpression(lx);
+        named[k] = ExprPtr(new ArgExpr(k, parseExpression(lx)));
       } else {
         if (maxPos >= 0 && (int)pos.size() >= maxPos) {
           std::fprintf(stderr, "Error de sintaxis en %s: sobra un valor sin nombre en %s; %s\n",
@@ -5244,7 +5244,7 @@ static StmtPtr parseRepeat(Lexer &lx) {
     if (!attrNameHere(lx, k)) parseError(lx, "un argumento nombrado (count=, scale=, transform=, …)");
     lx.next(); lx.next();                        // nombre y '='
     if (k == "transform") parseTransformValue(lx, st->xform);
-    else                  st->named[k] = parseExpression(lx);
+    else                  st->named[k] = ExprPtr(new ArgExpr(k, parseExpression(lx)));
   }
   if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
   return st;
@@ -5297,7 +5297,7 @@ static StmtPtr parsePlace(Lexer &lx) {
     std::string k;
     if (!attrNameHere(lx, k)) parseError(lx, "un argumento nombrado (scale=, count=, r=, …)");
     lx.next(); lx.next();
-    st->named[k] = parseExpression(lx);
+    st->named[k] = ExprPtr(new ArgExpr(k, parseExpression(lx)));
   }
   if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' del locus de place");
@@ -5320,7 +5320,7 @@ static void parseSineArgs(Lexer &lx, std::map<std::string, ExprPtr> &named,
       std::string k;
       if (!attrNameHere(lx, k)) parseError(lx, "un argumento nombrado (half_cycles=, amplitude=, …)");
       lx.next(); lx.next();
-      named[k] = parseExpression(lx);
+      named[k] = ExprPtr(new ArgExpr(k, parseExpression(lx)));
     } while (lx.accept(T_COMMA));
   }
   if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
