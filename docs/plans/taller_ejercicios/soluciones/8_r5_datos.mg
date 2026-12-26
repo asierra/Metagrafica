@@ -1,5 +1,5 @@
-% Población (millones) por año, en rojo
+% Altura de una planta (cm) por semana, en rojo
 display_size 12 8
-world_window 1990 2020 80 130
+world_window 0 12 0 8
 color "red"
-polyline(line_width=2) { 1990 81  2000 97  2010 112  2020 126 }
+polyline(line_width=2) { 0 0.5  3 1.5  6 3.5  9 6  12 7.5 }
