@@ -37,7 +37,11 @@ centímetros del papel con las unidades del dibujo.
 > sola vez en tu archivo.
 
 *Practica:* una pieza con parámetros, colocarla, una lista y un lazo. *Tropiezo probable:* escalar la
-casa en vez de darle el ancho, con lo que la puerta también se ensancha.
+casa en vez de darle el ancho, con lo que la puerta también se ensancha. Con el ancho ya variable, dos
+más, que `mg` no puede avisar y solo se ven mirando la figura: la puerta y la ventana se salen de las casas
+angostas, porque hay que decidir desde qué lado se mide cada parte; y si las casas se colocan con
+`scale=`, el avance de una a otra también hay que multiplicarlo. Y si sobra media página,
+compara las proporciones de `display_size` y `world_window`: si difieren mucho, `mg` tampoco avisa.
 
 ### 3. Un reloj
 
@@ -46,7 +50,8 @@ casa en vez de darle el ancho, con lo que la puerta también se ensancha.
 > a medio camino entre el 10 y el 11.
 
 *Practica:* ángulos, un lazo, un texto que sale de un número. *Tropiezo probable:* los ángulos crecen al
-revés que las horas y empiezan a la derecha; `cos` y `sin` van en radianes.
+revés que las horas y empiezan a la derecha; `cos` y `sin` van en radianes, pero `rotate=` va en grados.
+Si la manecilla casi no se mueve, recibió radianes: parece que `rotate=` no funciona, y `mg` no dice nada.
 
 ### 4. Una onda que se apaga
 

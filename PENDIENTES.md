@@ -94,6 +94,24 @@ que cambiaría curvas ya dibujadas.
 
 - [ ] Marcadores en `bezier`, `smooth` y `sine`. Hoy se ponen en una `polyline(sample(…))`.
 - [ ] `&p` en cualquier posición (`dot(2, &p)`), no solo como primer argumento.
+- [ ] **`&p` dentro de las llaves** (`polyline { &p }`). *En discusión.* Lo escribió Alejandro en el
+  ejercicio 6 del taller (2026-12-26): esperaba que `{ &p }` fuera un trayecto válido. Hoy es error, y el
+  mensaje manda a `polyline(&p)`. La regla propuesta: `&p` pone ahí los puntos de `p`.
+  - *A favor:* es lo que se espera, si `{ … }` y `&p` son los dos trayectos; permite mezclar,
+    `{ 0 0  &p  1 0 }`, que hoy pide `concat` o `path q += &p`; solo legaliza un error, así que no cambia
+    ninguna figura y puede hacerse después de congelar.
+  - *En contra:* dos maneras de dibujar un trayecto; la referencia dice que «un bloque `{ }` es siempre
+    literal» y perdería esa regla; y si `p` viene de `smooth` o `sine` trae puntos de control, que
+    mezclados con vértices dan una cometa: para cerrar el área bajo una curva solo sirve si está
+    calculada punto por punto o pasada por `sample`.
+  - *Costo en el parser:* bajo. Los puntos de todos los bloques se leen en una sola función
+    (`puntosDe`), y la paridad ya se difiere a la evaluación cuando un término puede ser un punto. Falta
+    un nodo para `&p` y que lo acepten los bloques que se quieran, que hoy repiten cada uno su lazo de
+    lectura. Lo delicado son las béziers: el conteo 3k+1 se hace al parsear y pasaría a la evaluación, y
+    el aviso de la cometa tendría que mirar dentro del bloque.
+  - *Por decidir:* si vale en todos los bloques o solo en los de trayecto; si entran también las
+    operaciones (`{ reverse(&p) }`); y `place`, cuyo locus hoy no acepta `&p` de ninguna forma y que
+    espera su recorte (`plan_place.md`).
 - [ ] `curve=` en `path_width` y `path_x_*_at_y`, que miden el polígono de control y no la curva.
 - [ ] Tangente declarada en un nodo (`{dir 30}` de MetaPost).
 - [ ] Mezclar recta y curva en un solo trayecto. Pide un tipo por segmento; los backends ya lo admiten.
