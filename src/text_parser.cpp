@@ -618,6 +618,31 @@ static void mathSeal()
   }
 }
 
+// Entra en un índice: más chico y elevado, los dos respecto de lo que lo contiene.
+static void abreIndice(bool sube)
+{
+  tspush();
+  text_state.rise += (sube ? kSupShift : -kSubShift) * text_state.font_size;
+  text_state.font_size *= fn_relsz_script;
+  text_state.script++;
+  text_state.indice = (text_line ? text_line->length() : 0) +
+                      (text && text->length() > 0 ? 1 : 0);
+}
+
+// Cierra un grupo o un índice. `desde` puede quedar corto si hubo un `/n` dentro; entonces
+// ajustaIndice no toca nada.
+static void cierraGrupo()
+{
+  textflush();
+  const int desde = text_state.indice;
+  const double rise = text_state.rise;
+  if (desde >= 0 && !tstack.empty() && text_line && text_line->indiceAlto(desde)) {
+    mathSeal();
+    text_line->ajustaIndice(desde, rise > tstack.top().rise, tstack.top());
+  }
+  tspop();
+}
+
 void add_symbol(unsigned char symbol_code, FontFace font_face, double pre_space = 0)
 {
   if (symbol_code > 0) {
@@ -685,9 +710,7 @@ static bool addTecladoMath(unsigned char c, bool math_mode, bool &using_reencode
     add_symbol(code, face, math_mode ? mathAtomSpace(mathClassOfName(nombre)) : 0);
   } else if (cifra) {                      // igual que `^2`: no es un átomo aparte
     textflush();
-    tspush();
-    text_state.font_size *= fn_relsz_script;
-    text_state.script++;
+    abreIndice(true);
     accum = cifra;
     textflush();
     tspop();
@@ -791,14 +814,6 @@ static void avisaIndiceCorto(const string &s, char signo, int it, int fin)
           aviso_texto.c_str());
 }
 
-// `\frac`, `\hat` y `\vec` son ítems 2-D y todavía no saben de índices.
-static void avisaGrupoEnIndice(const string &nombre)
-{
-  if (text_state.script != 0)
-    fprintf(stderr, "Aviso: \\%s dentro de un sub/superíndice sale a tamaño completo y sin "
-                    "subir ni bajar — texto: \"%s\"\n", nombre.c_str(), aviso_texto.c_str());
-}
-
 // Núcleo de parse_text: opera sobre input YA codificado (ISO-8859-1 + ranuras 1..31).
 static std::unique_ptr<GraphicsItem>
 parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &using_fontcmmi);
@@ -885,8 +900,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
   int fin_indice = -1;      // dónde acaba el índice sin llaves en curso; -1 = no hay
   while (it < iend) {
     if (it == fin_indice) {
-      textflush();
-      tspop();
+      cierraGrupo();
       fin_indice = -1;
     }
     unsigned char c = input[it];
@@ -913,23 +927,16 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
         avisaIndiceCorto(input, c, it, fin_indice);
       }
       if (it >= iend) continue;
-      tspush();
-      text_state.font_size *= fn_relsz_script;
-      if (c=='_')
-        text_state.script--;
-      else
-        text_state.script++;
+      abreIndice(c == '^');
       if (fin_indice >= 0) continue;                // sin avanzar: el átomo empieza en `it`
       break;                                        // salta la `{`; su `}` cierra
     case '{':
         textflush();
         tspush();
-        //printf("abriendo\n");
+        text_state.indice = -1;     // un grupo dentro del índice no es otro índice
         break;
     case '}':
-        textflush();
-        tspop();
-        //printf("cerrando\n");
+        cierraGrupo();
         break;
     case '<':
         add_symbol(0x3C, FN_TEX_CMMI, math_mode ? mathAtomSpace(MC_REL) : 0);
@@ -1091,11 +1098,11 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
           bool ok = extractGroup(input, iend, j, A) &&
                     extractGroup(input, iend, j, B);
           if (ok) {
-            avisaGrupoEnIndice(variable);
             auto frac = std::make_unique<Fraction>();
             frac->setNum(parse_sub(A, font_face, using_reencode, using_fontcmmi));
             frac->setDen(parse_sub(B, font_face, using_reencode, using_fontcmmi));
             frac->setPreSpace(sp);
+            frac->setScript(text_state);
             mathSeal();                    // sella el run de texto previo como item aparte
             if (!text_line)
               text_line = std::make_unique<TextLine>();
@@ -1115,11 +1122,11 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
           int j = v_end;
           string A;
           if (extractGroup(input, iend, j, A)) {
-            avisaGrupoEnIndice(variable);
             auto acc = std::make_unique<Accent>();
             acc->setKind(variable == "vec" ? Accent::VEC : Accent::HAT);
             acc->setBase(parse_sub(A, font_face, using_reencode, using_fontcmmi));
             acc->setPreSpace(sp);
+            acc->setScript(text_state);
             mathSeal();
             if (!text_line)
               text_line = std::make_unique<TextLine>();
@@ -1175,7 +1182,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
   }
   if (accum.length() > 0)
     textflush();
-  if (fin_indice >= 0) tspop();   // el índice era lo último de la cadena
+  if (fin_indice >= 0) cierraGrupo();   // el índice era lo último de la cadena
 
   // Hubo al menos un `/n`: cierra el último renglón y devuelve el bloque.
   if (text_block) {

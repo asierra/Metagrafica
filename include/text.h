@@ -75,7 +75,7 @@ using FontMetricsMap = std::map<unsigned char, int>;
 
 
 struct TextState {
-  TextState() { font_face = FN_DEFAULT; font_size = 1; script = 0; pre_space = 0; }
+  TextState() { font_face = FN_DEFAULT; font_size = 1; script = 0; rise = 0; pre_space = 0; indice = -1; }
 
   FontFace font_face;
 
@@ -83,8 +83,12 @@ struct TextState {
   // external device
   double font_size;
 
-  // 0 no script, upper > 0 , down < 0
+  // Profundidad de índice: 0 fuera de sub/superíndice, 1 dentro, 2 en un índice de índice…
   int script;
+
+  // Elevación de la línea base del trozo sobre la del renglón, en em (negativa = baja).
+  // ACUMULADA: el 2 de `x_{n^2}` suma lo que baja la n y lo que sube él sobre ella.
+  double rise;
 
   // Espacio matemático ANTES de este run, en em (plan_text_space, Parte B): lo pone
   // la tabla de clases TeX (Ord/Rel/Bin/…) en parse-time. Es propiedad del RUN, no
@@ -93,10 +97,15 @@ struct TextState {
   // NO se fusionen al acumular (colapsaría dos espacios en uno).
   double pre_space;
 
+  // Solo lo usa el analizador: item del renglón donde empezó el índice que abrió este
+  // estado, o -1. No es una propiedad del trozo, así que no entra en operator==.
+  int indice;
+
   bool operator==( const TextState& other ) const {
         return font_face == other.font_face &&
                font_size    == other.font_size    &&
                script    == other.script &&
+               rise      == other.rise &&
                pre_space == other.pre_space;
   }
   std::string str() { return "Face " + std::to_string(font_face) +
@@ -110,7 +119,8 @@ struct TextState {
 double text_width(TextState ts, std::string s);
 
 constexpr double fn_relsz_script = 0.7;
-//constexpr double fn_relsz_script2 = 0.5;
+constexpr double kSupShift = 0.56;   // corrimiento de superíndice, en em de su base
+constexpr double kSubShift = 0.14;   // corrimiento de subíndice
 constexpr double fn_relsz_big = 1.5;
 constexpr double fn_relsz_small = 0.5;
 
@@ -139,6 +149,34 @@ public:
 private:
   std::string text;
   TextState textstate;
+};
+
+
+/**
+   Lo que va en un renglón sin ser un trozo de texto (Fraction, Accent). Se compone como si
+   estuviera solo y a tamaño pleno; el renglón le pone la entradilla math (`pre_space`) y,
+   dentro de un índice, la escala y la elevación.
+ */
+class InlineItem : public GraphicsItem {
+public:
+  using GraphicsItem::GraphicsItem;
+  virtual double width(FontFace ambient) = 0;
+  virtual void vExtent(double &ascent, double &descent) = 0;
+
+  // Entradilla (em) antes del item: la pone la tabla de clases de TeX al analizar.
+  void setPreSpace(double p) { pre_space = p; }
+  double preSpace() const { return pre_space; }
+
+  // Tamaño y elevación del índice en el que va, tomados del estado del texto.
+  void setScript(const TextState &ts) { escala = ts.font_size; rise = ts.rise; }
+  double scale() const { return escala; }
+  double getRise() const { return rise; }
+  void addRise(double d) { rise += d; }
+
+private:
+  double pre_space = 0;
+  double escala = 1;
+  double rise = 0;
 };
 
 
@@ -176,7 +214,15 @@ public:
   // (plan_frac.md punto 3), en vez de holguras fijas que ignoran los scripts.
   void vExtent(double &ascent, double &descent);
 
+  // Al cerrar un índice que empezó en el item `desde`, sobre una base de estado `base`: si
+  // lleva algo más alto que el texto (una fracción, un acento), lo separa hasta que libre
+  // la base. Con solo texto no hace nada: le basta el corrimiento fijo.
+  bool indiceAlto(size_t desde) const;
+  void ajustaIndice(size_t desde, bool sube, const TextState &base);
+
 private:
+  static void itemVExtent(GraphicsItem *g, double &ascent, double &descent);
+
   // Ancho em de un item de línea: por getType() (sin RTTI, -fno-rtti). Text mide con
   // su TextState; Fraction reporta el suyo. Compartido por width() y draw().
   static double itemWidth(GraphicsItem *g, FontFace ambient);
@@ -225,27 +271,20 @@ private:
    toca los backends. Exploratorio: standalone (frac como todo el text()), sin
    inline dentro de una fórmula mayor.
  */
-class Fraction : public GraphicsItem {
+class Fraction : public InlineItem {
 public:
-  Fraction() : GraphicsItem(GI_FRACTION) { }
+  Fraction() : InlineItem(GI_FRACTION) { }
   void draw(Display &) override;
   void setNum(std::unique_ptr<GraphicsItem> n) { num = std::move(n); }
   void setDen(std::unique_ptr<GraphicsItem> d) { den = std::move(d); }
 
   // Ancho em de la fracción = el del hijo más ancho (num/den centrados sobre él).
   // Lo consulta TextLine para medir y avanzar la pluma cuando la fracción va inline.
-  double width(FontFace ambient);
+  double width(FontFace ambient) override;
 
   // Extensión vertical (em) de la fracción completa: del tope del numerador al fondo
   // del denominador. Permite anidar (\frac dentro de \frac) midiendo su altura real.
-  void vExtent(double &ascent, double &descent);
-
-  // Entradilla math (em) que va ANTES de la fracción cuando es un átomo inline de un
-  // renglón (una fracción es Inner ≈ Ord — plan_frac.md). La pone la tabla de clases
-  // TeX en parse-time; TextLine la suma en width() y la aplica (rmoveto) en draw(),
-  // igual que el pre_space de un Text.
-  void setPreSpace(double p) { pre_space = p; }
-  double preSpace() const { return pre_space; }
+  void vExtent(double &ascent, double &descent) override;
 
   // Ancho em de un hijo (Text/TextLine). Público porque `Accent` compone con la misma
   // mecánica y mide igual; no hay razón para dos copias.
@@ -253,7 +292,6 @@ public:
 
 private:
   std::unique_ptr<GraphicsItem> num, den;
-  double pre_space = 0;
 };
 
 
@@ -267,23 +305,20 @@ private:
    se ahorra además tocar el subset de LM Math y la ruta PUA del PDF. Es el mismo
    criterio con el que la raya de \frac es un trazo y no un glifo.
 */
-class Accent : public GraphicsItem {
+class Accent : public InlineItem {
 public:
   enum Kind { HAT, VEC };
-  Accent() : GraphicsItem(GI_ACCENT) { }
+  Accent() : InlineItem(GI_ACCENT) { }
   void draw(Display &) override;
   void setBase(std::unique_ptr<GraphicsItem> b) { base = std::move(b); }
   void setKind(Kind k) { kind = k; }
 
-  double width(FontFace ambient);                                    // = el ancho de la base (la marca no avanza)
-  void vExtent(double &ascent, double &descent);     // el de la base, con la marca sumada arriba
-  void setPreSpace(double p) { pre_space = p; }
-  double preSpace() const { return pre_space; }
+  double width(FontFace ambient) override;                           // = el ancho de la base (la marca no avanza)
+  void vExtent(double &ascent, double &descent) override;            // el de la base, con la marca sumada arriba
 
 private:
   std::unique_ptr<GraphicsItem> base;
   Kind kind = HAT;
-  double pre_space = 0;
 };
 
 

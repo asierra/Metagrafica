@@ -445,8 +445,8 @@ Las familias de `font` son `"roman"`, `"sanserif"` y `"courier"`, solas o con `b
 > `$10^{-6}$`. Si escribes `$x^10$` sube solo el 1, y el compilador avisa; en `$a_nx$`, donde
 > eso es lo que quieres, un espacio (`$a_n x$`) quita el aviso y no cambia el dibujo.
 >
-> Una fracción, `\hat` o `\vec` dentro de un índice salen todavía a tamaño completo y sin subir
-> ni bajar, con aviso. Un índice dentro de otro sale más pequeño, pero mal colocado.
+> Con llaves cabe cualquier cosa, incluidos otro índice (`$e^{x^2}$`) y una fracción
+> (`$e^{-\frac{x^2}{2}}$`).
 
 ```octave
 text("$\Delta T_1$/n(BT 10.3 - 12.3 $\mu/rm$)", align="center") { 5 1 }

@@ -5583,3 +5583,16 @@ una potencia por otra variable; `$a_nx$` sí, y un espacio lo calla. El traducto
 
 De paso se vio que las llaves no arreglan `\frac`, `\hat` ni `\vec` en un índice, aunque el aviso anterior las
 recomendaba. Ahora el aviso dice lo que pasa, con llaves o sin ellas. Lo que falta está en `PENDIENTES.md`.
+
+## 2026-12-29 (bis) — Índices anidados, y fracciones dentro de un índice
+
+`TextState::script` guardaba un signo, así que en `x_{n^2}` bajar y subir se cancelaban y el 2 caía a la línea
+base; `\frac`, `\hat` y `\vec` ni lo miraban. Ahora `script` es la profundidad y `rise` la elevación acumulada,
+en em. `Fraction` y `Accent` heredan de `InlineItem`, que lleva la entradilla, la escala y la elevación; se
+dibujan bajando el tamaño del dispositivo, y así escalan solos la raya y lo anidado.
+
+Con el corrimiento fijo, una fracción en subíndice taparía su base. Al cerrar un índice que lleva algo más alto
+que el texto, `TextLine::ajustaIndice` lo separa hasta librarla, como hace TeX. A los índices de solo texto no se
+les aplica: con nuestro superíndice, más alto que el de TeX, `x_{n^2}` bajaría de más.
+
+El corpus no se movió. En el traductor cambió `fig6-10`, por `E_{F_A}`, y para bien.

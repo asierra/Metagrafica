@@ -4409,6 +4409,10 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% redonda, y `\,` NO tiene que dibujar una coma.</span>
 <span class="p">text</span>(<span class="s">&quot;índice: <span class="m">$x^\{$</span> <span class="m">$x^\sin$</span> <span class="m">$x^\,y$</span>&quot;</span>) { <span class="n">2.2</span> -<span class="n">3.05</span> }
 
+<span class="c">% Un indice dentro de otro, y una fraccion y un acento dentro de un indice: cada uno se</span>
+<span class="c">% coloca respecto de lo que lo contiene. Ningun otro ejemplo los lleva.</span>
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$e^{x^2}$</span>  <span class="m">$x_{n^2}$</span>  <span class="m">$e^{a_n}$</span>  <span class="m">$e^{-\frac{x^2}{2}}$</span>  <span class="m">$x_{\hat{k}}$</span>  <span class="m">$x_\frac{a}{b}$</span>&quot;</span>) { <span class="n">2</span> -<span class="n">1.6</span> }
+
 <span class="c">% --- La cara de fuente AMBIENTE -------------------------------------------</span>
 <span class="c">% `font` como sentencia tiñe los text() que siguen; un run math en medio no se</span>
 <span class="c">% la lleva por delante; `font=` por-primitiva la sobreescribe; y NO se la lleva un</span>

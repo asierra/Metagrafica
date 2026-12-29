@@ -120,6 +120,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - Una fórmula `$…$` o un cambio de tamaño podían cambiar la fuente del resto del documento, en
   EPS y en PDF.
 - Varias caras negritas e itálicas salían en EPS en otra fuente y con los acentos cambiados.
+- **Un índice dentro de otro salía mal colocado** (en `$x_{n^2}$` el 2 caía a la línea base), y una fracción,
+  `\hat` o `\vec` dentro de un índice salían a tamaño completo y sin subir ni bajar.
 - Los índices matemáticos sin llaves perdían en silencio los escapes y las funciones como `\sin`.
 - El compilador se cerraba sin mensaje con `path n = reverse(&n)`, que ahora funciona, y cuando no
   podía escribir el SVG, que ahora es un error normal.

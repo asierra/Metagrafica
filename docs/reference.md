@@ -444,8 +444,8 @@ The `font` families are `"roman"`, `"sanserif"` and `"courier"`, alone or with `
 > `$10^{-6}$`. If you write `$x^10$` only the 1 is raised, and the compiler warns; in `$a_nx$`,
 > where that is what you want, a space (`$a_n x$`) silences it without changing the drawing.
 >
-> A fraction, `\hat` or `\vec` inside a script still comes out at full size and neither raised
-> nor lowered, with a warning. A script inside a script comes out smaller, but misplaced.
+> With braces anything fits, including another script (`$e^{x^2}$`) and a fraction
+> (`$e^{-\frac{x^2}{2}}$`).
 
 ```octave
 text("$\Delta T_1$/n(BT 10.3 - 12.3 $\mu/rm$)", align="center") { 5 1 }
@@ -1474,4 +1474,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 75dd99dd6db82f3f97644f036d1d6f10f7ef1a7a -->
+<!-- translated-from: referencia.md @ 756e69ba5a5861cccbb1216cef15741af27d9a0a -->

@@ -510,6 +510,12 @@ void Text::draw(Display &g) {
   g.restoreAmbientFace(ambient);
 }
 
+// El item como InlineItem, o null si no lo es. Sin RTTI: por getType().
+static InlineItem *asInline(GraphicsItem *g) {
+  return g && (g->getType() == GI_FRACTION || g->getType() == GI_ACCENT)
+         ? static_cast<InlineItem *>(g) : nullptr;
+}
+
 void TextLine::draw(Display &g) {
   double vdesp;
 
@@ -545,23 +551,19 @@ void TextLine::draw(Display &g) {
   { FontFace amb = g.getFontFace();
     g.setInheritedFace(amb != FN_NOFACE ? amb : FN_TIMES_ROMAN); }
   for (const auto &item : textline) {
-    // Item inline no-Text (Fraction, \frac inline): se compone a sí mismo en la pluma
-    // actual y la avanza por su ancho. Su ÚNICA mecánica de run es la entradilla math
-    // (pre_space, tamaño pleno → sin factor de script); la composición 2-D la resuelve
-    // Fraction::draw. En el corpus sin \frac esta rama no se toca → el refactor a
-    // contenedor genérico es byte-idéntico (plan_frac.md, Paso 1).
-    if (item->getType() == GI_FRACTION) {
-      double ps = static_cast<Fraction *>(item.get())->preSpace();
-      if (ps != 0)
-        g.rmoveto(ps * g.getFontSize(), 0);
-      item->draw(g);
-      continue;
-    }
-    if (item->getType() == GI_ACCENT) {         // \hat/\vec: como Fraction, un hijo
-      double ps = static_cast<Accent *>(item.get())->preSpace();
-      if (ps != 0)
-        g.rmoveto(ps * g.getFontSize(), 0);
-      item->draw(g);
+    // Item inline no-Text (\frac, \hat, \vec): se compone a sí mismo en la pluma actual
+    // y la avanza por su ancho. Dentro de un índice se dibuja con el tamaño del
+    // DISPOSITIVO reducido, y así escalan solos la raya, la marca y lo que lleve anidado.
+    if (InlineItem *en = asInline(item.get())) {
+      const double fs = g.getFontSize();
+      const double dy = en->getRise() * fs;
+      if (en->preSpace() != 0)
+        g.rmoveto(en->preSpace() * en->scale() * fs, 0);
+      if (dy != 0) g.rmoveto(0, dy);
+      if (en->scale() != 1) g.setFontSize(fs * en->scale());
+      en->draw(g);
+      if (en->scale() != 1) g.setFontSize(fs);
+      if (dy != 0) g.rmoveto(0, -dy);
       continue;
     }
     if (item->getType() != GI_TEXT) {   // otros tipos futuros: se dibujan tal cual
@@ -576,12 +578,12 @@ void TextLine::draw(Display &g) {
     // igual que el desplazamiento vertical de sub/superíndices de abajo — no transforma.
     if (ts.pre_space != 0)
       g.rmoveto(ts.pre_space * ts.font_size * g.getFontSize(), 0);
-    if (ts.script != 0) {
-      vdesp = (ts.script < 0) ? -g.getFontSize() * 0.14 : g.getFontSize() * 0.56;
+    if (ts.rise != 0) {
+      vdesp = ts.rise * g.getFontSize();
       g.rmoveto(0, vdesp);
     }
     text->draw(g);
-    if (ts.script != 0) {
+    if (ts.rise != 0) {
       g.rmoveto(0, -vdesp);
     }
   }
@@ -673,14 +675,8 @@ double TextLine::itemWidth(GraphicsItem *g, FontFace ambient) {
     ts.font_face = resolve_face(ts.font_face, ambient);
     return ts.pre_space * ts.font_size + text_width(ts, t->getText());
   }
-  if (g->getType() == GI_FRACTION) {
-    Fraction *f = static_cast<Fraction *>(g);
-    return f->preSpace() + f->width(ambient);     // entradilla math + ancho de la fracción
-  }
-  if (g->getType() == GI_ACCENT) {
-    Accent *ac = static_cast<Accent *>(g);
-    return ac->preSpace() + ac->width(ambient);
-  }
+  if (InlineItem *en = asInline(g))
+    return (en->preSpace() + en->width(ambient)) * en->scale();
   return 0;   // otros tipos: fuera del modelo de línea
 }
 
@@ -693,9 +689,8 @@ double TextLine::width(FontFace ambient) {
 
 // Composición \frac ---------------------------------------------------------
 // Métricas verticales de la fracción (em, relativas al tamaño base). El eje = la altura
-// de la raya; la holgura = el hueco que se deja entre la raya y el contenido. Los
-// corrimientos de sub/superíndice son los MISMOS que aplica TextLine::draw (0.56 arriba,
-// 0.14 abajo): así medir y dibujar concuerdan. No hay métricas verticales POR GLIFO (los
+// de la raya; la holgura = el hueco que se deja entre la raya y el contenido. El
+// corrimiento de los índices (`rise`) es el mismo que aplica TextLine::draw. No hay métricas verticales POR GLIFO (los
 // mapas solo dan ancho), así que la altura de mayúscula y la profundidad de descendente
 // son aproximadas — el numerador con subíndices y el denominador con superíndices ya no
 // chocan con la raya, a costa de una holgura un pelo generosa en glifos sin ascendente
@@ -705,15 +700,17 @@ static constexpr double kFracGap     = 0.06;   // holgura raya ↔ contenido (em
 static constexpr double kFracScript  = 1.0;    // num/den a tamaño pleno (display style, como la referencia)
 static constexpr double kGlyphAscent = 0.70;   // altura de mayúscula aprox. (em)
 static constexpr double kGlyphDescent= 0.18;   // profundidad de descendente aprox. (em)
-static constexpr double kSupShift    = 0.56;   // corrimiento de superíndice (= TextLine::draw)
-static constexpr double kSubShift    = 0.14;   // corrimiento de subíndice   (= TextLine::draw)
+// Hasta dónde puede llegar un índice sobre su base (em de la base): el fondo de un
+// superíndice no baja de kSupFondo y el tope de un subíndice no pasa de kSubTope, que es
+// lo que ya alcanza uno de texto.
+static constexpr double kSupFondo    = 0.11;
+static constexpr double kSubTope     = 0.35;
 
 // Extensión vertical de UN run según su estado: tope y fondo (em) respecto de la línea
 // base del renglón, contando el corrimiento del script y el tamaño reducido del glifo.
 static void runVExtent(const TextState &ts, double &top, double &bot) {
-  double shift = (ts.script > 0) ? kSupShift : (ts.script < 0) ? -kSubShift : 0.0;
-  top = shift + kGlyphAscent  * ts.font_size;
-  bot = shift - kGlyphDescent * ts.font_size;
+  top = ts.rise + kGlyphAscent  * ts.font_size;
+  bot = ts.rise - kGlyphDescent * ts.font_size;
 }
 
 // Extensión vertical de un hijo (Text/TextLine/Fraction). Mutuamente recursiva con
@@ -726,10 +723,49 @@ static void childVExtent(GraphicsItem *g, double &ascent, double &descent) {
     ascent = top; descent = -bot;
   } else if (g->getType() == GI_TEXTLINE) {
     static_cast<TextLine *>(g)->vExtent(ascent, descent);
-  } else if (g->getType() == GI_FRACTION) {
-    static_cast<Fraction *>(g)->vExtent(ascent, descent);
-  } else if (g->getType() == GI_ACCENT) {
-    static_cast<Accent *>(g)->vExtent(ascent, descent);
+  } else if (InlineItem *en = asInline(g)) {
+    en->vExtent(ascent, descent);
+  }
+}
+
+// Extensión de un item DEL RENGLÓN: la suya, más la escala y la elevación del índice en
+// que va. (Un trozo de texto ya las lleva en su estado; runVExtent las cuenta.)
+void TextLine::itemVExtent(GraphicsItem *g, double &ascent, double &descent) {
+  childVExtent(g, ascent, descent);
+  if (InlineItem *en = asInline(g)) {
+    ascent  = ascent  * en->scale() + en->getRise();
+    descent = descent * en->scale() - en->getRise();
+  }
+}
+
+bool TextLine::indiceAlto(size_t desde) const {
+  for (size_t i = desde; i < textline.size(); i++)
+    if (asInline(textline[i].get())) return true;
+  return false;
+}
+
+void TextLine::ajustaIndice(size_t desde, bool sube, const TextState &base) {
+  if (desde >= textline.size()) return;
+  double tope = -1e9, fondo = 1e9;
+  for (size_t i = desde; i < textline.size(); i++) {
+    double a, d;
+    itemVExtent(textline[i].get(), a, d);
+    tope  = std::max(tope, a);
+    fondo = std::min(fondo, -d);
+  }
+  const double dy = sube
+    ? std::max(0.0, base.rise + kSupFondo * base.font_size - fondo)
+    : std::min(0.0, base.rise + kSubTope  * base.font_size - tope);
+  if (dy == 0) return;
+  for (size_t i = desde; i < textline.size(); i++) {
+    if (InlineItem *en = asInline(textline[i].get())) {
+      en->addRise(dy);
+    } else if (textline[i]->getType() == GI_TEXT) {
+      Text *t = static_cast<Text *>(textline[i].get());
+      TextState ts = t->getState();
+      ts.rise += dy;
+      t->setState(ts);
+    }
   }
 }
 
@@ -737,7 +773,7 @@ void TextLine::vExtent(double &ascent, double &descent) {
   ascent = 0; descent = 0;
   for (const auto &item : textline) {
     double a = 0, d = 0;
-    childVExtent(item.get(), a, d);
+    itemVExtent(item.get(), a, d);
     if (a > ascent) ascent = a;
     if (d > descent) descent = d;
   }

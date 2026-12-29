@@ -119,6 +119,10 @@ text("y en math $\{x : x > 0\}$") { 1.4 -2.6 }
 % redonda, y `\,` NO tiene que dibujar una coma.
 text("índice: $x^\{$ $x^\sin$ $x^\,y$") { 2.2 -3.05 }
 
+% Un indice dentro de otro, y una fraccion y un acento dentro de un indice: cada uno se
+% coloca respecto de lo que lo contiene. Ningun otro ejemplo los lleva.
+text("$e^{x^2}$  $x_{n^2}$  $e^{a_n}$  $e^{-\frac{x^2}{2}}$  $x_{\hat{k}}$  $x_\frac{a}{b}$") { 2 -1.6 }
+
 % --- La cara de fuente AMBIENTE -------------------------------------------
 % `font` como sentencia tiñe los text() que siguen; un run math en medio no se
 % la lleva por delante; `font=` por-primitiva la sobreescribe; y NO se la lleva un
