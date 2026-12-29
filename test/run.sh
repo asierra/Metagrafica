@@ -152,6 +152,8 @@ FORMATS="eps svg pdf"
 # path_sample es el unico que ejercita la familia de muestreo §9 (sample/point_at/
 # angle_at) con el flag curve=: los puntos curve=true caen sobre la CURVA, los default
 # sobre la ENVOLVENTE; point_at+angle_at colocan una flecha-struct orientada a la tangente.
+# path_transform es el unico con rotate/scale/translate/shear como operaciones de
+# trayecto y con una operación dentro de las llaves.
 # tiro_parabolico ejercita la combinación que nada más cubre: cañón como STRUCT
 # colocado con at= (§8), `path +=` construyendo la curva punto a punto (§9) con las
 # proyecciones a cada eje del mismo lazo, y MALLA AJUSTADA A DATOS (ni grid regular ni
@@ -186,7 +188,7 @@ FORMATS="eps svg pdf"
 # la struct recibe los vértices del triángulo y se llama con los puntos de corte, sin
 # `rotate` ni `scale` (fractal_tree, la otra recursión, compone transformaciones). Es
 # también la figura más pesada del corpus en número de primitivas (1165 polígonos).
-EXAMPLES="angulo_solido camaras ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
+EXAMPLES="angulo_solido camaras ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample path_transform primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
 
 export LC_ALL=C
 

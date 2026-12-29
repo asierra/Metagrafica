@@ -704,7 +704,7 @@ Frame(at=(3,2), scale=0.5, rotate=30)      % placed
 for i = 0 to 11 { Frame(rotate=i*7.5, scale=1+i*0.35) }
 ```
 
-Placement arguments: `at=(x,y)`, `scale=`, `rotate=` (degrees), `transform=`.
+Placement arguments: `at=(x,y)`, `scale=`, `rotate=` (degrees).
 
 A `struct` **cannot be named after a command** (`circle`, `text`, `plot`, `grid`…): the
 command would always win and the struct could never be invoked, so defining it is an error.
@@ -774,9 +774,8 @@ Statements that affect what follows in the block, in writing order:
   Frame() }
 ```
 
-Also as an argument when placing a struct: `Frame(transform=scale(2))`. (One constructor; several
-juxtaposed only in `repeat`.) Primitives don't take it: they go inside a block,
-`{ rotate 30   polyline { 0 0  1 1 } }`.
+A struct is also placed with `at=`, `scale=` and `rotate=` (§8), and `repeat` accumulates with `transform=`
+(§7). To transform a path and not the drawing, use the operations in §10: `rotate(&p, 30)`.
 
 > Under a `transform`, text moves its **anchor**; the glyphs are not deformed (except `rotate`, which does
 > turn them).
@@ -830,12 +829,34 @@ but it is what lets you build a curve from others instead of typing its points.
 | `reverse(p)` | reverses the order of the points |
 | `flip_x(p)` `flip_y(p)` | mirror |
 | `transpose(p)` | swaps x↔y |
+| `rotate(p, 30)` | rotates, in degrees, around the origin |
+| `scale(p, 2)` `scale(p, 2, 1)` | scales, the same on both axes or with one factor per axis |
+| `translate(p, 1, 0)` | translates |
+| `shear(p, 0.4, 0)` | shears |
 
 ```octave
 path half = { 0 0  1 2  2 2  3 0 }
 path full = concat(reverse(flip_x(&half)), &half)   % a symmetric profile
 bezier(&full)
 ```
+
+`rotate`, `scale`, `translate` and `shear` do the same as the statements in §9, but to **a path** and not
+to what is drawn next. A curve is still a curve. With them you build a figure out of a single piece:
+
+```octave
+path lobe = sine(half_cycles=1, amplitude=1) { 0 0  1 0 }
+path wave = concat(&lobe, scale(&lobe, 1, -0.7), scale(&lobe, 1, 0.5))
+bezier(&wave)
+```
+
+Operations work inside the braces too. This fills the band between two paths:
+
+```octave
+path edge = { 0 0  1 2  2 1  3 2 }
+polygon(fill="lightblue") { &edge  reverse(translate(&edge, 0, 0.5)) }
+```
+
+The example [`path_transform.mg`](../examples/path_transform.mg) shows all four.
 
 **Generators** — build a path from parameters, not from written points:
 
@@ -861,7 +882,7 @@ the same name: `path n = smooth(&n)`.
 
 > ⚠️ **Inside `{ }`, `&p` must be a path of points, not a curve.** What `sine` and `smooth` return
 > carries control points, and used as vertices they would give another figure: MG reports an error.
-> Sample it first, `path s = sample(&curve, 60, curve=true)`, and use `&s`. `bezier { &curve }` does work.
+> Put a sample in its place, `sample(&curve, 60, curve=true)`. `bezier { &curve }` does work.
 
 > ⚠️ **To FILL a generated curve use `bezier(&p, fill=)`, not `polygon(&p, fill=)`.** `sine` and
 > `smooth` return Bézier **control** points, and `polygon` reads them as vertices: the fill comes
@@ -1477,10 +1498,10 @@ below the `exit` goes in a `%` comment.
 
 **Control** · `for … to … [step …] { }` · `if … { } else { }` · `struct` (recursive) · `include`
 
-**Placement** · `place` `fit` `repeat` · invocation `Name(at=, scale=, rotate=, transform=)`
+**Placement** · `place` `fit` `repeat` · invocation `Name(at=, scale=, rotate=)`
 
-**Paths** · `path x = …` · `path x += …` · `&name` · `concat` `reverse` `flip_x` `flip_y` `transpose` ·
-generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_max_at_y` · sampling
+**Paths** · `path x = …` · `path x += …` · `&name` · `concat` `reverse` `flip_x` `flip_y` `transpose`
+`rotate` `scale` `translate` `shear` · generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_max_at_y` · sampling
 `sample` `point_at` `angle_at` (`curve=` argument)
 
 **Charts** · `plot` `xaxis` `yaxis` `axis` `rule` `legend`/`entry` `table`/`row` `grid` `numbers` `ticks`
@@ -1489,4 +1510,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ ccf561e4deb55fc078783f198b47299fd895b532 -->
+<!-- translated-from: referencia.md @ e46dc6f2467fbf4dcec8d745e9a057e8bc4c82a4 -->

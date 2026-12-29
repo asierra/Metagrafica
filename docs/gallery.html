@@ -4545,6 +4545,72 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
         </div>
       </article>
       <article class="tarjeta">
+        <div class="lienzo"><img src="img/path_transform.svg" alt="Transforming a path: rotate, scale, translate and shear as operations" loading="lazy"></div>
+        <div class="cuerpo">
+          <h3>Transforming a path: rotate, scale, translate and shear as operations</h3>
+          <p>Each one takes a path and returns another, which can be welded, filled or measured. A single piece builds a wave that dies out (scale), a flower in one stroke (rotate) and a band between a curve and its copy (translate). With shear, the cell of a square lattice becomes oblique.</p>
+          <div class="pie"><code>path_transform.mg</code>
+            <a href="https://github.com/asierra/Metagrafica/blob/main/examples/path_transform.mg">view on GitHub</a></div>
+          <details><summary>See the source that draws it</summary>
+            <pre class="mg"><span class="c">% Transformar un trayecto: rotate, scale, translate y shear como operaciones.</span>
+<span class="c">%</span>
+<span class="c">% Cada una toma un trayecto y devuelve otro, que se puede soldar, rellenar o</span>
+<span class="c">% medir. Con una sola pieza se arma una onda que se apaga (scale), una flor de</span>
+<span class="c">% un solo trazo (rotate) y una banda entre una curva y su copia (translate).</span>
+<span class="c">% Con shear, la celda de una red cuadrada pasa a ser oblicua.</span>
+<span class="c">%</span>
+<span class="c">% NOTAS --------------------------------------------------------------------</span>
+<span class="c">% La sentencia `rotate 30` gira lo que se dibuja después; `rotate(&amp;p, 30)` da el</span>
+<span class="c">% trayecto girado. Las dos giran alrededor del origen.</span>
+<span class="c">%</span>
+<span class="c">% Verificador: la flor cierra. Cada pétalo sale del origen y vuelve a él, así que</span>
+<span class="c">% al soldar los seis no puede quedar ningún hueco en el centro.</span>
+<span class="c">%</span>
+<span class="c">% ⚠ COBERTURA EXCLUSIVA: es el único ejemplo con las cuatro operaciones y con una</span>
+<span class="c">% operación escrita dentro de las llaves.</span>
+
+<span class="k">display_size</span> <span class="n">14</span> <span class="n">9</span>
+<span class="k">world_window</span> <span class="n">0</span> <span class="n">14</span> <span class="n">0</span> <span class="n">9</span>
+
+<span class="k">path</span> <span class="a">lobulo</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=<span class="n">1</span>) { <span class="n">0</span> <span class="n">0</span>  <span class="n">1</span> <span class="n">0</span> }
+
+<span class="c">% scale: cada lóbulo es el mismo, más bajo y volteado</span>
+<span class="k">path</span> <span class="a">onda</span> = { <span class="n">0</span> <span class="n">0</span> }
+<span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">5</span> {
+    <span class="k">path</span> onda += <span class="e">scale</span>(<span class="r">&amp;lobulo</span>, <span class="n">1</span>, <span class="n">1.5</span>*(-<span class="n">0.7</span>)^k)
+}
+{ <span class="e">translate</span> <span class="n">0.5</span> <span class="n">6.6</span>
+  <span class="p">polyline</span>(<span class="a">color</span>=<span class="s">&quot;gray&quot;</span>) { <span class="n">0</span> <span class="n">0</span>  <span class="n">6</span> <span class="n">0</span> }
+  <span class="p">bezier</span>(<span class="r">&amp;onda</span>, <span class="a">color</span>=<span class="s">&quot;blue&quot;</span>, <span class="a">line_width</span>=<span class="n">1.2</span>) }
+
+<span class="c">% rotate: seis pétalos en un solo trayecto, que se rellena de una vez</span>
+<span class="k">path</span> <span class="a">petalo</span> = <span class="f">smooth</span> { <span class="n">0</span> <span class="n">0</span>  <span class="n">0.9</span> <span class="n">0.45</span>  <span class="n">1.7</span> <span class="n">0</span>  <span class="n">0.9</span> -<span class="n">0.45</span>  <span class="n">0</span> <span class="n">0</span> }
+<span class="k">path</span> <span class="a">flor</span> = { <span class="n">0</span> <span class="n">0</span> }
+<span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">5</span> {
+    <span class="k">path</span> flor += <span class="e">rotate</span>(<span class="r">&amp;petalo</span>, <span class="n">60</span>*k)
+}
+{ <span class="e">translate</span> <span class="n">10.7</span> <span class="n">6.6</span>
+  <span class="p">bezier</span>(<span class="r">&amp;flor</span>, <span class="a">fill</span>=<span class="s">&quot;gold&quot;</span>, <span class="a">color</span>=<span class="s">&quot;brown&quot;</span>) }
+
+<span class="c">% translate: la banda va por la curva y regresa por su copia</span>
+<span class="k">path</span> <span class="a">borde</span> = <span class="f">sample</span>(<span class="r">&amp;onda</span>, <span class="n">90</span>, <span class="a">curve</span>=<span class="n">true</span>)
+{ <span class="e">translate</span> <span class="n">0.5</span> <span class="n">1.9</span>
+  <span class="p">polygon</span>(<span class="a">fill</span>=<span class="s">&quot;lightblue&quot;</span>, <span class="a">color</span>=<span class="s">&quot;blue&quot;</span>) { <span class="r">&amp;borde</span>  <span class="f">reverse</span>(<span class="e">translate</span>(<span class="r">&amp;borde</span>, <span class="n">0</span>, <span class="n">0.8</span>)) } }
+
+<span class="c">% shear: la celda cuadrada y la oblicua</span>
+<span class="k">path</span> <span class="a">celda</span> = { <span class="n">0</span> <span class="n">0</span>  <span class="n">1.6</span> <span class="n">0</span>  <span class="n">1.6</span> <span class="n">1.6</span>  <span class="n">0</span> <span class="n">1.6</span> }
+{ <span class="e">translate</span> <span class="n">8.9</span> <span class="n">1.1</span>
+  <span class="p">polyline</span>(<span class="r">&amp;celda</span>, <span class="a">closed</span>=<span class="n">true</span>, <span class="a">color</span>=<span class="s">&quot;gray&quot;</span>, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>)
+  <span class="p">polyline</span>(<span class="e">shear</span>(<span class="r">&amp;celda</span>, <span class="n">0.6</span>, <span class="n">0</span>), <span class="a">closed</span>=<span class="n">true</span>, <span class="a">color</span>=<span class="s">&quot;red&quot;</span>) }
+
+<span class="e">font_size</span> <span class="n">11</span>
+<span class="p">text</span>(<span class="s">&quot;scale&quot;</span>,     <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { <span class="n">3.5</span> <span class="n">4.4</span> }
+<span class="p">text</span>(<span class="s">&quot;rotate&quot;</span>,    <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { <span class="n">10.7</span> <span class="n">4.4</span> }
+<span class="p">text</span>(<span class="s">&quot;translate&quot;</span>, <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { <span class="n">3.5</span> <span class="n">0.3</span> }
+<span class="p">text</span>(<span class="s">&quot;shear&quot;</span>,     <span class="a">align</span>=<span class="s">&quot;center&quot;</span>) { <span class="n">10.2</span> <span class="n">0.3</span> }</pre></details>
+        </div>
+      </article>
+      <article class="tarjeta">
         <div class="lienzo"><img src="img/sines.svg" alt="Waves — the sine primitive" loading="lazy"></div>
         <div class="cuerpo">
           <h3>Waves — the <code>sine</code> primitive</h3>

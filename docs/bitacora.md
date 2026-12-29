@@ -5621,3 +5621,17 @@ Se discutió que se confundiera con soldar. Quedó una regla: entre llaves nada 
 `path q += &p`. Una curva con puntos de control es error fuera de `bezier`, porque como vértices daría una cometa.
 Un punto con nombre sigue siendo `A = (1, 1)`, sin `&`; confundir las dos formas, o escribir `A = { 1 1 }`, da
 un error que dice cómo va.
+
+## 2026-12-29 (sexies) — Transformar un trayecto
+
+Estaba en las notas de Alejandro desde 2024: armar curvas con segmentos y aplicarle a cada uno su transformación
+(10 de febrero y 11 de abril), y el tropiezo de V2, donde la escala caía sobre toda la curva acumulada (17 de
+diciembre). `rotate(&p, 30)`, `scale(&p, 2, 1)`, `translate(&p, 1, 0)` y `shear(&p, 0.4, 0)` devuelven otro trayecto
+(`PathTransform`), con los nombres y el significado de las sentencias y el trayecto como primer argumento. Afectan
+solo a su operando. Sobre puntos de control dan la curva exacta, porque una Bézier es invariante afín.
+
+`rotate(30)` sigue siendo el valor de `transform=`: lo que distingue los dos es que el primer argumento sea un
+trayecto. Las operaciones valen también dentro de las llaves, `{ &a  reverse(&b) }`; ahí el paréntesis va pegado,
+porque `scale (2)` son dos valores. El ejemplo es `path_transform.mg`.
+
+De paso: la referencia decía que una struct acepta `transform=` al invocarla, y nunca lo aceptó; solo `repeat`.

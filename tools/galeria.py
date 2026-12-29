@@ -122,7 +122,7 @@ GRUPOS = [
       "Catalogues: every shape, fill and symbol in its simplest form, to copy "
       "and paste."),
      ["primitives", "fill_styles", "line_patterns", "markers-demo", "symbols",
-      "texto", "path_sample", "sines"]),
+      "texto", "path_sample", "path_transform", "sines"]),
 ]
 
 # Título y descripción en inglés. El español sale del encabezado del .mg; esto es
@@ -362,6 +362,12 @@ TRAD = {
         "segments. The `curve` flag sets how the path is interpreted, which is neutral: in "
         "green the points as vertices (touching the hull), in red as Bézier controls "
         "(touching the curve)."),
+    "path_transform": (
+        "Transforming a path: rotate, scale, translate and shear as operations",
+        "Each one takes a path and returns another, which can be welded, filled or measured. "
+        "A single piece builds a wave that dies out (scale), a flower in one stroke (rotate) "
+        "and a band between a curve and its copy (translate). With shear, the cell of a "
+        "square lattice becomes oblique."),
     "sines": (
         "Waves — the `sine` primitive",
         "Each `sine` takes a two-point baseline, a number of half cycles and an amplitude, "

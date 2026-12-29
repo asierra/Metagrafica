@@ -464,11 +464,11 @@ static ExprPtr parseSpaced(Lexer &lx) {
 }
 
 // Un término de un bloque de coordenadas: un número, un punto, o los puntos de un
-// trayecto con nombre, `&p`.
+// trayecto: `&p`, o una operación, `reverse(&p)`.
+static bool abreTrayecto(const Lexer &lx, bool pegado);
+static ExprPtr parseTrayectoCoord(Lexer &lx);
 static ExprPtr parseCoord(Lexer &lx) {
-  if (lx.peek().type != T_AMP || lx.peek(1).type != T_IDENTIFIER) return parseSpaced(lx);
-  lx.next();
-  return ExprPtr(new TrayectoExpr(lx.next().str));
+  return abreTrayecto(lx, true) ? parseTrayectoCoord(lx) : parseSpaced(lx);
 }
 
 static ExprPtr parseAdditive(Lexer &lx) {     // Term (("+"|"-") Term)*
@@ -1427,10 +1427,19 @@ struct PathExpr {
   // ¿Trae puntos de CONTROL de Bézier (sine/smooth) en vez de vértices? Se sabe por
   // la PROCEDENCIA, no por contar 3k+1 puntos: un cuadrilátero también tiene cuatro.
   virtual bool isBezier(Scope &) const { return false; }
+  virtual std::string nombre() const { return ""; }      // solo el de `&nombre`
   // ¿Es un bloque de puntos escrito { … }? `path +=` lo añade tal cual; lo demás lo suelda.
   virtual bool esBloque() const { return false; }
 };
 using PathExprPtr = std::unique_ptr<PathExpr>;
+struct TrayectoExpr : Expr {     // un trayecto dentro de un bloque: { 0 0  &p  5 5 }
+  PathExprPtr p;
+  explicit TrayectoExpr(PathExprPtr x) : p(std::move(x)) {}
+  const PathExpr *trayecto() const override { return p.get(); }
+  Value eval(Scope &) const override {
+    return evalError("aquí va un número o un punto, y llegó el trayecto ", p->nombre());
+  }
+};
 static PathValue evalPathValue(const PathExpr &e, Scope &s) {
   PathValue v;
   v.pts = e.evalPath(s);
@@ -1604,7 +1613,7 @@ static void bindStructParams(Scope &local, Scope &caller, StructDef *def,
 // Es la ÚNICA lectura de un bloque de coordenadas: hubo seis copias y solo dos admitían
 // puntos, así que `polyline { (1,1) (2,2) }` valía y `path p = { (1,1) (2,2) }` no.
 //
-// Un `&p` pone ahí los puntos de p, sea uno o veinte. Entre llaves nada se traslada: quien
+// Un trayecto, `&p` o `reverse(&p)`, pone ahí sus puntos, sea uno o veinte. Entre llaves nada se traslada: quien
 // suelda es concat y `path q += &p`.
 static const PathValue *trayectoDe(Scope &s, const std::string &name) {
   const PathValue *p = s.findPath(name);
@@ -1622,15 +1631,17 @@ static Path puntosDe(Scope &s, const std::vector<ExprPtr> &coords, size_t from, 
   bool pending = false;
   double px = 0;
   for (size_t i = from; i < to; i++) {
-    if (const std::string *n = coords[i]->trayecto()) {     // sus puntos, tal cual: no se suelda
+    if (const PathExpr *t = coords[i]->trayecto()) {        // sus puntos, tal cual: no se suelda
       if (pending)
         evalError("coordenada suelta sin pareja antes de un trayecto, en ", quien);
-      const PathValue *p = trayectoDe(s, *n);
-      if (p->bezier && quien != "bezier")
-        evalError(("`" + *n + "` es una curva y trae puntos de control, que no van entre los de "
-                   "un bloque; muestréala antes: path s = sample(&" + *n +
-                   ", 60, curve=true), y pon &s en ").c_str(), quien);
-      path.insert(path.end(), p->pts.begin(), p->pts.end());
+      const PathValue p = evalPathValue(*t, s);
+      if (p.bezier && quien != "bezier") {
+        const std::string n = t->nombre();
+        evalError(((n.empty() ? "ese trayecto" : "`" + n + "`") + " es una curva y trae puntos de "
+                   "control, que no van entre los de un bloque; pon en su lugar una muestra, sample(" +
+                   (n.empty() ? "…" : "&" + n) + ", 60, curve=true), en ").c_str(), quien);
+      }
+      path.insert(path.end(), p.pts.begin(), p.pts.end());
       continue;
     }
     Value v = coords[i]->eval(s);
@@ -1679,6 +1690,7 @@ struct PathRef : PathExpr {
   Path evalPath(Scope &s) const override {
     return trayectoDe(s, name)->pts;
   }
+  std::string nombre() const override { return name; }
   bool isBezier(Scope &s) const override {
     const PathValue *p = s.findPath(name);
     return p && p->bezier;
@@ -1697,6 +1709,34 @@ struct PathUnary : PathExpr {
     if (op == FLIP_X)    return flip_x_path(p);
     if (op == FLIP_Y)    return flip_y_path(p);
     return reverse_path(p);
+  }
+  bool isBezier(Scope &s) const override { return arg->isBezier(s); }
+};
+
+// rotate/scale/translate/shear(&p, …): la transformación de siempre, respecto al origen,
+// aplicada a los puntos. Da la curva exacta también sobre puntos de control: una Bézier es
+// invariante afín.
+struct PathTransform : PathExpr {
+  int mop = OPMRT;
+  PathExprPtr arg;
+  std::vector<ExprPtr> args;
+  Path evalPath(Scope &s) const override {
+    const double a = args[0]->eval(s).numero();
+    const double b = args.size() > 1 ? args[1]->eval(s).numero() : a;
+    Matrix m;
+    switch (mop) {
+      case OPMTL: m.translate(a, b); break;
+      case OPMRT: m.rotate(a); break;
+      case OPMSC: m.scale(a, b); break;
+      case OPMSH: m.shear(a, b); break;
+    }
+    Path p = arg->evalPath(s);
+    for (point &q : p) {
+      const double ref = std::fabs(q.x) + std::fabs(q.y);
+      m.transform(q.x, q.y);
+      if (mop == OPMRT) { q.x = snap_zero(q.x, ref); q.y = snap_zero(q.y, ref); }
+    }
+    return p;
   }
   bool isBezier(Scope &s) const override { return arg->isBezier(s); }
 };
@@ -4408,10 +4448,28 @@ static bool startsPathExpr(const Lexer &lx) {
   if (tt == T_AMP) return true;
   if (tt == T_IDENTIFIER && lx.peek(1).type != T_ASSIGN) {  // `sine=` sería arg nombrado
     const std::string &n = lx.peek().str;
-    return n == "transpose" || n == "flip_x" || n == "flip_y" || n == "reverse" ||
-           n == "concat" || n == "sine" || n == "smooth" || n == "sample";
+    if (n == "transpose" || n == "flip_x" || n == "flip_y" || n == "reverse" ||
+        n == "concat" || n == "sine" || n == "smooth" || n == "sample") return true;
+    // `rotate(&p, 30)` es un trayecto; `rotate(30)`, el valor de transform=.
+    if (transformOp(n) >= 0 && lx.peek(1).type == T_LPAREN) {
+      const Tok &a = lx.peek(2);
+      return a.type == T_AMP || a.type == T_LBRACE ||
+             (a.type == T_IDENTIFIER && (lx.peek(3).type == T_LPAREN || lx.peek(3).type == T_LBRACE));
+    }
   }
   return false;
+}
+
+// Lo mismo entre coordenadas, donde un nombre puede ser también una variable: `reverse (2)`
+// son dos valores y `reverse(&p)` una operación, la regla de siempre para las llamadas.
+static bool abreTrayecto(const Lexer &lx, bool pegado) {
+  if (!startsPathExpr(lx)) return false;
+  if (lx.peek().type == T_AMP) return true;
+  if (lx.peek(1).type == T_LBRACE) return lx.peek().str == "smooth";
+  return lx.peek(1).type == T_LPAREN && (!pegado || lx.peek(1).glued);
+}
+static ExprPtr parseTrayectoCoord(Lexer &lx) {
+  return ExprPtr(new TrayectoExpr(parsePathExpr(lx)));
 }
 
 static bool attrNameHere(const Lexer &lx, std::string &out) {
@@ -4745,7 +4803,20 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   // paréntesis, args por espacio hasta fin de línea. Con paréntesis sería el
   // constructor de valor de transform= (§17), que no aparece en posición de sentencia.
   int top = transformOp(name);
-  if (top >= 0 && lx.peek().type != T_LPAREN) {
+  const bool daTrayecto = lx.peek().type == T_LPAREN &&
+      (lx.peek(1).type == T_AMP || lx.peek(1).type == T_LBRACE) &&
+      (top >= 0 || name == "reverse" || name == "flip_x" || name == "flip_y" ||
+       name == "transpose" || name == "concat" || name == "sample");
+  if (daTrayecto || (top >= 0 && lx.peek().type == T_LPAREN)) {
+    std::fprintf(stderr, daTrayecto
+                   ? "Error de sintaxis en %s: `%s(…)` da un trayecto nuevo, que hay que guardar o dibujar: "
+                     "path q = %s(…), o polyline(%s(…))\n"
+                   : "Error de sintaxis en %s: la sentencia `%s` va sin paréntesis ni comas: %s 2; con "
+                     "paréntesis es el valor de transform=, transform=%s(2)\n",
+                 lugar(nameLine, nameCol).c_str(), name.c_str(), name.c_str(), name.c_str());
+    std::exit(1);
+  }
+  if (top >= 0) {
     auto st = std::make_unique<TransformStmt>();
     st->mop = top;
     // Aridad FIJA (no "hasta newline"): la spec §11.1 permite varias sentencias
@@ -5187,6 +5258,29 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
       return u;
     }
+    const int top = transformOp(n);              // rotate(&p, 30), scale(&p, 2 [, 1]), …
+    if (top >= 0) {
+      const char *forma = top == OPMRT ? "rotate(&p, 30)"
+                        : top == OPMSC ? "scale(&p, 2) o scale(&p, 2, 1)"
+                        : top == OPMTL ? "translate(&p, 1, 0)" : "shear(&p, 0.4, 0)";
+      const int linea = t.line, col = t.col;
+      auto mal = [&]() {
+        std::fprintf(stderr, "Error de sintaxis en %s: %s de un trayecto lleva primero el trayecto y "
+                     "luego sus valores: %s\n", lugar(linea, col).c_str(), n.c_str(), forma);
+        std::exit(1);
+      };
+      lx.next();
+      if (!lx.accept(T_LPAREN)) mal();
+      if (!startsPathExpr(lx) && lx.peek().type != T_LBRACE) mal();
+      auto tr = std::make_unique<PathTransform>();
+      tr->mop = top;
+      tr->arg = parsePathExpr(lx);
+      while (lx.accept(T_COMMA)) tr->args.push_back(parseExpression(lx));
+      if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
+      const size_t k = tr->args.size();
+      if (top == OPMRT ? k != 1 : top == OPMSC ? (k != 1 && k != 2) : k != 2) mal();
+      return tr;
+    }
     if (n == "concat") {                         // variádico (§9): concat(a, b, c, …)
       lx.next();
       if (!lx.accept(T_LPAREN)) parseError(lx, "'(' tras concat");
@@ -5236,7 +5330,8 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       return sm;
     }
   }
-  parseError(lx, "un path: '{…}', &nombre, transpose/flip_x/flip_y/reverse/concat/sine/smooth(…)");
+  parseError(lx, "un path: '{…}', &nombre, o una operación: rotate/scale/translate/shear/"
+                 "reverse/flip_x/flip_y/transpose/concat/sample/sine/smooth(…)");
   return nullptr;                                // inalcanzable (parseError hace exit)
 }
 

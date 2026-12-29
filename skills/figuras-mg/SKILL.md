@@ -147,17 +147,20 @@ Las tres primeras son las caras.
     definidas en un dominio canónico, y es una trampa cuando las piezas ya vienen colocadas:
     `concat(&arriba, reverse(&abajo))` para cerrar la banda entre dos curvas **desplaza la de
     abajo** por la diferencia entre los dos extremos que se unen — sin aviso, y el resultado
-    compila y se ve como una curva plausible. Para que la soldadura sea la identidad, haz que
-    las piezas **ya se toquen**: interpón el segmento de cierre.
+    compila y se ve como una curva plausible. Para dejarlas donde están, ponlas **entre llaves**,
+    que nunca trasladan:
 
     ```octave
     display_size 8 5
     world_window 0 8 0 5
     path arriba = { 1 3  3 4  6 4 }
     path abajo  = { 1 2  3 2  6 1 }
-    path cierre = { 6 4  6 1 }                        % la soldadura de aquí es un no-op
-    polygon(concat(&arriba, &cierre, reverse(&abajo)), fill=gray(0.85), color="black")
+    polygon(fill=gray(0.85), color="black") { &arriba  reverse(&abajo) }
     ```
+
+    Para girar, escalar, trasladar o inclinar una pieza: `rotate(&p, 30)`, `scale(&p, 2, 1)`,
+    `translate(&p, 1, 0)`, `shear(&p, 0.4, 0)`. Una curva de `sine` o `smooth` entra en las llaves
+    de `polygon` como `sample(&c, 60, curve=true)`.
 
 14. **Una curva calculada se arma en un `path`, y se dibuja después.** Un `for` dentro de las
     coordenadas es error. El `path` vacío va **antes** del lazo (dentro, `path p = …` lo empieza

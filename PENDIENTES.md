@@ -85,7 +85,6 @@ que cambiaría curvas ya dibujadas.
 
 - [ ] Marcadores en `bezier`, `smooth` y `sine`. Hoy se ponen en una `polyline(sample(…))`.
 - [ ] `&p` en cualquier posición (`dot(2, &p)`), no solo como primer argumento.
-- [ ] Operaciones dentro de las llaves, `{ reverse(&p) }`. Hoy se nombra antes: `path r = reverse(&p)`.
 - [ ] `curve=` en `path_width` y `path_x_*_at_y`, que miden el polígono de control y no la curva.
 - [ ] Tangente declarada en un nodo (`{dir 30}` de MetaPost).
 - [ ] Mezclar recta y curva en un solo trayecto. Pide un tipo por segmento; los backends ya lo admiten.

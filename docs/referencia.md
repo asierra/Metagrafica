@@ -710,7 +710,7 @@ Cuadro(at=(3,2), scale=0.5, rotate=30)     % colocado
 for i = 0 to 11 { Cuadro(rotate=i*7.5, scale=1+i*0.35) }
 ```
 
-Argumentos de colocación: `at=(x,y)`, `scale=`, `rotate=` (grados), `transform=`.
+Argumentos de colocación: `at=(x,y)`, `scale=`, `rotate=` (grados).
 
 Un `struct` **no puede llamarse como un comando** (`circle`, `text`, `plot`, `grid`…): el
 comando ganaría siempre y el struct no se podría invocar nunca, así que definirlo es error.
@@ -784,7 +784,8 @@ Sentencias que afectan a lo que sigue en el bloque, en orden de escritura:
   Cuadro() }
 ```
 
-También como argumento al colocar una struct: `Cuadro(transform=scale(2))`. (Un constructor; varios yuxtapuestos solo en `repeat`.) Las primitivas no lo aceptan: van dentro de un bloque, `{ rotate 30   polyline { 0 0  1 1 } }`.
+Una struct se coloca además con `at=`, `scale=` y `rotate=` (§8), y `repeat` acumula con `transform=` (§7).
+Para transformar un trayecto y no el dibujo, están las operaciones de §10: `rotate(&p, 30)`.
 
 > Bajo un `transform`, el texto mueve su **ancla**; los glifos no se deforman (salvo
 > `rotate`, que sí los gira).
@@ -840,12 +841,35 @@ en vez de teclear sus puntos.
 | `reverse(p)` | invierte el orden de los puntos |
 | `flip_x(p)` `flip_y(p)` | espeja |
 | `transpose(p)` | intercambia x↔y |
+| `rotate(p, 30)` | gira, en grados, alrededor del origen |
+| `scale(p, 2)` `scale(p, 2, 1)` | escala, igual en los dos ejes o con un factor por eje |
+| `translate(p, 1, 0)` | traslada |
+| `shear(p, 0.4, 0)` | inclina |
 
 ```octave
 path media    = { 0 0  1 2  2 2  3 0 }
 path completa = concat(reverse(flip_x(&media)), &media)   % un perfil simétrico
 bezier(&completa)
 ```
+
+`rotate`, `scale`, `translate` y `shear` hacen lo mismo que las sentencias de §9, pero sobre **un
+trayecto** y no sobre lo que se dibuja después. Una curva sigue siendo curva. Con ellas se arma una
+figura a partir de una sola pieza:
+
+```octave
+path lobulo = sine(half_cycles=1, amplitude=1) { 0 0  1 0 }
+path onda = concat(&lobulo, scale(&lobulo, 1, -0.7), scale(&lobulo, 1, 0.5))
+bezier(&onda)
+```
+
+Las operaciones también valen dentro de las llaves. Así se rellena la banda entre dos trayectos:
+
+```octave
+path borde = { 0 0  1 2  2 1  3 2 }
+polygon(fill="lightblue") { &borde  reverse(translate(&borde, 0, 0.5)) }
+```
+
+El ejemplo [`path_transform.mg`](../examples/path_transform.mg) muestra las cuatro.
 
 **Generadores** — construyen un trayecto a partir de parámetros, no de puntos escritos:
 
@@ -871,7 +895,7 @@ mismo nombre: `path n = smooth(&n)`.
 
 > ⚠️ **Dentro de `{ }`, `&p` tiene que ser un trayecto de puntos, no una curva.** Lo que devuelven
 > `sine` y `smooth` trae puntos de control, y puestos como vértices darían otra figura: MG da error.
-> Muestréala antes, `path s = sample(&curva, 60, curve=true)`, y usa `&s`. `bezier { &curva }` sí vale.
+> Pon en su lugar una muestra, `sample(&curva, 60, curve=true)`. `bezier { &curva }` sí vale.
 
 > ⚠️ **Para RELLENAR una curva generada va `bezier(&p, fill=)`, no `polygon(&p, fill=)`.**
 > `sine` y `smooth` devuelven puntos de **control** de Bézier, y `polygon` los lee como
@@ -1512,10 +1536,10 @@ foreshorten=)` · `plane3d(at=, u=, v=)` · función `xyz(x, y, z)`
 
 **Control** · `for … to … [step …] { }` · `if … { } else { }` · `struct` (recursivo) · `include`
 
-**Colocación** · `place` `fit` `repeat` · invocación `Nombre(at=, scale=, rotate=, transform=)`
+**Colocación** · `place` `fit` `repeat` · invocación `Nombre(at=, scale=, rotate=)`
 
 **Trayectos** · `path x = …` · `path x += …` · `&nombre` · `concat` `reverse` `flip_x`
-`flip_y` `transpose` · generadores `sine` `smooth` · reducciones `path_width`
+`flip_y` `transpose` `rotate` `scale` `translate` `shear` · generadores `sine` `smooth` · reducciones `path_width`
 `path_x_min_at_y` `path_x_max_at_y` · muestreo `sample` `point_at` `angle_at` (argumento `curve=`)
 
 **Gráficas** · `plot` `xaxis` `yaxis` `axis` `rule` `legend`/`entry` `table`/`row` `grid`
