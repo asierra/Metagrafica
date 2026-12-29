@@ -855,7 +855,7 @@ void Fraction::draw(Display &g) {
   // dispositivo con `fs` (el tamaño reducido al que se dibujan); la raya y la holgura van
   // al tamaño BASE (la raya se sitúa en el eje del texto que rodea la fracción). Reducir
   // el tamaño del dispositivo —y no cada run— hace que el corrimiento de super/subíndice
-  // (0.56/0.14·getFontSize() en TextLine::draw) escale solo, y que un \frac anidado caiga
+  // (kSupShift/kSubShift·getFontSize() en TextLine::draw) escale solo, y que un \frac anidado caiga
   // en scriptscript sin código extra.
   double numAsc, numDesc, denAsc, denDesc;
   childVExtent(num.get(), numAsc, numDesc);

@@ -119,7 +119,7 @@ struct TextState {
 double text_width(TextState ts, std::string s);
 
 constexpr double fn_relsz_script = 0.7;
-constexpr double kSupShift = 0.56;   // corrimiento de superíndice, en em de su base
+constexpr double kSupShift = 0.363;  // corrimiento de superíndice, en em de su base (el de TeX en texto)
 constexpr double kSubShift = 0.14;   // corrimiento de subíndice
 constexpr double fn_relsz_big = 1.5;
 constexpr double fn_relsz_small = 0.5;

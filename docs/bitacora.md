@@ -5661,3 +5661,10 @@ El ejemplo decía reconstruir la Fig. 4 de *Ciencias* 21, pero sus ángulos (28/
 impreso no los da. Se midieron ajustando el árbol al escaneo (trayecto contra tinta, siete parámetros por árbol): razón
 0.605, ángulos 60.0/−60.0 y 65.2/−35.1, y el ancho reducido a 0.60 en los dos, por separado. Es el único golden que se
 mueve. La misma figura, en inglés y a una columna, va en el artículo de TUGboat.
+
+## 2026-12-29 (decies) — Los exponentes, a la altura de TeX
+
+Al poner `$\frac{m v^2}{r}$` junto a la misma fórmula compuesta por TeX, el 2 nuestro salía suelto y el de `$r^2$` en un
+denominador casi tocaba la raya. `kSupShift` valía 0.56 em; TeX usa 0.413 en display, 0.363 en texto y 0.289 bajo
+una raya. Queda 0.363 para todos. El subíndice (0.14, contra 0.15) no se toca. Se mueven ocho figuras del corpus,
+solo en vertical. Ninguna compuerta podía verlo: las tres salidas coincidían entre sí.

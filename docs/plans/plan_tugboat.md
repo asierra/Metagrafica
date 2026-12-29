@@ -115,8 +115,10 @@ la primera sesión); Hancock, *Ideas into Words* (aperturas).
    Hecha, con los parámetros medidos sobre la Fig. 4 impresa: razón 0.6, ángulos 60/−60 y 65/−35, y el ancho
    reducido a 0.6 (superpuesta al escaneo, coincide hasta las ramas finas). El listado corrige tres
    erratas del impreso: `STST THETA` / `AF 0.6 0.6` por `SCST 0.6 0.6`, `O` por `0`, y `AS` por `AF`.
-4. **Una de tipografía:** `gravitacion_orbita` (usa `\frac`) o `reflectancia_vegetacion` (usa
-   `brace`).
+   ⚠️ La primera errata y la causa del ancho reducido (¿la ventana estiraba cada eje?) son **inferencias**: el código de
+   esa versión ya no existe y Alejandro no lo recuerda. En el artículo, decirlo así o no decirlo.
+4. **La de tipografía: `orbit`**, a partir de `gravitacion_orbita`. Hecha: fracciones, `\vec`, índices y dos
+   bibliotecas por `include`; las flechas llevan rótulo, así que no dependen del color.
 
 Las versiones para el artículo necesitan los rótulos en inglés y deben leerse en blanco y negro.
 `franck_condon`, por ejemplo, hoy dice «distancia internuclear» y «energía».
