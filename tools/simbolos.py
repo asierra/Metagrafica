@@ -10,8 +10,9 @@ anterior o entre formatos, y `\\omega` fue «!» cinco meses en los tres por igu
 
   · SVG: el carácter emitido, y que la fuente incrustada tenga su glifo.
   · EPS: el contorno del glifo que nombra cada byte, contra el de la fuente del SVG.
-  · PDF: comparte tabla y fuente con el SVG; de él se comprueba solo el alias U+E000 de las
-    letras itálicas.
+  · PDF: comparte tabla y fuente con el SVG; de él se comprueban el alias U+E000 de las
+    letras itálicas y la tabla ToUnicode, con la que se copia y se busca el texto. Si hay
+    `pdftotext`, además se copia de verdad.
   · Los anchos con que mide src/text.cpp, contra los de la fuente.
 
 Un símbolo nuevo se añade a ESPERADO; si falta, esto falla. Solo biblioteca estándar.
@@ -19,11 +20,13 @@ Un símbolo nuevo se añade a ESPERADO; si falta, esto falla. Solo biblioteca es
 import html
 import pathlib
 import re
+import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 import unicodedata
+import zlib
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 
@@ -111,6 +114,54 @@ def compilar(textos, ext, dir_):
     return s[:-1], r.stderr.decode(errors="replace")
 
 
+def copiado():
+    """¿Se copia del PDF lo que se dibujó? Devuelve los fallos."""
+    letras = "".join(chr(k) for k in range(65, 91)) + "".join(chr(k) for k in range(97, 123))
+    simbolos = {n: c for n, c in ESPERADO.items() if n not in ("langle", "rangle")}
+    with tempfile.TemporaryDirectory() as d:
+        d = pathlib.Path(d)
+        (d / "c.mg").write_text("display_size 60 20\nworld_window 0 60 0 20\n" + "\n".join(
+            [f'text("${l}$") {{ {1 + k} 2 }}' for k, l in enumerate(letras)] +
+            [f'text("$\\{n}$") {{ {1 + k % 50} {5 + 3 * (k // 50)} }}'
+             for k, n in enumerate(simbolos)] + ['text("a − b") { 1 18 }']) + "\n", encoding="utf-8")
+        r = subprocess.run([RAIZ / "bin/mg", d / "c.mg", d / "c.pdf"], capture_output=True)
+        if r.returncode:
+            return ["PDF  no compila la prueba de copiado: " + r.stderr.decode(errors="replace")]
+        pdf = (d / "c.pdf").read_bytes()
+        texto = subprocess.run(["pdftotext", "-raw", d / "c.pdf", "-"], capture_output=True) \
+            if shutil.which("pdftotext") else None
+    num = re.search(rb"LatinModernMath[^>]*?/ToUnicode (\d+) 0 R", pdf, re.S)
+    if not num:
+        return ["PDF  la fuente matemática no lleva tabla ToUnicode"]
+    t = re.search(rb"\n" + num[1] + rb" 0 obj.*?stream\r?\n(.*?)\r?\nendstream", pdf, re.S)[1]
+    try:
+        t = zlib.decompress(t)
+    except zlib.error:
+        pass
+    fallos = ["PDF  la tabla ToUnicode usa cidrange, que ahí no es válido"] if b"cidrange" in t else []
+    mapa = {}
+    for a, z, u in re.findall(rb"<(\w{4})> <(\w{4})> <(\w+)>", t):
+        u = bytes.fromhex(u.decode())
+        for k in range(int(a, 16), int(z, 16) + 1):
+            mapa[k] = (u[:-2] + (int.from_bytes(u[-2:], "big") + k - int(a, 16)).to_bytes(2, "big"))
+    lee = lambda k: mapa.get(k, b"\xff\xfd").decode("utf-16-be", "replace")
+    for n in range(52):
+        if n != 33 and lee(0xE000 + n) != chr(0x1D434 + n):
+            fallos.append(f"PDF  la itálica {letras[n]} se copia como «{lee(0xE000 + n)}»")
+    for n, c in ESPERADO.items():
+        if lee(ord(c)) != c:
+            fallos.append(f"PDF  \\{n} se copia como «{lee(ord(c))}», debía ser «{c}»")
+    if texto and texto.returncode == 0:
+        visto = unicodedata.normalize("NFKC", texto.stdout.decode(errors="replace"))
+        falta = [x for x in [*letras, *simbolos.values()]
+                 if unicodedata.normalize("NFKC", x) not in visto]
+        if falta:
+            fallos.append("PDF  pdftotext no recupera: " + " ".join(falta))
+        if texto.stderr:
+            fallos.append("PDF  pdftotext avisa: " + texto.stderr.decode(errors="replace").strip()[:200])
+    return fallos
+
+
 def mismo(a, b):
     return unicodedata.normalize("NFKC", a) == unicodedata.normalize("NFKC", b)
 
@@ -185,6 +236,8 @@ def main():
         cp = 0x1D434 + n
         if ttf.cmap.get(0xE000 + n) != ttf.cmap.get(cp) or cp not in ttf.cmap:
             fallos.append(f"PDF  el alias U+{0xE000 + n:04X} no es la itálica U+{cp:04X}")
+
+    fallos += copiado()
 
     medidas = (RAIZ / "src/text.cpp").read_text(encoding="utf-8")
     for cara, tabla in (("LMMath", "cmmi_metrics_map = {"), ("LMMathSym", "symbol_metrics_map = {")):

@@ -198,7 +198,8 @@ re-captúralo** si el cambio era intencional.
   Latin-1, en fórmula y fuera. Las otras comparan contra la salida anterior o entre formatos, y por eso
   `\omega` fue «!» y `$50%$` «50ϱ» cinco meses, en los tres por igual y con todo en verde. SVG por el
   carácter, EPS por el contorno del glifo, más los anchos de `text.cpp`; del PDF, que comparte tabla y
-  fuente con el SVG, solo mira el alias de las itálicas. **No hay nada que bendecir**: un símbolo nuevo se
+  fuente con el SVG, mira el alias de las itálicas y que el texto **se copie** bien (la tabla ToUnicode, y con
+  `pdftotext` si lo hay). **No hay nada que bendecir**: un símbolo nuevo se
   añade a `ESPERADO` o falla. Verificada contra los commits con los errores reales. Se omite con aviso si
   no hay `python3`.
 

@@ -10,6 +10,7 @@ MetaGrafica:  Human descriptive language to generate publication quality
 #include "brace.h"    // braceSegments/bracePlaced: geometría de la llave, única para los tres
 #include "font_lmmath_ttf.h"   // Latin Modern Math subset (g_lmmath_ttf / _len)
 #include "font_nimbus_ttf.h"   // Nimbus Roman ×4 (subset CP1252), en lugar de Times-*
+#include "hpdf_font.h"         // HPDF_Dict y HPDF_Stream, para la tabla ToUnicode
 #include "text_parser.h"       // cmmiUnicode(): byte cmmi -> Unicode
 #include <math.h>
 #include <stdio.h>
@@ -767,9 +768,41 @@ HPDF_Font PDFDisplay::getFont(const char* fname, const char* enc) {
     if (strcmp(fname, nimbus[i].base14) != 0) continue;
     if (!nimbus_face[i])            // un fallo de carga aborta en hpdf_error_handler
       nimbus_face[i] = HPDF_LoadTTFontFromMemory(pdf, nimbus[i].data, nimbus[i].len, HPDF_TRUE);
-    return HPDF_GetFont(pdf, nimbus_face[i], enc);
+    return strcmp(enc, "UTF-8") == 0 ? getUnicodeFont(nimbus_face[i])
+                                     : HPDF_GetFont(pdf, nimbus_face[i], enc);
   }
   return HPDF_GetFont(pdf, fname, enc);
+}
+
+// Una fuente Unicode, con la tabla ToUnicode corregida: es la que consultan copiar y buscar.
+// La de libharu usa `begincidrange`, que en una ToUnicode no es válido, así que el lector
+// copiaba el código tal cual: bien casi siempre, e invisible en las itálicas matemáticas,
+// que se piden por su alias U+E000 (ver utf8 en drawText). Aquí el alias vuelve a su letra.
+// El dibujo no depende de esta tabla.
+HPDF_Font PDFDisplay::getUnicodeFont(const char *face) {
+  HPDF_Font f = HPDF_GetFont(pdf, face, "UTF-8");
+  if (!f || !unicode_fonts.insert(f).second) return f;    // ya corregida
+  HPDF_Dict tabla = (HPDF_Dict)HPDF_Dict_GetItem(f, "ToUnicode", HPDF_OCLASS_DICT);
+  if (!tabla || !tabla->stream) return f;
+
+  // Un rango no puede cruzar de byte alto. Las dos fuentes caen por debajo de U+3000; que no
+  // falte ningún símbolo lo comprueba tools/simbolos.py.
+  const int altos = 0x30;
+  string t = "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+             "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+             "/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n"
+             "1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n";
+  t += std::to_string(altos + 1) + " beginbfrange\n";
+  for (int h = 0; h < altos; h++) {
+    char b[64];
+    snprintf(b, sizeof b, "<%02X00> <%02XFF> <%02X00>\n", h, h, h);
+    t += b;
+  }
+  t += "<E000> <E033> <D835DC34>\nendbfrange\n"       // U+1D434…1D467 en UTF-16
+       "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n";
+  HPDF_MemStream_FreeData(tabla->stream);
+  HPDF_Stream_WriteStr(tabla->stream, t.c_str());
+  return f;
 }
 
 // La Nimbus vigente con la codificación UTF-8 de libharu (la misma que ya usa LM Math):
@@ -844,7 +877,7 @@ void PDFDisplay::text(string s) {
       auto it = su.find(c);
       u += it != su.end() ? utf8(it->second) : string(1, (char)c);
     }
-    segs.push_back({ HPDF_GetFont(pdf, lmmath_face, "UTF-8"), u });
+    segs.push_back({ getUnicodeFont(lmmath_face), u });
   } else if (dspstate.fontFace == FN_TEX_CMMI) {
     const auto &cu = cmmiUnicode();
     // cu incluye ahora las letras ASCII (P2), asi que este predicado significa
@@ -859,7 +892,7 @@ void PDFDisplay::text(string s) {
         string u;                          // UTF-8 de cada codepoint griego
         for (size_t k = i; k < j; k++)
           u += utf8(cu.at((unsigned char)s[k]));
-        segs.push_back({ HPDF_GetFont(pdf, lmmath_face, "UTF-8"), u });
+        segs.push_back({ getUnicodeFont(lmmath_face), u });
       } else {
         segs.push_back({ getFont("Times-Italic", "WinAnsiEncoding"), s.substr(i, j - i) });
       }

@@ -42,8 +42,6 @@ orden de ejecución es 2 → 5 (borrador) → 4 → 1 → 5 (final).
 
 - [ ] **`tools/ver.sh` recorta el SVG de un lienzo muy bajo** (`display_size 6 2` con letra de 40 pt).
   El SVG está bien; apunta a la captura de Chrome (`--window-size`).
-- [ ] **poppler avisa `Invalid 'begincidrange' operator in ToUnicode CMap`** en cualquier PDF con LM
-  Math. Sin investigar.
 
 Cosméticos, sin prisa:
 

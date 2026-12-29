@@ -5635,3 +5635,15 @@ trayecto. Las operaciones valen también dentro de las llaves, `{ &a  reverse(&b
 porque `scale (2)` son dos valores. El ejemplo es `path_transform.mg`.
 
 De paso: la referencia decía que una struct acepta `transform=` al invocarla, y nunca lo aceptó; solo `repeat`.
+
+## 2026-12-29 (septies) — Las cursivas que no se copiaban del PDF
+
+Al preparar `franck_condon` para TUGboat, «energy *E*» se copiaba del PDF como «energy». Dos causas juntas: las itálicas
+matemáticas se piden por su alias U+E000…E033, porque libharu no pasa de U+FFFF, y la tabla ToUnicode que escribe
+libharu usa `begincidrange`, que ahí no es válido. El lector la descartaba y copiaba el alias, que no se ve. Era también
+el aviso de poppler que llevaba meses sin investigar.
+
+`PDFDisplay::getUnicodeFont` escribe una tabla propia en toda fuente pedida en UTF-8 (LM Math, y la Times cuando lleva
+un signo fuera de Latin-1), sin tocar libharu. Cambian 22 PDF del corpus y ninguno se mueve un píxel. Nada lo
+vigilaba: todas las compuertas miran el dibujo. Ahora `tools/simbolos.py` comprueba la tabla de cada letra y cada
+símbolo y, si hay `pdftotext`, copia de verdad; sin el arreglo da 166 fallos.

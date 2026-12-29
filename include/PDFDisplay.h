@@ -16,6 +16,7 @@ Antecedents: Version 0.0 1988 Pascal and Assembler, first published paper.
 
 #include "Display.h"
 #include "hpdf.h"
+#include <set>
 
 class PDFDisplay : public Display {
 
@@ -109,6 +110,7 @@ private:
   // las base-14 se sigue nombrando. Se cargan al primer uso, una vez por documento.
   const char* nimbus_face[4] = { nullptr, nullptr, nullptr, nullptr };
   HPDF_Font getFont(const char* fname, const char* enc);
+  HPDF_Font getUnicodeFont(const char *face);
   // La misma Nimbus pedida en UTF-8, para los glifos que WinAnsi no sabe nombrar
   // (el signo menos y las ranuras sin byte CP1252); nullptr si la cara vigente no es
   // una Times incrustada.
@@ -121,6 +123,7 @@ private:
 
   // Face name for embedded Latin Modern Math TTF (from HPDF_LoadTTFontFromMemory)
   const char* lmmath_face = nullptr;
+  std::set<HPDF_Font> unicode_fonts;  // las que ya llevan la tabla ToUnicode corregida
 };
 
 #endif

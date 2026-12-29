@@ -18,7 +18,7 @@ Extensión propuesta: 2500–3500 palabras más figuras.
 
 | # | Sección | Qué dice | Palabras |
 |---|---|---|---|
-| 1 | **One number changes** | Abre con las dos versiones de `franck_condon` (`xe1` = 0.028 y 0.045). Cambia un número y se reacomodan el pozo, los niveles, las ondas y la transición. | 400 |
+| 1 | **One number changes** | Abre con las dos versiones de `franck_condon` (`xe1` = 0.028 y 0.045). Cambia un número y se reacomoda todo el estado de abajo: el pozo, los niveles y las ondas (de 18 estados ligados a 11). El de arriba no cambia, porque tiene sus propios parámetros, y la transición sigue llegando a *v′* ≈ 6: cambia lo que depende de ese número y nada más. Figuras hechas, en `~/Dropbox/metagrafica/tugboat/figs/`. | 400 |
 | 2 | **Where it comes from** | Los problemas que obligaron a cada versión: 0 (1988, láser HP), 1 (1991, gramática de dos letras), 2 (1999, EPS), 3 (2026). Los libros de cuántica y el artículo de ceniza. | 600 |
 | 3 | **The language in one figure** | `quickstart` completo, comentado por partes. Después, la recursión: el listado de 1991 junto al `fractal_tree` de hoy. | 700 |
 | 4 | **Typography without TeX** | La sección para este público: Latin Modern Math en los tres formatos, espaciado al estilo TeX, `\frac` con altura medida, los índices anidados, la llave que no se deforma. Y qué **no** hace: no es TeX ni compone cualquier fórmula. | 600 |
