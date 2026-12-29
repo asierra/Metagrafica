@@ -91,8 +91,17 @@ que cambiaría curvas ya dibujadas.
   Rodeo exacto: una bézier con los controles a 1/3 y 2/3 es una recta.
 - [ ] Algoritmo de Hobby para `smooth`, si se cuestiona su calidad.
 - [ ] `transpose` (`plan_transpose.md`): falta un segundo ejemplo.
-- [ ] Simplificar muchos puntos a pocas béziers. Candidato: SimpliPoly (Chuon, Guha, Janecek y Song,
-  *Int. J. Comput. Geom. Appl.* 21(4), 2011), más bien como herramienta de `tools/`.
+- [ ] **`simplify(&p, error)`**: de muchos puntos a pocas béziers, para dibujar con `bezier`. Nombre y
+  parámetros decididos por Alejandro (2026-12-29). `error` es una fracción del tamaño de la curva en cada eje
+  (0.001 = una milésima), no puntos tipográficos: el trayecto se calcula sin saber a qué escala se dibujará.
+  - *Algoritmo:* Schneider, «An Algorithm for Automatically Fitting Digitized Curves», *Graphics Gems*, 1990,
+    pp. 612-626: mínimos cuadrados con las tangentes fijas, partiendo donde más falla. SimpliPoly no sirve para
+    esto: devuelve una poligonal.
+  - *Medido* con un prototipo, 400 puntos y tolerancia de 0.1 pt: hipérbolas de Rutherford de unos 8 cm, de 5 a 8
+    béziers; una onda que se apaga, 21. Con 8 béziers en la de excentricidad 1.25, error de 0.03 pt, contra 0.71 de
+    `smooth` con nodos equidistantes.
+  - *Por comprobar:* ejes de escalas muy distintas (x de 0 a 1000, y de 0 a 1), esquinas, y trayectos con tramos rectos.
+    Una curva que ya trae puntos de control habría que muestrearla antes.
 
 **Gráficas y estilo**
 

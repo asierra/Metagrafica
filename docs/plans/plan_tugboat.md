@@ -57,8 +57,9 @@ tiene funciones del usuario (una curva se junta punto a punto con un `for`), su 
 proyección y no compone cualquier fórmula de TeX. Enlaza con la §1: la fórmula de una intersección
 la escribe el autor, que a veces es una limitación y a veces es lo que se quiere enseñar.
 
-**Cómo mostrarlo.** Una figura pequeña publicada por ellos, en los cuatro lenguajes y sin contar líneas:
-que juzgue el lector. Falta elegirla. Lo ideal sería añadir lo que se vea con novatos en el taller, si es
+**Cómo mostrarlo.** Una figura pequeña en los cuatro lenguajes y sin contar líneas: que juzgue el lector.
+Propuesta: un triángulo con sus medianas (código al final, en «El triángulo en los cuatro lenguajes»).
+Lo ideal sería añadir lo que se vea con novatos en el taller, si es
 antes de marzo.
 
 Cuidado con lo que ya no es cierto: MetaPost viene dentro de LuaTeX, así que no es siempre un programa
@@ -266,3 +267,96 @@ La manda Alejandro. Las fechas de la carta salen del cuaderno de 1987 (ver «Por
 > Best regards,
 > Alejandro Aguilar Sierra
 > Universidad Nacional Autónoma de México
+
+## El triángulo en los cuatro lenguajes
+
+Compilados y comparados a la vista el 2026-12-29: los cuatro dan el mismo dibujo. MetaPost 2.10,
+Asymptote 3.02, TikZ 3.1 y MetaGráfica 3.2 en desarrollo.
+
+Lo que enseña: los otros **calculan** el cruce de dos medianas; MetaGráfica no puede, y el autor escribe que el
+baricentro está a 2/3 de la mediana. Es el precio de la §5 y el argumento de la §1, en una línea. En lo demás
+también se ve que `point_at` hace el papel de `.5[z0,z1]`.
+
+MetaPost:
+
+```text
+outputtemplate := "t-mp.mps"; prologues := 3;
+beginfig(1);
+pickup pencircle scaled 1bp;
+path p[];
+z0 = origin;
+z1 - z0 = 3cm*right;
+z2 - z0 = 2.7cm*dir(40);
+p0 = z0--z1--z2--cycle;
+p1 = .5[z0,z1]--z2;
+p2 = .5[z1,z2]--z0;
+p3 = .5[z2,z0]--z1;
+draw p1 withcolor blue;
+draw p2 withcolor blue;
+draw p3 withcolor blue;
+draw p1 intersectionpoint p2
+  withpen pencircle scaled 3bp;
+draw p0;
+endfig;
+end
+```
+
+Asymptote:
+
+```text
+unitsize(1cm);
+defaultpen(linewidth(1bp));
+pair z0 = (0,0);
+pair z1 = z0 + (3,0);
+pair z2 = z0 + 2.7*dir(40);
+path p1 = (z0+z1)/2 -- z2;
+path p2 = (z1+z2)/2 -- z0;
+path p3 = (z2+z0)/2 -- z1;
+draw(p1, blue);
+draw(p2, blue);
+draw(p3, blue);
+dot(intersectionpoint(p1, p2), linewidth(3bp));
+draw(z0--z1--z2--cycle);
+```
+
+TikZ:
+
+```text
+\documentclass[tikz]{standalone}
+\usetikzlibrary{calc}
+\begin{document}
+\begin{tikzpicture}[line width=1bp]
+  \coordinate (z0) at (0,0);
+  \coordinate (z1) at (3,0);
+  \coordinate (z2) at (40:2.7);
+  \coordinate (m1) at ($(z0)!.5!(z1)$);
+  \coordinate (m2) at ($(z1)!.5!(z2)$);
+  \coordinate (m3) at ($(z2)!.5!(z0)$);
+  \draw[blue] (m1) -- (z2) (m2) -- (z0) (m3) -- (z1);
+  \fill (intersection of m1--z2 and m2--z0) circle (1.5bp);
+  \draw (z0) -- (z1) -- (z2) -- cycle;
+\end{tikzpicture}
+\end{document}
+```
+
+MetaGráfica:
+
+```octave
+display_size 3.2 1.94
+world_window -0.1 3.1 -0.1 1.84
+line_width 1
+A = (0, 0)
+B = (3, 0)
+C = (2.7*cos(rad(40)), 2.7*sin(rad(40)))
+path ab = { A B }
+path bc = { B C }
+path ca = { C A }
+path mediana = { C point_at(&ab, 0.5) }
+color "blue"
+polyline(&mediana)
+polyline { A point_at(&bc, 0.5) }
+polyline { B point_at(&ca, 0.5) }
+color "black"
+dot(1.5) { point_at(&mediana, 2/3) }
+polyline(closed=true) { A B C }
+```
