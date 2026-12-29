@@ -112,6 +112,9 @@ la primera sesión); Hancock, *Ideas into Words* (aperturas).
 2. **`quickstart`**, con su código completo. Hecha; ahí la parábola se calcula con un `for`.
 3. **`fractal_tree`**, con el listado de 1991. El impreso es un escaneo dañado: hay que
    llamarlo **reconstrucción**, no transcripción.
+   Hecha, con los parámetros medidos sobre la Fig. 4 impresa: razón 0.6, ángulos 60/−60 y 65/−35, y el ancho
+   reducido a 0.6 (superpuesta al escaneo, coincide hasta las ramas finas). El listado corrige tres
+   erratas del impreso: `STST THETA` / `AF 0.6 0.6` por `SCST 0.6 0.6`, `O` por `0`, y `AS` por `AF`.
 4. **Una de tipografía:** `gravitacion_orbita` (usa `\frac`) o `reflectancia_vegetacion` (usa
    `brace`).
 

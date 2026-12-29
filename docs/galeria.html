@@ -467,7 +467,10 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% Reconstrucción de la Fig. 4 de: Alejandro Aguilar Sierra, «Metagrafic: hacia un</span>
 <span class="c">% lenguaje para la graficación por computadora», Ciencias 21, enero 1991,</span>
 <span class="c">% pp. 29-33 (docs/11195-10937-0-PB.pdf), a partir del listado impreso en su</span>
-<span class="c">% apéndice. Es la figura que demuestra la afirmación central del artículo:</span>
+<span class="c">% apéndice. El artículo no da los ángulos: están MEDIDOS, ajustando el árbol al</span>
+<span class="c">% escaneo de la figura (razón 0.605, ángulos 60.0/-60.0 y 65.2/-35.1, ancho</span>
+<span class="c">% reducido a 0.60 en los dos). Superpuesto al impreso, coincide hasta las ramas</span>
+<span class="c">% finas. Es la figura que demuestra la afirmación central del artículo:</span>
 <span class="c">% «Lo que hace realmente poderoso a MG es el uso de estructuras. […]</span>
 <span class="c">% Recursividad. Una estructura puede contenerse a sí misma, permitiendo</span>
 <span class="c">% sorprendentes efectos.»</span>
@@ -479,7 +482,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% --- Procedencia y advertencia -----------------------------------------------</span>
 <span class="c">% El Apéndice 1 del artículo IMPRIME el listado V0 de esta figura, así que esto</span>
 <span class="c">% es un port y no una invención. El PDF es un ESCANEO sin capa de texto y el</span>
-<span class="c">% listado sale garabateado (O por 0, &quot;AS&quot; por &quot;AF&quot;, &quot;STST&quot; por &quot;SCST&quot;), de modo</span>
+<span class="c">% listado trae erratas (O por 0, &quot;AS&quot; por &quot;AF&quot;, y &quot;STST THETA / AF 0.6 0.6&quot; donde</span>
+<span class="c">% se lee &quot;SCST 0.6 0.6&quot;; la razón medida apoya esa lectura), de modo</span>
 <span class="c">% que lo de abajo es una RECONSTRUCCIÓN, no una transcripción. Lo que el listado</span>
 <span class="c">% fija sin ambigüedad —y es todo lo que hace falta— es la geometría:</span>
 <span class="c">%</span>
@@ -511,21 +515,10 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% es la red, no el freno. Con 8 niveles la profundidad de anidamiento es 9, muy</span>
 <span class="c">% por debajo del tope; súbelo si quieres un árbol más profundo.</span>
 
-<span class="k">display_size</span> <span class="n">16</span> <span class="n">9</span>
+<span class="k">display_size</span> <span class="n">14.1</span> <span class="n">10</span>
 
-<span class="c">% El árbol crece hacia +y desde el origen. La ventana se fija a mano porque el</span>
-<span class="c">% alcance depende de los ángulos: con escala 0.6 la altura converge a lo más a</span>
-<span class="c">% 0.5/(1-0.6) = 1.25 (el caso degenerado de ramas verticales), y menos en cuanto</span>
-<span class="c">% se abren. Medido sobre la salida: el contenido mide 2.143 × 1.202 y queda con</span>
-<span class="c">% 0.130 / 0.126 de margen lateral.</span>
-<span class="c">%</span>
-<span class="c">% 2.4 × 1.35 es EXACTAMENTE el 16:9 del lienzo, así que el meet isométrico no</span>
-<span class="c">% letterboxea (0.00 pt por los cuatro lados) y la escala es 188.98 pt por unidad.</span>
-<span class="c">% ⚠ Vale la pena conservarlo así: en cuanto la ventana deja de ser 16:9, el meet</span>
-<span class="c">% ajusta al lado que sobra y ENCOGE el dibujo — ensancharla a 2.72 lo achicaba al</span>
-<span class="c">% 88.2% y metía 0.53 cm de banda arriba y abajo. Para dar más aire, mover</span>
-<span class="c">% los dos números de x por igual (o cambiar display_size), no uno solo.</span>
-<span class="k">world_window</span> -<span class="n">1.2</span> <span class="n">1.2</span> -<span class="n">0.05</span> <span class="n">1.30</span>
+<span class="c">% La ventana tiene las proporciones del lienzo, así que no sobran bandas.</span>
+<span class="k">world_window</span> <span class="n">0</span> <span class="n">1.72</span> -<span class="n">0.03</span> <span class="n">1.19</span>
 
 <span class="c">% --- La estructura recursiva -------------------------------------------------</span>
 <span class="c">% Un tronco vertical y, en su punta, DOS copias de sí misma: más chicas y con</span>
@@ -552,22 +545,17 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 }
 
 <span class="c">% --- Los dos árboles de la Fig. 4 --------------------------------------------</span>
-<span class="c">% El artículo los pone lado a lado, y el contraste es justo lo que se quiere</span>
-<span class="c">% mostrar: MISMA estructura, mismo número de niveles, misma escala — solo cambian</span>
-<span class="c">% dos números y el resultado no se parece.</span>
-
-<span class="c">% Los troncos NO están en ±x simétricas, y la razón es medible: el árbol derecho</span>
-<span class="c">% se recuesta, así que su copa no queda sobre su tronco (medido sobre la salida:</span>
-<span class="c">% ocupa 0.384 a la izquierda del tronco y 0.621 a la derecha, contra ±0.54 del</span>
-<span class="c">% simétrico). Las posiciones están puestas para que el CONJUNTO quede centrado,</span>
-<span class="c">% que es lo que se ve; centrar los troncos dejaría la figura cargada a un lado.</span>
+<span class="c">% MISMA estructura, mismo número de niveles, misma escala: solo cambian dos</span>
+<span class="c">% ángulos y el resultado no se parece.</span>
+<span class="c">%</span>
+<span class="c">% `scale 0.6 1` angosta el árbol completo, como salió impreso en 1991.</span>
 
 <span class="c">% Izquierdo: ángulos simétricos (theta = -phi) → copa equilibrada.</span>
-{ <span class="e">translate</span> -<span class="n">0.53</span> <span class="n">0</span>   <span class="t">arbol</span>(<span class="n">28</span>, -<span class="n">28</span>, <span class="n">8</span>, <span class="n">0.6</span>) }
+{ <span class="e">translate</span> <span class="n">0.445</span> <span class="n">0</span>   <span class="e">scale</span> <span class="n">0.6</span> <span class="n">1</span>   <span class="t">arbol</span>(<span class="n">60</span>, -<span class="n">60</span>, <span class="n">8</span>, <span class="n">0.6</span>) }
 
 <span class="c">% Derecho: «ángulos distintos de rotación», como dice el texto del artículo.</span>
 <span class="c">% La asimetría se propaga a todas las escalas: el árbol se recuesta.</span>
-{ <span class="e">translate</span> <span class="n">0.45</span> <span class="n">0</span>    <span class="t">arbol</span>(<span class="n">15</span>, -<span class="n">42</span>, <span class="n">8</span>, <span class="n">0.6</span>) }</pre></details>
+{ <span class="e">translate</span> <span class="n">1.318</span> <span class="n">0</span>   <span class="e">scale</span> <span class="n">0.6</span> <span class="n">1</span>   <span class="t">arbol</span>(<span class="n">65</span>, -<span class="n">35</span>, <span class="n">8</span>, <span class="n">0.6</span>) }</pre></details>
         </div>
       </article>
       <article class="tarjeta">

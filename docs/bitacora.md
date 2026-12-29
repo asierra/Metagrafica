@@ -5654,3 +5654,10 @@ En `quickstart`, la portada del proyecto, una línea de la malla cruzaba la leye
 porque el ancho de sus rótulos no se conoce al compilar. Hoy el motor mide el texto al dibujar, así que
 `legend(fill=)` es una pieza suya (`TextBackdrop`) que toma ahí el ancho del rótulo más largo. Sin `fill=` nada
 cambia: el único golden que se mueve es `quickstart`, que ahora lo usa.
+
+## 2026-12-29 (nonies) — `fractal_tree` con los parámetros de 1991
+
+El ejemplo decía reconstruir la Fig. 4 de *Ciencias* 21, pero sus ángulos (28/−28 y 15/−42) eran inventados: el listado
+impreso no los da. Se midieron ajustando el árbol al escaneo (trayecto contra tinta, siete parámetros por árbol): razón
+0.605, ángulos 60.0/−60.0 y 65.2/−35.1, y el ancho reducido a 0.60 en los dos, por separado. Es el único golden que se
+mueve. La misma figura, en inglés y a una columna, va en el artículo de TUGboat.
