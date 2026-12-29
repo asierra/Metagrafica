@@ -211,6 +211,10 @@ static void checkCoordPairs(const Lexer &lx, const std::string &what,
 // plausible. Se valida por subtrayecto, en parse-time, antes de evaluar nada.
 // NO aplica a `smooth` (sus puntos son nodos: cualquier cantidad ≥2 vale) ni a
 // la forma `bezier(&path)` (el álgebra §9 preserva la aritmética 3k+1).
+static bool llevaTrayecto(const std::vector<ExprPtr> &coords) {
+  for (const ExprPtr &e : coords) if (e->trayecto()) return true;
+  return false;
+}
 static void checkBezierControlCount(const Lexer &lx, const std::vector<ExprPtr> &coords,
                                     const std::vector<size_t> &breaks) {
   size_t start = 0;
@@ -378,13 +382,13 @@ static ExprPtr parseAtom(Lexer &lx) {
       return ExprPtr(new IdentExpr(name));    // variable (o constante pi)
     }
     case T_AMP:
-      // Un `&trayecto` donde va un número: casi siempre `dot(2, &p)` o `{ 1 1 &p }`. El
+      // Un `&trayecto` donde va un número: casi siempre `dot(2, &p)`. El
       // parser solo reconoce el trayecto en la PRIMERA posición de los argumentos
       // (startsPathExpr), y el mensaje genérico —«se esperaba una expresión»— no decía
       // que bastaba con moverlo. Es la regla de docs/referencia.md §1.
       std::fprintf(stderr, "Error de sintaxis en %s: un &trayecto va como PRIMER argumento, "
                    "con el resto nombrado detrás —dot(&p, size=2)—; no va después de otro "
-                   "argumento ni dentro de un bloque de coordenadas\n",
+                   "argumento\n",
                    lugar(t.line, t.col).c_str());
       std::exit(1);
     case T_FOR:
@@ -457,6 +461,14 @@ static ExprPtr parseSpaced(Lexer &lx) {
     e = ExprPtr(new BinExpr(t, std::move(e), parseTerm(lx)));
   }
   return e;
+}
+
+// Un término de un bloque de coordenadas: un número, un punto, o los puntos de un
+// trayecto con nombre, `&p`.
+static ExprPtr parseCoord(Lexer &lx) {
+  if (lx.peek().type != T_AMP || lx.peek(1).type != T_IDENTIFIER) return parseSpaced(lx);
+  lx.next();
+  return ExprPtr(new TrayectoExpr(lx.next().str));
 }
 
 static ExprPtr parseAdditive(Lexer &lx) {     // Term (("+"|"-") Term)*
@@ -1591,12 +1603,36 @@ static void bindStructParams(Scope &local, Scope &caller, StructDef *def,
 // devuelven point_at(&p,t) y xyz(x,y,z), o un literal (x,y)—, que aporta el par entero.
 // Es la ÚNICA lectura de un bloque de coordenadas: hubo seis copias y solo dos admitían
 // puntos, así que `polyline { (1,1) (2,2) }` valía y `path p = { (1,1) (2,2) }` no.
+//
+// Un `&p` pone ahí los puntos de p, sea uno o veinte. Entre llaves nada se traslada: quien
+// suelda es concat y `path q += &p`.
+static const PathValue *trayectoDe(Scope &s, const std::string &name) {
+  const PathValue *p = s.findPath(name);
+  if (!p) {
+    if (s.find(name))
+      evalError(("`" + name + "` es una variable, no un trayecto; se escribe sin el &: ").c_str(), name);
+    evalError("path no definido: ", name);
+  }
+  g_usadas.insert("&" + name);
+  return p;
+}
 static Path puntosDe(Scope &s, const std::vector<ExprPtr> &coords, size_t from, size_t to,
                      const std::string &quien) {
   Path path;
   bool pending = false;
   double px = 0;
   for (size_t i = from; i < to; i++) {
+    if (const std::string *n = coords[i]->trayecto()) {     // sus puntos, tal cual: no se suelda
+      if (pending)
+        evalError("coordenada suelta sin pareja antes de un trayecto, en ", quien);
+      const PathValue *p = trayectoDe(s, *n);
+      if (p->bezier && quien != "bezier")
+        evalError(("`" + *n + "` es una curva y trae puntos de control, que no van entre los de "
+                   "un bloque; muestréala antes: path s = sample(&" + *n +
+                   ", 60, curve=true), y pon &s en ").c_str(), quien);
+      path.insert(path.end(), p->pts.begin(), p->pts.end());
+      continue;
+    }
     Value v = coords[i]->eval(s);
     if (v.type == Value::LIST) {
       if (v.items.size() != 2)
@@ -1641,10 +1677,7 @@ struct PathLiteral : PathExpr {
 struct PathRef : PathExpr {
   std::string name;
   Path evalPath(Scope &s) const override {
-    const PathValue *p = s.findPath(name);
-    if (!p) { evalError("path no definido: ", name); return Path(); }
-    g_usadas.insert("&" + name);
-    return p->pts;
+    return trayectoDe(s, name)->pts;
   }
   bool isBezier(Scope &s) const override {
     const PathValue *p = s.findPath(name);
@@ -2511,6 +2544,9 @@ struct PrimStmt : Stmt {
         start = end;
         if (doSmooth && !path.empty()) path = smoothPath(path);  // cada subtrayecto ';' se suaviza por separado
         if (path.empty()) return;
+        if (poly == GI_BEZIER && !doSmooth && !pathArg && (path.size() < 4 || path.size() % 3 != 1))
+          evalError("bezier necesita 4, 7, 10… puntos de control, y con sus trayectos recibió ",
+                    std::to_string(path.size()));
         if (wantMarkers) markerPaths.push_back(path);
         auto p = std::make_unique<Polyline>(poly);
         p->setPath(std::move(path));
@@ -4518,6 +4554,14 @@ static StmtPtr parseStatementBody(Lexer &lx) {
                    "path %s = …\n", lugar(a.line, a.col).c_str(), name.c_str());
       std::exit(1);
     }
+    if (lx.peek().type == T_LBRACE) {         // `A = { 1 1 }`
+      const Tok &a = lx.peek();
+      std::fprintf(stderr, "Error de sintaxis en %s: entre llaves va un trayecto, que se nombra con "
+                   "'path': path %s = { … }, y se usa como &%s; un punto solo va entre paréntesis: "
+                   "%s = (x, y)\n", lugar(a.line, a.col).c_str(), name.c_str(), name.c_str(),
+                   name.c_str());
+      std::exit(1);
+    }
     if (isSetting(name)) {
       // El arreglo se muestra entero si el valor es un literal suelto; si no, «…».
       const Tok &v = lx.peek();
@@ -4586,14 +4630,15 @@ static StmtPtr parseStatementBody(Lexer &lx) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON)) { st->breaks.push_back(st->coords.size()); continue; }
         if (lx.accept(T_NEWLINE)) continue;
-        st->coords.push_back(parseSpaced(lx));
+        st->coords.push_back(parseCoord(lx));
       }
       // allowsPoints=true: una coordenada puede ser un punto [x,y] (point_at, un
       // literal [a,b] o una variable-punto). La paridad se valida en eval-time
       // (coordsToPath). bezier NO acepta puntos: sus controles son escalares y el
       // conteo 3k+1 se sigue validando en parse-time.
-      checkCoordPairs(lx, name, st->coords, st->breaks, /*allowsPoints=*/name != "bezier");
-      if (name == "bezier") checkBezierControlCount(lx, st->coords, st->breaks);
+      checkCoordPairs(lx, name, st->coords, st->breaks, /*allowsPoints=*/name != "bezier" || llevaTrayecto(st->coords));
+      // Con un &trayecto no se sabe aún cuántos puntos son: el conteo pasa a exec.
+      if (name == "bezier" && !llevaTrayecto(st->coords)) checkBezierControlCount(lx, st->coords, st->breaks);
       if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
     }
     // Sin trayecto ni coordenadas no hay nada que dibujar. La única forma legítima así
@@ -4618,7 +4663,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-        st->coords.push_back(parseSpaced(lx));
+        st->coords.push_back(parseCoord(lx));
       }
       // allowsPoints=true: una coordenada puede ser un punto [x,y] (xyz, point_at),
       // que vale por dos siendo un término, así que la paridad se difiere al
@@ -4661,7 +4706,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-        st->coords.push_back(parseSpaced(lx));
+        st->coords.push_back(parseCoord(lx));
       }
       if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
     }
@@ -4690,7 +4735,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     if (lx.accept(T_LBRACE)) {
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-        st->coords.push_back(parseSpaced(lx));
+        st->coords.push_back(parseCoord(lx));
       }
       if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
     }
@@ -5116,7 +5161,7 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
     auto lit = std::make_unique<PathLiteral>();
     while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
       if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-      lit->coords.push_back(parseSpaced(lx));
+      lit->coords.push_back(parseCoord(lx));
     }
     checkCoordPairs(lx, "el literal de path", lit->coords, {});
     if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
@@ -5184,7 +5229,7 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       if (!lx.accept(T_LBRACE)) parseError(lx, "'{' de los puntos de smooth, o '(' y un path: smooth(&nodos)");
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
         if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-        sm->coords.push_back(parseSpaced(lx));
+        sm->coords.push_back(parseCoord(lx));
       }
       checkCoordPairs(lx, "smooth", sm->coords, {});
       if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
@@ -5282,7 +5327,7 @@ static StmtPtr parseFit(Lexer &lx) {
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' del rectángulo de fit");
   while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
     if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-    st->coords.push_back(parseSpaced(lx));
+    st->coords.push_back(parseCoord(lx));
   }
   if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
   return st;
@@ -5303,7 +5348,7 @@ static StmtPtr parsePlace(Lexer &lx) {
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' del locus de place");
   while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
     if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-    st->coords.push_back(parseSpaced(lx));
+    st->coords.push_back(parseCoord(lx));
   }
   checkCoordPairs(lx, "el locus de place", st->coords, {});
   if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
@@ -5327,7 +5372,7 @@ static void parseSineArgs(Lexer &lx, std::map<std::string, ExprPtr> &named,
   if (!lx.accept(T_LBRACE)) parseError(lx, "'{' de la base de sine");
   while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
     if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
-    coords.push_back(parseSpaced(lx));
+    coords.push_back(parseCoord(lx));
   }
   if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
 }

@@ -5610,3 +5610,14 @@ habría que decidir qué vale dentro de una `struct`, de un `plot` o bajo `scale
 `<!-- mg-mensaje: … -->` y alguna prueba de `test/errors/` tiene que afirmarlos. Cuenta en `citafail`. Al escribirla
 aparecieron dos huecos: ninguna prueba exigía «la figura sale VACÍA», y la referencia inglesa citaba
 `ln: non-positive argument`, que `mg` nunca dice. `humofail` comprueba `-h`, `-v` y la salida sin extensión.
+
+## 2026-12-29 (quinquies) — `&p` dentro de las llaves
+
+Lo pidió Alejandro: un punto es un trayecto elemental, así que un trayecto, tenga uno o más puntos, debe poder ir
+donde va un punto. `{ &p }` pone los puntos de `p` (`TrayectoExpr`, resuelto en `puntosDe`). No es una lista dentro
+de otra: un bloque es un recorrido y no tiene niveles.
+
+Se discutió que se confundiera con soldar. Quedó una regla: entre llaves nada se traslada; sueldan `concat` y
+`path q += &p`. Una curva con puntos de control es error fuera de `bezier`, porque como vértices daría una cometa.
+Un punto con nombre sigue siendo `A = (1, 1)`, sin `&`; confundir las dos formas, o escribir `A = { 1 1 }`, da
+un error que dice cómo va.

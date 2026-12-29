@@ -73,6 +73,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 
 - **`brace`** — una llave que abarca un tramo. El vano va en coordenadas de la figura y la
   profundidad en puntos, así que los ganchos no se deforman al cambiar la escala.
+- **Un trayecto con nombre vale dentro de las llaves**: `polyline { 0 0  &p  5 5 }`, y también
+  `place(S) { &p }`. Pone sus puntos tal cual, sin soldarlos.
 - **`min(a, b, …)` y `max(a, b, …)`.**
 - **Escapes en el texto**: `\{`, `\}`, `\$`, `\\` y `\/` dan el carácter tal cual. Hacían
   falta para unidades como `m/s`, que se escribe `m\/s`: sin el escape, `/s` cambia la fuente.

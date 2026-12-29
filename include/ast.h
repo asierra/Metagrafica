@@ -215,6 +215,9 @@ struct Expr {
   // ¿Podría valer un punto (x, y)? Una cuenta o un literal numérico, no: con solo eso en
   // un bloque de coordenadas, la paridad se comprueba al leer, con su línea y columna.
   virtual bool puedeSerPunto() const { return true; }
+  // El nombre del trayecto, si el término es un `&nombre` de un bloque de coordenadas. No
+  // tiene valor propio: quien lee el bloque pone ahí sus puntos (puntosDe).
+  virtual const std::string *trayecto() const { return nullptr; }
 };
 using ExprPtr = std::unique_ptr<Expr>;
 
@@ -256,7 +259,18 @@ struct IdentExpr : Expr {
     if (name == "true")  return Value(1.0);      // booleanos como número (§6.1)
     if (name == "false") return Value(0.0);
     if (Value *v = sc.find(name)) return *v;
+    if (sc.findPath(name))
+      return evalError(("`" + name + "` es un trayecto, y se escribe con &: &").c_str(), name);
     return evalError("variable no definida: ", name);
+  }
+};
+
+struct TrayectoExpr : Expr {     // `&p` dentro de un bloque: { 0 0  &p  5 5 }
+  std::string name;
+  explicit TrayectoExpr(std::string n) : name(std::move(n)) {}
+  const std::string *trayecto() const override { return &name; }
+  Value eval(Scope &) const override {
+    return evalError("aquí va un número o un punto, y llegó el trayecto &", name);
   }
 };
 

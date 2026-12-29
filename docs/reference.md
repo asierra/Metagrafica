@@ -152,8 +152,8 @@ sine(half_cycles=2, amplitude=1) { 0 0  4 0 }
 polyline { 0 0  1 1 ;  2 0  3 1 }          % two strokes, same style
 ```
 
-In the block, a coordinate can be a pair of scalars (`x y`) **or a point `[x,y]`** —a list of two, like
-`point_at` (§10) returns, or a literal—, and they mix:
+In the block, a coordinate can be a pair of scalars (`x y`) **or a point** —a named one,
+`A = (1, 1)`, or a computed one, such as `point_at` (§10) returns—, and they mix:
 
 ```octave
 marker(shape="x") { point_at(&curve, 0.5) }   % a direct point
@@ -162,7 +162,17 @@ polyline { 0 0  (p)  5 5 }                     % scalars and a point p mixed
 
 This holds in every coordinate block: `path p = { … }`, `path p += { … }`, `smooth { … }`, `sine`, `text`,
 `place`, `fit`, `grid` and `axis`. For numbers typed by hand, `x y` is enough; points are for computed
-ones. The exception is `bezier`, which takes loose numbers only.
+and named ones. The exception is `bezier`, which takes no points.
+
+A **named path** fits too, with one point or more. `&p` puts its points there, as they are:
+
+```octave
+A = (0, 0)
+path edge = { 1 1  2 3  4 4 }
+polygon(fill="lightyellow") { A  &edge  4 0 }     % A, the three of edge, and 4 0
+```
+
+A point is written without `&` and a path with `&`, even if it has a single point.
 
 ```octave
 path base = { 1 1  3 3  5 1 }
@@ -724,10 +734,8 @@ repeat(Frame, count=6, at=(0,0), advance=(1.2,0), rotate=15)
 
 > The order of `fit`'s corners **matters and reflects**: `{ .5 0  0 1 }` mirrors in x.
 
-> ⚠️ **`place`'s locus is written literally**: today it takes no named path, neither in the block
-> (`place(P) { &data }`) nor as an argument (`place(P, &data)`). It is the exception to the rule in §3 —the
-> `&` works in the drawing primitives, not here—, and to seed a struct over computed points you have to
-> write them inside the braces.
+> `&p` works inside the braces (`place(P) { &data }`), but not as an argument: `place(P, &data)` is an
+> error, unlike in the drawing primitives.
 
 **Recursion** — a struct can invoke **itself**, and that's where a short definition produces a figure you
 couldn't draw by hand. The stopping condition is an `if`:
@@ -851,9 +859,9 @@ smooth(&nodes, color="blue")         % or draws it directly
 `smooth` again would treat the control points as nodes. If you don't need the nodes, the curve can keep
 the same name: `path n = smooth(&n)`.
 
-> ⚠️ **A `{ }` block is always literal.** `smooth { &nodes }` is invalid: inside the braces go
-> coordinates, not paths. A path you already have goes in parentheses, `smooth(&nodes)`.
-> `sine` is the exception: it only accepts its block, with the two endpoints written right there.
+> ⚠️ **Inside `{ }`, `&p` must be a path of points, not a curve.** What `sine` and `smooth` return
+> carries control points, and used as vertices they would give another figure: MG reports an error.
+> Sample it first, `path s = sample(&curve, 60, curve=true)`, and use `&s`. `bezier { &curve }` does work.
 
 > ⚠️ **To FILL a generated curve use `bezier(&p, fill=)`, not `polygon(&p, fill=)`.** `sine` and
 > `smooth` return Bézier **control** points, and `polygon` reads them as vertices: the fill comes
@@ -901,11 +909,13 @@ want (`polyline` for a polygonal line, `bezier` or `smooth` for a curve). It's w
 > - A **curve** —`sine`, `smooth`, `&other`, any operation of the algebra— is **welded**: it is translated to
 >   the end of what's accumulated and the joining point is not repeated.
 >
+> So with `&other` you choose: `path p += &other` welds it, and `path p += { &other }` leaves it where it is.
+>
 > `concat` always welds, blocks included. To weld a block with `+=`, name it: `path leg = { 0 0  1 1 }` and
 > then `path p += &leg`.
 
 > ⚠️ **A `for` CANNOT go inside a coordinate block.** `polyline { for i = … }` is a syntax error: the `{ }`
-> block is a list of coordinates, not a body of statements. To generate points with a loop, accumulate them
+> block holds coordinates, it is not a body of statements. To generate points with a loop, accumulate them
 > in a `path` as above.
 
 > 🔑 **A `path` is evaluated where it is written**, like a variable: changing `A` or `n` afterwards does not
@@ -1370,7 +1380,7 @@ separate term, not a call.
 
 **`dot(2, &p)` doesn't compile and the error talks about an unexpected expression.** The path goes **always
 as the first argument** and the rest named after: `dot(&p, size=2)`, `marker(&p, shape="x")`,
-`polybar(&p, width=0.5)`. In the `{ }` block it doesn't work either.
+`polybar(&p, width=0.5)`. Or inside the block: `dot(2) { &p }`.
 
 **The text looks huge when you shrink the figure.** Text is a **physical** quantity (pt) and the panels are
 a **world** quantity, so shrinking `display_size` doesn't shrink the text: it enlarges it relative to the
@@ -1479,4 +1489,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ b92690e9cbace9547fce5b1bbe4e97f9c871b55a -->
+<!-- translated-from: referencia.md @ ccf561e4deb55fc078783f198b47299fd895b532 -->

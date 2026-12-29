@@ -150,8 +150,8 @@ sine(half_cycles=2, amplitude=1) { 0 0  4 0 }
 polyline { 0 0  1 1 ;  2 0  3 1 }          % dos trazos, mismo estilo
 ```
 
-En el bloque, una coordenada puede ser un par de escalares (`x y`) **o un punto `[x,y]`** —una
-lista de dos, como devuelve `point_at` (§10) o un literal—, y se mezclan:
+En el bloque, una coordenada puede ser un par de escalares (`x y`) **o un punto** —con nombre,
+`A = (1, 1)`, o calculado, como el que devuelve `point_at` (§10)—, y se mezclan:
 
 ```octave
 marker(shape="x") { point_at(&curva, 0.5) }   % un punto directo
@@ -160,7 +160,17 @@ polyline { 0 0  (p)  5 5 }                     % escalares y un punto p mezclado
 
 Vale igual en todos los bloques de coordenadas: `path p = { … }`, `path p += { … }`, `smooth { … }`,
 `sine`, `text`, `place`, `fit`, `grid` y `axis`. Para números escritos a mano basta `x y`; los puntos
-son para los calculados. La excepción es `bezier`, que solo lleva números sueltos.
+son para los calculados y los que tienen nombre. La excepción es `bezier`, que no admite puntos.
+
+También cabe un **trayecto con nombre**, de uno o más puntos. `&p` pone ahí los suyos, tal cual:
+
+```octave
+A = (0, 0)
+path orilla = { 1 1  2 3  4 4 }
+polygon(fill="lightyellow") { A  &orilla  4 0 }   % A, los tres de orilla, y 4 0
+```
+
+Un punto se escribe sin `&` y un trayecto con `&`, aunque tenga un solo punto.
 
 ```octave
 path base = { 1 1  3 3  5 1 }
@@ -733,10 +743,8 @@ repeat(Cuadro, count=6, at=(0,0), advance=(1.2,0), rotate=15)
 
 > El orden de las esquinas de `fit` **importa y refleja**: `{ .5 0  0 1 }` espeja en x.
 
-> ⚠️ **El locus de `place` se escribe literal**: hoy no acepta un trayecto con nombre, ni en
-> el bloque (`place(P) { &datos }`) ni como argumento (`place(P, &datos)`). Es la excepción a
-> la regla de §3 —el `&` vale en las primitivas de dibujo, no aquí—, y para sembrar una struct
-> sobre puntos calculados hay que escribirlos en las llaves.
+> `&p` vale dentro de las llaves (`place(P) { &datos }`), pero no como argumento: `place(P, &datos)`
+> es error, a diferencia de las primitivas de dibujo.
 
 **Recursión** — una struct puede invocarse **a sí misma**, y ahí es donde una definición
 corta produce una figura que no se podría dibujar a mano. La condición de paro es un `if`:
@@ -861,9 +869,9 @@ smooth(&nodos, color="blue")         % o la dibuja directamente
 `smooth` trataría los controles como nodos. Si no necesitas los nodos, la curva puede quedarse con el
 mismo nombre: `path n = smooth(&n)`.
 
-> ⚠️ **Un bloque `{ }` es siempre literal.** `smooth { &nodos }` no vale: dentro de las llaves van
-> coordenadas, no trayectos. Un trayecto que ya tienes va entre paréntesis, `smooth(&nodos)`.
-> `sine` es la excepción: solo acepta su bloque, con los dos extremos escritos ahí mismo.
+> ⚠️ **Dentro de `{ }`, `&p` tiene que ser un trayecto de puntos, no una curva.** Lo que devuelven
+> `sine` y `smooth` trae puntos de control, y puestos como vértices darían otra figura: MG da error.
+> Muestréala antes, `path s = sample(&curva, 60, curve=true)`, y usa `&s`. `bezier { &curva }` sí vale.
 
 > ⚠️ **Para RELLENAR una curva generada va `bezier(&p, fill=)`, no `polygon(&p, fill=)`.**
 > `sine` y `smooth` devuelven puntos de **control** de Bézier, y `polygon` los lee como
@@ -911,11 +919,13 @@ hace [`examples/tiro_parabolico.mg`](../examples/tiro_parabolico.mg).
 > - Una **curva** —`sine`, `smooth`, `&otra`, cualquier operación del álgebra— se **suelda**: se
 >   traslada hasta el final de lo acumulado y el punto de unión no se repite.
 >
+> Y así eliges con `&otra`: `path p += &otra` la suelda, y `path p += { &otra }` la deja donde está.
+>
 > `concat` suelda siempre, también los bloques. Para soldar un bloque con `+=`, dale nombre:
 > `path tramo = { 0 0  1 1 }` y luego `path p += &tramo`.
 
 > ⚠️ **Un `for` NO puede ir dentro de un bloque de coordenadas.** `polyline { for i = … }`
-> es error de sintaxis: el bloque `{ }` es una lista de coordenadas, no un cuerpo de
+> es error de sintaxis: el bloque `{ }` lleva coordenadas, no es un cuerpo de
 > sentencias. Para generar puntos con un lazo, se acumulan en un `path` como arriba.
 
 > 🔑 **Un `path` se evalúa donde se escribe**, como una variable: cambiar después `A` o `n` no lo
@@ -1401,7 +1411,7 @@ el `(` es un término aparte, no una llamada.
 
 **`dot(2, &p)` no compila y el error habla de una expresión inesperada.** El trayecto va
 **siempre como primer argumento** y el resto nombrado detrás: `dot(&p, size=2)`,
-`marker(&p, shape="x")`, `polybar(&p, width=0.5)`. En el bloque `{ }` tampoco vale.
+`marker(&p, shape="x")`, `polybar(&p, width=0.5)`. O dentro del bloque: `dot(2) { &p }`.
 
 **El texto se ve enorme al reducir la figura.** El texto es una cantidad **física** (pt) y
 los paneles son cantidad de **mundo**, así que achicar `display_size` no achica el texto: lo
