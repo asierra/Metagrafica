@@ -12,7 +12,6 @@ using std::map;
 
 
 const string ALFABETIC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const string TOKENLIM = "{}^$_/\\ ";
 const string DIGIT = "0123456789";
 
 
@@ -741,6 +740,65 @@ static bool extractGroup(const string &s, int n, int &pos, string &out)
   return false;   // grupo sin cierre
 }
 
+// Dónde acaba el átomo que empieza en `it`: lo que toma un índice sin llaves, como en
+// TeX. Un carácter, o un `\comando` con sus grupos si los pide; los cambios de cara
+// (`/r`) van con el átomo que les sigue. Devuelve `it` si ahí no hay átomo.
+static int finDeAtomo(const string &s, int it)
+{
+  const int n = s.size();
+  int j = it;
+  while (j + 1 < n && s[j] == '/' && font_style_codes.find(s[j+1]) != string::npos)
+    j += 2;
+  if (j >= n || s[j] == '$' || s[j] == '}' || s[j] == '_' || s[j] == '^' ||
+      (s[j] == '/' && j + 1 < n && s[j+1] == 'n'))
+    return it;
+  if (s[j] == '{') {                       // `x^/r{ab}`: la cara y su grupo
+    string g;
+    return extractGroup(s, n, j, g) ? j : it;
+  }
+  if (s[j] != '\\' || j + 1 >= n) return j + 1;
+  if (ALFABETIC.find(s[j+1]) == string::npos) return j + 2;    // `\{`, `\,`
+  int k = j + 1;
+  // `\quad` se reconoce por prefijo, igual que en el bucle principal
+  if (s.compare(k, 4, "quad") == 0) return k + 4;
+  while (k < n && ALFABETIC.find(s[k]) != string::npos) k++;
+  const string nombre = s.substr(j + 1, k - j - 1);
+  int grupos = nombre == "frac" ? 2 : (nombre == "hat" || nombre == "vec") ? 1 : 0;
+  string g;
+  while (grupos-- > 0 && extractGroup(s, n, k, g)) {}
+  return k;
+}
+
+// `x^10` sube solo el 1. Es legal, como en TeX, pero casi siempre se quería el 10, así que
+// se avisa cuando al índice le sigue PEGADO algo que parece continuarlo. `x^2y` no entra:
+// es una potencia por otra variable. Un espacio (que en math no se dibuja) lo calla.
+static void avisaIndiceCorto(const string &s, char signo, int it, int fin)
+{
+  const int n = s.size();
+  if (fin != it + 1 || fin >= n) return;
+  auto digito = [](char c) { return DIGIT.find(c) != string::npos; };
+  auto letra  = [](char c) { return ALFABETIC.find(c) != string::npos; };
+  const char a = s[it], b = s[fin];
+  const bool sigue = digito(a) ? digito(b)
+                   : (letra(a) || a == '-' || a == '+') && (digito(b) || letra(b));
+  if (!sigue) return;
+  int k = fin;
+  while (k < n && (digito(s[k]) || (letra(s[k]) && !digito(a)))) k++;
+  const string todo = s.substr(it, k - it);
+  fprintf(stderr, "Aviso: «%c%s» solo pone «%c» en el índice; si lo querías entero, escribe "
+                  "%c{%s}, y si no, deja un espacio: %c%c %s — texto: \"%s\"\n",
+          signo, todo.c_str(), a, signo, todo.c_str(), signo, a, todo.c_str() + 1,
+          aviso_texto.c_str());
+}
+
+// `\frac`, `\hat` y `\vec` son ítems 2-D y todavía no saben de índices.
+static void avisaGrupoEnIndice(const string &nombre)
+{
+  if (text_state.script != 0)
+    fprintf(stderr, "Aviso: \\%s dentro de un sub/superíndice sale a tamaño completo y sin "
+                    "subir ni bajar — texto: \"%s\"\n", nombre.c_str(), aviso_texto.c_str());
+}
+
 // Núcleo de parse_text: opera sobre input YA codificado (ISO-8859-1 + ranuras 1..31).
 static std::unique_ptr<GraphicsItem>
 parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &using_fontcmmi);
@@ -824,7 +882,13 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
   // Modo matemático: '_'/'^' (sub/superíndice) solo operan entre '$…$'; fuera son
   // caracteres literales (así prosa como line_width no se parte en subíndice).
   bool math_mode = false;
+  int fin_indice = -1;      // dónde acaba el índice sin llaves en curso; -1 = no hay
   while (it < iend) {
+    if (it == fin_indice) {
+      textflush();
+      tspop();
+      fin_indice = -1;
+    }
     unsigned char c = input[it];
     switch(c) {
     case '_':
@@ -833,115 +897,30 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
         accum.push_back(c);
         break;
       }
+      // Con llaves o sin ellas, el índice lo lee ESTE bucle: sin llaves solo se calcula
+      // dónde acaba su átomo, y al llegar ahí se devuelve el estado (arriba del bucle).
+      // No escanear aquí el contenido: hubo una copia que lo hacía y todo lo que se
+      // añadía al marcado nacía roto en ella.
       textflush();
-      tspush();
       it++;
+      while (it < iend && input[it] == ' ') it++;   // en math los espacios no cuentan
+      if (it < iend && input[it] != '{') {
+        fin_indice = finDeAtomo(input, it);
+        if (fin_indice == it) {                     // `x^$`, `x^_`: índice vacío
+          fin_indice = -1;
+          continue;
+        }
+        avisaIndiceCorto(input, c, it, fin_indice);
+      }
+      if (it >= iend) continue;
+      tspush();
       text_state.font_size *= fn_relsz_script;
       if (c=='_')
         text_state.script--;
       else
         text_state.script++;
-      if (input[it]=='{') {
-        break;
-      } else if (input[it]=='\\') {
-        // ⚠️ Lo que sigue es una SEGUNDA implementación, más pobre, del escáner de
-        // `\comando` del `case '\\'`. La forma CON llaves (`$x^{\frac…}$`) no la
-        // necesita —hace tspush() y vuelve al bucle principal, así que la atiende el
-        // escáner bueno—, y por eso todo lo que se le añade al marcado nace roto
-        // AQUÍ y en silencio: así se perdieron el escape E1, el espaciado explícito y
-        // las seis funciones, cada uno sin una línea por la salida de error.
-        // Unificar las dos es trabajo aparte (PENDIENTES.md); esto recupera a mano
-        // lo que faltaba.
-        if (it + 1 >= iend) {                    // barra colgante: mismo aviso que la principal
-          fprintf(stderr, "Aviso: «\\» al final del texto, sin nada que escapar.\n");
-          tspop();
-          break;
-        }
-        unsigned char nx = input[it+1];
-        // Espaciado explícito (\, \; \! \quad) como contenido ÚNICO del índice: un
-        // espacio no tiene forma, así que el índice sale vacío. Es TeX legal y no se
-        // avisa. Va ANTES del escape, como en la rama principal y por la misma razón:
-        // sin esta rama `$x^\,y$` dibujaba una COMA de superíndice.
-        if (nx == ',' || nx == ';' || nx == '!') { tspop(); it++;    break; }
-        if (input.compare(it+1, 4, "quad") == 0) { tspop(); it += 4; break; }
-        // E1 (2026-08-06): `\` + carácter NO alfabético es ESE carácter, literal.
-        // Sin esto `$x^\{$` se comía los dos caracteres sin avisar Y descuadraba el
-        // resto de la cadena —el `{` seguía abriendo grupo, medido: el texto tras el
-        // `$` salía en itálica math—, que es peor que el bug reportado, porque aquél
-        // al menos hablaba.
-        if (ALFABETIC.find(nx) == string::npos) {
-          it++;                                  // consume el carácter escapado
-          if (addTecladoMath(nx, math_mode, using_reencode, using_fontcmmi)) { tspop(); break; }
-          if (nx == '-' || nx == '\'' || nx == '`') using_reencode = true;   // mismo trato que el `case '-'`
-          accum.push_back(nx);
-          textflush();
-          tspop();
-          break;
-        }
-        v_end = input.find_first_not_of(ALFABETIC, ++it);
-        if (v_end == (int)string::npos) // Last word in string
-          v_end = iend;
-        if (v_end > it && v_end <= iend) {
-          string variable = input.substr(it, v_end - it);
-          unsigned char code = get_symbol_code(variable, font_face, using_fontcmmi);
-          if (code > 0) {
-            text_state.font_face = font_face;
-            accum.push_back(code);
-          } else if (std::find(math_functions, math_functions + 6, variable)
-                     != math_functions + 6) {
-            // Las seis funciones (cos cot csc sec sin tan) van en REDONDA, como en la
-            // rama principal. Se ACUMULAN en vez de llamar a add_word: add_word
-            // descarga con su propio tspush/tspop y se llevaría por delante el estado
-            // del índice (tamaño reducido y nivel); el textflush de abajo sí lo
-            // respeta. Sin esta rama, `$\sin x$` salía bien y `$x^\sin$` avisaba
-            // «unknown sin» — la misma palabra, conocida en un sitio y no en el otro.
-            text_state.font_face = FN_SERIF;
-            accum = variable;
-          } else if (variable == "frac" || variable == "hat" || variable == "vec") {
-            // Piden grupo(s) y un índice SIN LLAVES no tiene dónde ponerlos: se
-            // descarga por textflush con el estado del texto, mientras que Fraction y
-            // Accent son ítems 2-D que van a text_line y no saben del índice. La forma
-            // con llaves sí puede —la atiende el escáner principal—, y es lo que dice
-            // el aviso en vez de mentir con «unknown». Los grupos se CONSUMEN: sin eso
-            // `$x^\frac{p}{q}$` derramaba «pq» como texto suelto, que es exactamente
-            // el defecto que este archivo acaba de cerrar para el nombre.
-            fprintf(stderr, "Aviso: \\%s dentro de un sub/superíndice necesita llaves: "
-                            "escribe x^{\\%s{…}}\n", variable.c_str(), variable.c_str());
-            int j = v_end;
-            string g;
-            if (extractGroup(input, iend, j, g) && variable == "frac")
-              extractGroup(input, iend, j, g);
-            tspop();
-            it = j - 1;
-            break;
-          } else {
-            // Mismo aviso y misma consecuencia que la rama principal de `\comando`
-            // (§6: "avisa por la salida de error y DESCARTA el símbolo"): sin el
-            // avance de `it` los caracteres restantes del nombre se escupían como
-            // texto literal —`$^\circ$C` salía "irc C"— con código de salida 0.
-            avisaSimbolo(variable);
-            tspop();   // balancea el tspush del sub/superíndice antes de salir
-            it = v_end - 1;
-            break;
-          }
-        }
-        //it = v_end-1;
-      } else {
-        v_end = input.find_first_of(TOKENLIM, it);
-        if (v_end == (int)string::npos) // Last word in string
-          v_end = iend;
-        if (it >= v_end){
-          //printf("punto %d %d %c\n", it, v_end, input[it]);
-                  tspop();   // sub/superíndice vacío o al final: balancea el tspush
-                  break;}
-        for (int k = it; k < v_end; k++)
-          if (!addTecladoMath(input[k], math_mode, using_reencode, using_fontcmmi))
-            accum.push_back(input[k]);
-      }
-      textflush();
-      tspop();
-      it = v_end-1;
-      break;
+      if (fin_indice >= 0) continue;                // sin avanzar: el átomo empieza en `it`
+      break;                                        // salta la `{`; su `}` cierra
     case '{':
         textflush();
         tspush();
@@ -1112,6 +1091,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
           bool ok = extractGroup(input, iend, j, A) &&
                     extractGroup(input, iend, j, B);
           if (ok) {
+            avisaGrupoEnIndice(variable);
             auto frac = std::make_unique<Fraction>();
             frac->setNum(parse_sub(A, font_face, using_reencode, using_fontcmmi));
             frac->setDen(parse_sub(B, font_face, using_reencode, using_fontcmmi));
@@ -1135,6 +1115,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
           int j = v_end;
           string A;
           if (extractGroup(input, iend, j, A)) {
+            avisaGrupoEnIndice(variable);
             auto acc = std::make_unique<Accent>();
             acc->setKind(variable == "vec" ? Accent::VEC : Accent::HAT);
             acc->setBase(parse_sub(A, font_face, using_reencode, using_fontcmmi));
@@ -1194,6 +1175,7 @@ parse_text_core(const string &input, FontFace ff, bool &using_reencode, bool &us
   }
   if (accum.length() > 0)
     textflush();
+  if (fin_indice >= 0) tspop();   // el índice era lo último de la cadena
 
   // Hubo al menos un `/n`: cierra el último renglón y devuelve el bloque.
   if (text_block) {

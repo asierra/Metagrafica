@@ -439,10 +439,13 @@ The `font` families are `"roman"`, `"sanserif"` and `"courier"`, alone or with `
 | `\,` `\;` `\!` `\quad` | fine math-space adjustment (thin, thick, negative thin, 1 em) |
 | `\{` `\}` `\$` `\\` `\/` … | **escape**: the character itself, with no function |
 
-> ⚠️ **The short script form (`^x`, no braces) takes ONE character or ONE symbol.**
-> `$x^2$`, `$x^\alpha$`, `$x^\sin$` and `$x^\{$` are fine; `$x^\frac{a}{b}$` and
-> `$x^\hat{n}$` are not — the compiler says so and asks for braces: write
-> `$x^{\frac{a}{b}}$`. With braces anything fits, including another script or fraction.
+> ⚠️ **The short script form (`^x`, no braces) takes ONE character or ONE symbol**, as in
+> LaTeX: `$x^2+1$` raises only the 2. More than one needs braces: `$x^{10}$`, `$x_{ij}$`,
+> `$10^{-6}$`. If you write `$x^10$` only the 1 is raised, and the compiler warns; in `$a_nx$`,
+> where that is what you want, a space (`$a_n x$`) silences it without changing the drawing.
+>
+> A fraction, `\hat` or `\vec` inside a script still comes out at full size and neither raised
+> nor lowered, with a warning. A script inside a script comes out smaller, but misplaced.
 
 ```octave
 text("$\Delta T_1$/n(BT 10.3 - 12.3 $\mu/rm$)", align="center") { 5 1 }
@@ -1471,4 +1474,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 63bbef8e5742a068516122724a85dbfc0304dd75 -->
+<!-- translated-from: referencia.md @ 75dd99dd6db82f3f97644f036d1d6f10f7ef1a7a -->

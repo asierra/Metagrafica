@@ -440,10 +440,13 @@ Las familias de `font` son `"roman"`, `"sanserif"` y `"courier"`, solas o con `b
 | `\,` `\;` `\!` `\quad` | ajuste fino de espacio math (fino, grueso, fino negativo, 1 em) |
 | `\{` `\}` `\$` `\\` `\/` … | **escape**: el carácter tal cual, sin función |
 
-> ⚠️ **La forma corta del índice (`^x`, sin llaves) toma UN carácter o UN símbolo.**
-> `$x^2$`, `$x^\alpha$`, `$x^\sin$` y `$x^\{$` valen; `$x^\frac{a}{b}$` y `$x^\hat{n}$` no
-> —el compilador lo dice y pide las llaves—: escribe `$x^{\frac{a}{b}}$`. Con llaves cabe
-> cualquier cosa, incluidos otro índice y otra fracción.
+> ⚠️ **La forma corta del índice (`^x`, sin llaves) toma UN carácter o UN símbolo**, como en
+> LaTeX: `$x^2+1$` sube solo el 2. Para más de uno van llaves: `$x^{10}$`, `$x_{ij}$`,
+> `$10^{-6}$`. Si escribes `$x^10$` sube solo el 1, y el compilador avisa; en `$a_nx$`, donde
+> eso es lo que quieres, un espacio (`$a_n x$`) quita el aviso y no cambia el dibujo.
+>
+> Una fracción, `\hat` o `\vec` dentro de un índice salen todavía a tamaño completo y sin subir
+> ni bajar, con aviso. Un índice dentro de otro sale más pequeño, pero mal colocado.
 
 ```octave
 text("$\Delta T_1$/n(BT 10.3 - 12.3 $\mu/rm$)", align="center") { 5 1 }

@@ -464,11 +464,10 @@ valign "bottom"
 text("Escapes: a\{b\} \$5 m\/s \\") { 1.4 -2.05 }
 text("y en math $\{x : x > 0\}$") { 1.4 -2.6 }
 
-% ...y DENTRO de un sub/superindice sin llaves, que es una rama distinta del
-% parser de texto —una copia mas pobre del escaner de `\comando`— y donde el
-% escape, el espaciado explicito y las seis funciones se perdian EN SILENCIO
-% hasta el 2026-08-30. Aqui la llave tiene que salir en tamano de indice y
-% elevada, `sin` en redonda, y `\,` NO tiene que dibujar una coma.
+% ...y DENTRO de un sub/superindice sin llaves, que hasta el 2026-12-29 leia otro
+% escaner, y donde el escape, el espaciado y las seis funciones se perdieron EN
+% SILENCIO. Aqui la llave tiene que salir en tamano de indice y elevada, `sin` en
+% redonda, y `\,` NO tiene que dibujar una coma.
 text("índice: $x^\{$ $x^\sin$ $x^\,y$") { 2.2 -3.05 }
 
 % --- La cara de fuente AMBIENTE -------------------------------------------
@@ -687,8 +686,8 @@ plot(x=(0.30,0.50), y=(1e-20,1e5), yscale="log", box=(0,0, 6,5)) {
     % (Po: 0.324 9.3e5 ; U: 0.490 3.2e-17). Van DENTRO del plot para que el ancla la
     % mapee él —incluso en el eje log, donde el mapeo es puntual— en vez de fijarla a
     % mano en coords de ventana: mover un rango o la caja las reacomoda solas.
-    text("$Po{^292}$") { 0.3367 3.16e5 }
-    text("$ U{^238}$") { 0.4967 1.0e-17 }
+    text("$Po^{292}$") { 0.3367 3.16e5 }
+    text("$ U^{238}$") { 0.4967 1.0e-17 }
 
     % Eje x: E^{-1/2} lineal, .30..50 cada .05, marcas adentro, sobrante de línea.
     xaxis(line_width=0.2, step=0.05, decimals=2, strip_zero=true, ticks="in",

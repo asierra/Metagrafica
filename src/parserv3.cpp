@@ -3388,7 +3388,7 @@ struct AxisStmt : Stmt {
         if (isLog) {
           int n = (int)std::llround(std::log10(v));
           if (n == 0) std::snprintf(num, sizeof num, "1");
-          else        std::snprintf(num, sizeof num, "$10{^%d}$", n);
+          else        std::snprintf(num, sizeof num, "$10^{%d}$", n);
         } else {
           formatLabel(num, sizeof num, fmt, v);
           if (stripZero) {

@@ -42,10 +42,10 @@ orden de ejecución es 2 → 5 (borrador) → 4 → 1 → 5 (final).
 
 - [ ] **La conversión de pt a mundo que enseña la referencia es frágil**: `retiro = 5/72*2.54 / (12/10)`
   supone que el eje x fija la escala, y la real es `min(W/wdx, H/wdy)`. Ver `plan_metricas_texto.md`.
-- [ ] **Los sub/superíndices sin llaves tienen su propio escáner**, más pobre que el principal
-  (`text_parser.cpp`, rama de `_`/`^`), así que cada novedad del marcado nace rota ahí. Los casos
-  conocidos están parchados. El arreglo de fondo es que consuman un átomo delegando en el bucle
-  principal, como la forma con llaves. Red: `examples/texto.mg` y `test/errors/indice_*.mg`.
+- [ ] **Dentro de un índice, lo que no es texto simple queda mal colocado.** `\frac`, `\hat` y `\vec`
+  salen a tamaño completo y en la línea base (avisan). En `x_{n^2}` y `e^{a_n}` el índice interior cae a la
+  línea base, y en `e^{x^2}` no sube sobre la x, los dos sin aviso: `TextState::script` guarda un signo
+  (+1 −1 = 0) y no un desplazamiento acumulado. Toca la medición y el dibujo (`text.cpp`).
 - [ ] **`tools/ver.sh` recorta el SVG de un lienzo muy bajo** (`display_size 6 2` con letra de 40 pt).
   El SVG está bien; apunta a la captura de Chrome (`--window-size`).
 - [ ] **poppler avisa `Invalid 'begincidrange' operator in ToUnicode CMap`** en cualquier PDF con LM

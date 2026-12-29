@@ -23,6 +23,9 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - **`mg figura.mg` produce ahora `figura.pdf`, no `figura.eps`.** Si un `Makefile` o un
   `\includegraphics{figura.eps}` dependía del nombre anterior, pide el formato de forma
   explícita: `mg figura.mg figura.eps`.
+- **Un índice sin llaves toma un solo carácter o símbolo**, como en LaTeX. Antes tomaba todo lo
+  pegado: `$x^2+1$` subía también el «+1». A cambio, `$x^10$`, `$x_ij$` y `$10^-6$` necesitan
+  llaves (`$x^{10}$`); el compilador avisa donde las falten.
 - **Una extensión de salida desconocida es un error.** Antes `mg figura.mg out.sgv` escribía
   un EPS con ese nombre, sin avisar.
 - **Varias cosas que se aceptaban en silencio son ahora errores**, porque la figura salía mal

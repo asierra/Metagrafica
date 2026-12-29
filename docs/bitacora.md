@@ -5569,3 +5569,17 @@ Math el hueco del 0 al ° es mayor que el del 7. El visor ignora el `@font-face`
 más anchos. El respaldo es ahora LM Math del sistema y luego Times, cuyos dígitos miden 500 como los
 nuestros. Los navegadores no cambian en un píxel. Sigue valiendo juzgar un SVG con un navegador: el respaldo
 hace legible la figura, no fiel.
+
+## 2026-12-29 — El índice sin llaves toma un átomo, como TeX
+
+La rama de `_`/`^` sin llaves tenía su propio escáner, copia pobre del principal, y tomaba todo hasta el
+siguiente delimitador: `$x^2+1$` subía «2+1», `$x^2, y$` subía la coma y `$x^ 2$` no subía nada. La
+referencia decía «UN carácter o UN símbolo», y era falso. Ahora solo se calcula dónde acaba el átomo
+(`finDeAtomo`) y lo lee el bucle principal, así que la forma corta y la de llaves dan los mismos bytes.
+
+Alejandro eligió la regla de TeX sobre la de «un número con signo o una palabra», que rompía menos pero era
+más larga de explicar. A cambio `$x^10$` sube solo el 1, y eso se avisa. `$x^2y$` no avisa, porque es
+una potencia por otra variable; `$a_nx$` sí, y un espacio lo calla. El traductor de V1 pone las llaves.
+
+De paso se vio que las llaves no arreglan `\frac`, `\hat` ni `\vec` en un índice, aunque el aviso anterior las
+recomendaba. Ahora el aviso dice lo que pasa, con llaves o sin ellas. Lo que falta está en `PENDIENTES.md`.

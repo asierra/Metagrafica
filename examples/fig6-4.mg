@@ -46,8 +46,8 @@ plot(x=(0.30,0.50), y=(1e-20,1e5), yscale="log", box=(0,0, 6,5)) {
     % (Po: 0.324 9.3e5 ; U: 0.490 3.2e-17). Van DENTRO del plot para que el ancla la
     % mapee él —incluso en el eje log, donde el mapeo es puntual— en vez de fijarla a
     % mano en coords de ventana: mover un rango o la caja las reacomoda solas.
-    text("$Po{^292}$") { 0.3367 3.16e5 }
-    text("$ U{^238}$") { 0.4967 1.0e-17 }
+    text("$Po^{292}$") { 0.3367 3.16e5 }
+    text("$ U^{238}$") { 0.4967 1.0e-17 }
 
     % Eje x: E^{-1/2} lineal, .30..50 cada .05, marcas adentro, sobrante de línea.
     xaxis(line_width=0.2, step=0.05, decimals=2, strip_zero=true, ticks="in",

@@ -676,6 +676,9 @@ def wrap_math(text):
     `text("$\\psi_I$")`). No perfecto (un `_` literal no-matematico se
     envolveria tambien) pero no se ha visto ese caso en el corpus V1."""
     if any(c in text for c in ('_', '^', '\\')):
+        # Un indice sin llaves tomaba en V1 todo hasta el siguiente delimitador
+        # (`10^-6`); en V3 toma un caracter, como TeX, asi que se le ponen.
+        text = re.sub(r'([_^])([^{}^$_/\\ ]{2,})', r'\1{\2}', text)
         return f'${text}$'
     return text
 

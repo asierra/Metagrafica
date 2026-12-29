@@ -64,7 +64,7 @@ plot(x=(0,12), y=(0,10), box=(1.3,1.1, 11.5,7.5)) {
 
   xaxis(line_width=0.2, tick_label_font="italic",
   step=2, start=0, decimals=0,
-  label="$-U_A$ ($10^-6$ cm)", label_font="roman", label_size=10)
+  label="$-U_A$ ($10^{-6}$ cm)", label_font="roman", label_size=10)
 
   yaxis(line_width=0.2, tick_label_font="italic",
   step=1, decimals=0,

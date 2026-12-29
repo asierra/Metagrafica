@@ -2583,8 +2583,8 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
     <span class="c">% (Po: 0.324 9.3e5 ; U: 0.490 3.2e-17). Van DENTRO del plot para que el ancla la</span>
     <span class="c">% mapee él —incluso en el eje log, donde el mapeo es puntual— en vez de fijarla a</span>
     <span class="c">% mano en coords de ventana: mover un rango o la caja las reacomoda solas.</span>
-    <span class="p">text</span>(<span class="s">&quot;<span class="m">$Po{^292}$</span>&quot;</span>) { <span class="n">0.3367</span> <span class="n">3.16e5</span> }
-    <span class="p">text</span>(<span class="s">&quot;<span class="m">$ U{^238}$</span>&quot;</span>) { <span class="n">0.4967</span> <span class="n">1.0e-17</span> }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$Po^{292}$</span>&quot;</span>) { <span class="n">0.3367</span> <span class="n">3.16e5</span> }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$ U^{238}$</span>&quot;</span>) { <span class="n">0.4967</span> <span class="n">1.0e-17</span> }
 
     <span class="c">% Eje x: E^{-1/2} lineal, .30..50 cada .05, marcas adentro, sobrante de línea.</span>
     <span class="g">xaxis</span>(<span class="a">line_width</span>=<span class="n">0.2</span>, <span class="a">step</span>=<span class="n">0.05</span>, <span class="a">decimals</span>=<span class="n">2</span>, <span class="a">strip_zero</span>=<span class="n">true</span>, <span class="a">ticks</span>=<span class="s">&quot;in&quot;</span>,
@@ -3139,7 +3139,7 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 
   <span class="g">xaxis</span>(<span class="a">line_width</span>=<span class="n">0.2</span>, <span class="a">tick_label_font</span>=<span class="s">&quot;italic&quot;</span>,
   <span class="a">step</span>=<span class="n">2</span>, <span class="a">start</span>=<span class="n">0</span>, <span class="a">decimals</span>=<span class="n">0</span>,
-  <span class="a">label</span>=<span class="s">&quot;<span class="m">$-U_A$</span> (<span class="m">$10^-6$</span> cm)&quot;</span>, <span class="a">label_font</span>=<span class="s">&quot;roman&quot;</span>, <span class="a">label_size</span>=<span class="n">10</span>)
+  <span class="a">label</span>=<span class="s">&quot;<span class="m">$-U_A$</span> (<span class="m">$10^{-6}$</span> cm)&quot;</span>, <span class="a">label_font</span>=<span class="s">&quot;roman&quot;</span>, <span class="a">label_size</span>=<span class="n">10</span>)
 
   <span class="g">yaxis</span>(<span class="a">line_width</span>=<span class="n">0.2</span>, <span class="a">tick_label_font</span>=<span class="s">&quot;italic&quot;</span>,
   <span class="a">step</span>=<span class="n">1</span>, <span class="a">decimals</span>=<span class="n">0</span>,
@@ -4403,11 +4403,10 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 <span class="p">text</span>(<span class="s">&quot;Escapes: a\{b\} \$5 m\/s \\&quot;</span>) { <span class="n">1.4</span> -<span class="n">2.05</span> }
 <span class="p">text</span>(<span class="s">&quot;y en math <span class="m">$\{x : x &gt; 0\}$</span>&quot;</span>) { <span class="n">1.4</span> -<span class="n">2.6</span> }
 
-<span class="c">% ...y DENTRO de un sub/superindice sin llaves, que es una rama distinta del</span>
-<span class="c">% parser de texto —una copia mas pobre del escaner de `\comando`— y donde el</span>
-<span class="c">% escape, el espaciado explicito y las seis funciones se perdian EN SILENCIO</span>
-<span class="c">% hasta el 2026-08-30. Aqui la llave tiene que salir en tamano de indice y</span>
-<span class="c">% elevada, `sin` en redonda, y `\,` NO tiene que dibujar una coma.</span>
+<span class="c">% ...y DENTRO de un sub/superindice sin llaves, que hasta el 2026-12-29 leia otro</span>
+<span class="c">% escaner, y donde el escape, el espaciado y las seis funciones se perdieron EN</span>
+<span class="c">% SILENCIO. Aqui la llave tiene que salir en tamano de indice y elevada, `sin` en</span>
+<span class="c">% redonda, y `\,` NO tiene que dibujar una coma.</span>
 <span class="p">text</span>(<span class="s">&quot;índice: <span class="m">$x^\{$</span> <span class="m">$x^\sin$</span> <span class="m">$x^\,y$</span>&quot;</span>) { <span class="n">2.2</span> -<span class="n">3.05</span> }
 
 <span class="c">% --- La cara de fuente AMBIENTE -------------------------------------------</span>
