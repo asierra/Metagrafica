@@ -5596,3 +5596,10 @@ que el texto, `TextLine::ajustaIndice` lo separa hasta librarla, como hace TeX. 
 les aplica: con nuestro superíndice, más alto que el de TeX, `x_{n^2}` bajaría de más.
 
 El corpus no se movió. En el traductor cambió `fig6-10`, por `E_{F_A}`, y para bien.
+
+## 2026-12-29 (ter) — `min` y `max`
+
+La referencia convertía de pt a mundo dividiendo entre la escala de x, y la que vale es la menor de las dos.
+Medido: con ventana de 8 × 4 y lienzo de 8 × 2 cm, un retiro de 5 pt quedaba en 2.5, sin aviso. La forma correcta
+pedía un `if`, así que entran `min` y `max`, de dos argumentos o más. Una función `pt(5)` sería más cómoda, pero
+habría que decidir qué vale dentro de una `struct`, de un `plot` o bajo `scale`: espera una figura que la pida.

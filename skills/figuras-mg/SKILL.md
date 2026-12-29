@@ -122,8 +122,7 @@ Las tres primeras son las caras.
     ```octave
     display_size 12 6
     world_window 0 10 0 5
-    escala = 12/10                          % cm por unidad de mundo, en x
-    if 6/5 < escala { escala = 6/5 }        % y en y: manda la menor
+    escala = min(12/10, 6/5)                % cm por unidad de mundo: manda la menor
     retiro = 5/72*2.54 / escala
     rectangle { 6 1  9 4 }
     polyline(marker_end="circle", marker_size=5) { 1 2.5  6-retiro 2.5 }

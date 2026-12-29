@@ -232,13 +232,14 @@ you zoom in; at full size it passes for correct. An arrow does **not** have this
 
 There are two ways to pull it back. The direct one is to shorten the line, and since
 `marker_size` is a **physical** quantity while coordinates are in **world** units, it has to be
-converted:
+converted. The scale is the **smaller** of the two canvas-to-window ratios, because the engine makes both
+fit ([§2](#2-the-canvas-and-units)):
 
 ```octave
 display_size 12 6
 world_window 0 10 0 5
-% marker_size (pt) -> world units
-pullback = 5/72*2.54 / (12 / 10)
+scale_cm = min(12/10, 6/5)             % cm per world unit: the smaller one, not the x one
+pullback = 5/72*2.54 / scale_cm        % marker_size (pt) -> world units
 rectangle { 6 1  9 4 }
 polyline(marker_end="circle", marker_size=5) { 1 2.5  6-pullback 2.5 }
 ```
@@ -585,7 +586,7 @@ first = xs[0]
 ```
 
 **Functions:** `sin` `cos` `tan` `asin` `acos` `atan` `atan2(y,x)` `sqrt` `abs` `exp` `ln`
-`mod(a,b)` `deg(radians)` `rad(degrees)` `len(list)` `str(x)` `str(x,decimals)` `gray(g)`.
+`min(a,b,…)` `max(a,b,…)` `mod(a,b)` `deg(radians)` `rad(degrees)` `len(list)` `str(x)` `str(x,decimals)` `gray(g)`.
 Constants: `pi`, `true`, `false`. They cannot be reassigned or used as the name of a
 variable, a `for` variable or a parameter: `pi = 3.1416` is an error (it used to be ignored,
 and `pi` kept its usual value).
@@ -1337,7 +1338,7 @@ engine, check that your data range fits in the window. It happens even to those 
 > without using: defining a `struct` does not draw it, you have to invoke it.
 
 And the sibling case, which is not a crop but a **proportion**: the data fits in the window and the figure
-still comes out as an unreadable strip. The engine is isometric ([§2](#2-the-canvas-and-the-units)), so a
+still comes out as an unreadable strip. The engine is isometric ([§2](#2-the-canvas-and-units)), so a
 `world_window 0 1 0 6` in a `display_size 12 8` uses the same scale on both axes —the one that makes the
 long axis fit— and the whole x axis ends up 1.3 cm of the 12. MG warns when the window leaves more than
 80 % of the canvas blank in some direction (`la ventana del mundo solo puede ocupar el 11.1% del ancho del
@@ -1470,8 +1471,8 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 
 **Charts** · `plot` `xaxis` `yaxis` `axis` `rule` `legend`/`entry` `table`/`row` `grid` `numbers` `ticks`
 
-**Functions** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `exp` `ln` `mod`
+**Functions** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `min` `max` `exp` `ln` `mod`
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 756e69ba5a5861cccbb1216cef15741af27d9a0a -->
+<!-- translated-from: referencia.md @ 6f71ceadaa32c523eb31d65ea4ac5049d6326b73 -->

@@ -125,6 +125,8 @@
       <item>atan2</item>
       <item>sqrt</item>
       <item>abs</item>
+      <item>min</item>
+      <item>max</item>
       <item>mod</item>
       <item>exp</item>
       <item>ln</item>

@@ -230,13 +230,14 @@ termina justo contra una caja o contra otro dibujo, el marcador la invade `marke
 se nota ampliando; a tamaño completo pasa por buena. Una flecha **no** tiene ese problema.
 
 Para retirarlo hay dos caminos. El directo es acortar la línea, y como `marker_size` es una
-cantidad **física** y las coordenadas son de **mundo**, hay que convertir:
+cantidad **física** y las coordenadas son de **mundo**, hay que convertir. La escala es la **menor** de las dos razones entre lienzo y ventana, porque
+el motor hace caber las dos ([§2](#2-el-lienzo-y-las-unidades)):
 
 ```octave
 display_size 12 6
 world_window 0 10 0 5
-% marker_size (pt) -> unidades de mundo
-retiro = 5/72*2.54 / (12 / 10)
+escala = min(12/10, 6/5)               % cm por unidad de mundo: la menor, no la de x
+retiro = 5/72*2.54 / escala            % marker_size (pt) -> unidades de mundo
 rectangle { 6 1  9 4 }
 polyline(marker_end="circle", marker_size=5) { 1 2.5  6-retiro 2.5 }
 ```
@@ -589,7 +590,7 @@ primero = xs[0]
 ```
 
 **Funciones:** `sin` `cos` `tan` `asin` `acos` `atan` `atan2(y,x)` `sqrt` `abs` `exp` `ln`
-`mod(a,b)` `deg(radianes)` `rad(grados)` `len(lista)` `str(x)` `str(x,decimales)` `gray(g)`.
+`min(a,b,…)` `max(a,b,…)` `mod(a,b)` `deg(radianes)` `rad(grados)` `len(lista)` `str(x)` `str(x,decimales)` `gray(g)`.
 Constantes: `pi`, `true`, `false`. No se pueden reasignar ni usar como nombre de variable,
 de variable de un `for` o de parámetro: `pi = 3.1416` es error (antes se ignoraba y `pi`
 seguía valiendo lo de siempre).
@@ -1506,6 +1507,6 @@ foreshorten=)` · `plane3d(at=, u=, v=)` · función `xyz(x, y, z)`
 **Gráficas** · `plot` `xaxis` `yaxis` `axis` `rule` `legend`/`entry` `table`/`row` `grid`
 `numbers` `ticks`
 
-**Funciones** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `exp` `ln` `mod`
+**Funciones** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `min` `max` `exp` `ln` `mod`
 `deg` `rad` `len` `str` `gray` `xyz`
 · constantes `pi` `true` `false`

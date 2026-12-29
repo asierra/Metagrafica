@@ -4,6 +4,7 @@
 // AST y evaluador del parser V3. Slice 1: expresiones (§5).
 // Estilo ortodoxo: sin RTTI/excepciones; unique_ptr para hijos, virtual eval.
 
+#include <algorithm>
 #include <string>
 #include <vector>
 #include <memory>
@@ -381,6 +382,12 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
       return Value(std::sqrt(a[0].numero()));
     }
     if (fn == "abs"   && need(1)) return Value(std::fabs(a[0].numero()));
+    if ((fn == "min" || fn == "max") && a.size() >= 2) {
+      double m = a[0].numero();
+      for (size_t i = 1; i < a.size(); i++)
+        m = fn == "min" ? std::min(m, a[i].numero()) : std::max(m, a[i].numero());
+      return Value(m);
+    }
     if (fn == "atan2" && need(2)) return Value(std::atan2(a[0].numero(), a[1].numero()));
     // asin/acos/atan (2026-08-01): antes solo estaba atan2, y la referencia ENSEÑABA
     // el rodeo —`asin(s)` = `atan2(s, sqrt(1-s*s))`—. Que la documentación tenga que

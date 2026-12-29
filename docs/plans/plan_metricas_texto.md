@@ -90,6 +90,8 @@ world_window 0 10 0 5
 retiro = 5/72*2.54 / (12 / 10)
 ```
 
+*(Desde el 2026-12-29 la referencia enseña `min(12/10, 6/5)`; sigue repitiendo números a mano.)*
+
 ⚠️ **Ese idioma es frágil, y conviene notarlo antes de reproducirlo.** El `12 / 10` es
 `ancho_cm / ancho_mundo`, o sea supone que **el eje x es el que amarra la escala**. La escala
 real es *meet* isótropa, `s = min(W/wdx, H/wdy)` (`Display::pushWorldMatrix()`, §3.1): en

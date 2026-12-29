@@ -73,6 +73,7 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 
 - **`brace`** — una llave que abarca un tramo. El vano va en coordenadas de la figura y la
   profundidad en puntos, así que los ganchos no se deforman al cambiar la escala.
+- **`min(a, b, …)` y `max(a, b, …)`.**
 - **Escapes en el texto**: `\{`, `\}`, `\$`, `\\` y `\/` dan el carácter tal cual. Hacían
   falta para unidades como `m/s`, que se escribe `m\/s`: sin el escape, `/s` cambia la fuente.
 - **`smooth(&nodos)`** suaviza un trayecto que ya tienes y deja guardar la curva o combinarla

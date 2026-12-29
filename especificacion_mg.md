@@ -661,7 +661,7 @@ text("x = " + (3*2.5)) { 1 5 }                           % "x = 7.5"
 
 (Para un número con un número de decimales fijo dentro de una serie, `numbers` con `prefix`/`suffix` (§13.2) sigue siendo la vía; `+` da el formato mínimo por default.)
 
-**Funciones y constante:** `sin(x)`, `cos(x)`, `tan(x)`, `sqrt(x)`, `abs(x)`, `atan2(y, x)`, `mod(a, b)`, `exp(x)`, `ln(x)`, `len(lista)`, `str(x[, decimals])`, y `pi`. El conjunto se mantiene deliberadamente pequeño; se ampliará (redondeo, `min`/`max`…) **solo cuando el corpus lo exija** —para no cargar el lenguaje con funciones especulativas.
+**Funciones y constante:** `sin(x)`, `cos(x)`, `tan(x)`, `sqrt(x)`, `abs(x)`, `min(a, b, …)`, `max(a, b, …)`, `atan2(y, x)`, `mod(a, b)`, `exp(x)`, `ln(x)`, `len(lista)`, `str(x[, decimals])`, y `pi`. El conjunto se mantiene deliberadamente pequeño; se ampliará (redondeo, `min`/`max`…) **solo cuando el corpus lo exija** —para no cargar el lenguaje con funciones especulativas.
 
 `exp`/`ln` entraron por esa vía (2026-07-18), con un caso concreto detrás: un potencial de Morse, `D(1-exp(-a(r-re)))²`, no es escribible sin ellas —por eso la curva de `fig16-9.mg` está digitalizada, no por preferencia— y con ellas sus puntos de retorno salen en **forma cerrada**, `re - ln(1 ∓ sqrt(E/D))/a`, en vez de medirse sobre la curva ya dibujada. Ver `examples/franck_condon.mg`. `ln` de argumento no positivo es un error **fatal** (`evalError`), no un `-inf` que se propaga: en la práctica delata un modelo mal parametrizado —dar `D`, `we` y `xe` como independientes cuando la relación de Morse `D = we/(4·xe)` las liga— antes de que produzca una figura sutilmente incorrecta.
 

@@ -104,8 +104,7 @@ Las tres primeras son las caras.
     ```octave
     display_size 12 6
     world_window 0 10 0 5
-    escala = 12/10                          % cm por unidad de mundo, en x
-    if 6/5 < escala { escala = 6/5 }        % y en y: manda la menor
+    escala = min(12/10, 6/5)                % cm por unidad de mundo: manda la menor
     retiro = 5/72*2.54 / escala
     rectangle { 6 1  9 4 }
     polyline(marker_end="circle", marker_size=5) { 1 2.5  6-retiro 2.5 }
@@ -223,7 +222,7 @@ foreshorten=)` · `plane3d(at=, u=, v=)` · función `xyz(x, y, z)`
 **Gráficas** · `plot` `xaxis` `yaxis` `axis` `rule` `legend`/`entry` `table`/`row` `grid`
 `numbers` `ticks`
 
-**Funciones** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `exp` `ln` `mod`
+**Funciones** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `min` `max` `exp` `ln` `mod`
 `deg` `rad` `len` `str` `gray` `xyz`
 · constantes `pi` `true` `false`
 --- FIN DE REFERENCIA RÁPIDA MG ---
