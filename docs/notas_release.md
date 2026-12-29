@@ -76,7 +76,7 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - **El texto de un PDF se copia y se busca completo**: se perdían las letras de las fórmulas.
 - **Un trayecto con nombre vale dentro de las llaves**: `polyline { 0 0  &p  5 5 }`, y también
   `place(S) { &p }`. Pone sus puntos tal cual, sin soldarlos. También una operación: `{ &a  reverse(&b) }`.
-- **`rotate`, `scale`, `translate` y `shear` sobre un trayecto**: `path q = rotate(&p, 30)`.
+- **`rotate`, `scale`, `translate` y `shear` sobre un trayecto o un punto**: `path q = rotate(&p, 30)`, `C = rotate((2.7, 0), 40)`.
 - **Los exponentes bajan a la altura de TeX.** Estaban demasiado altos: casi tocaban la raya de una fracción. Al
   recompilar una figura con exponentes, estos se mueven; el ancho del texto no cambia.
 - **`legend(fill="white")`**: un fondo para que la malla no cruce la leyenda.

@@ -5668,3 +5668,10 @@ Al poner `$\frac{m v^2}{r}$` junto a la misma fórmula compuesta por TeX, el 2 n
 denominador casi tocaba la raya. `kSupShift` valía 0.56 em; TeX usa 0.413 en display, 0.363 en texto y 0.289 bajo
 una raya. Queda 0.363 para todos. El subíndice (0.14, contra 0.15) no se toca. Se mueven ocho figuras del corpus,
 solo en vertical. Ninguna compuerta podía verlo: las tres salidas coincidían entre sí.
+
+## 2026-12-29 (undecies) — `rotate` y compañía, también sobre un punto
+
+En el triángulo que compara cuatro lenguajes, nuestra peor línea era `C = (2.7*cos(rad(40)), 2.7*sin(rad(40)))`; los otros
+tienen `dir(40)`. En vez de una función nueva, las cuatro transformaciones aceptan un punto y dan un punto:
+`C = rotate((2.7, 0), 40)`. La cuenta es la misma que la del trayecto (`transform_points`). Si es un trayecto o un punto
+lo decide el primer argumento, por dentro: `rotate(point_at(&p, 0.5), 30)` es un punto.

@@ -1724,19 +1724,8 @@ struct PathTransform : PathExpr {
   Path evalPath(Scope &s) const override {
     const double a = args[0]->eval(s).numero();
     const double b = args.size() > 1 ? args[1]->eval(s).numero() : a;
-    Matrix m;
-    switch (mop) {
-      case OPMTL: m.translate(a, b); break;
-      case OPMRT: m.rotate(a); break;
-      case OPMSC: m.scale(a, b); break;
-      case OPMSH: m.shear(a, b); break;
-    }
     Path p = arg->evalPath(s);
-    for (point &q : p) {
-      const double ref = std::fabs(q.x) + std::fabs(q.y);
-      m.transform(q.x, q.y);
-      if (mop == OPMRT) { q.x = snap_zero(q.x, ref); q.y = snap_zero(q.y, ref); }
-    }
+    transform_points(mop, a, b, p);
     return p;
   }
   bool isBezier(Scope &s) const override { return arg->isBezier(s); }
@@ -4465,19 +4454,17 @@ static void parseSineArgs(Lexer &, std::map<std::string, ExprPtr> &,
 // ¿El punto actual empieza un PathExpr (§9)? Una referencia `&nombre` o una op de
 // path (`transpose`/`flip_x`/`flip_y`/`concat`). Sirve para bifurcar polyline/fit
 // entre su forma clásica y la de álgebra de paths.
-static bool startsPathExpr(const Lexer &lx) {
-  int tt = lx.peek().type;
+static bool startsPathExpr(const Lexer &lx, int k = 0) {
+  int tt = lx.peek(k).type;
   if (tt == T_AMP) return true;
-  if (tt == T_IDENTIFIER && lx.peek(1).type != T_ASSIGN) {  // `sine=` sería arg nombrado
-    const std::string &n = lx.peek().str;
+  if (tt == T_IDENTIFIER && lx.peek(k+1).type != T_ASSIGN) {  // `sine=` sería arg nombrado
+    const std::string &n = lx.peek(k).str;
     if (n == "transpose" || n == "flip_x" || n == "flip_y" || n == "reverse" ||
         n == "concat" || n == "sine" || n == "smooth" || n == "sample") return true;
-    // `rotate(&p, 30)` es un trayecto; `rotate(30)`, el valor de transform=.
-    if (transformOp(n) >= 0 && lx.peek(1).type == T_LPAREN) {
-      const Tok &a = lx.peek(2);
-      return a.type == T_AMP || a.type == T_LBRACE ||
-             (a.type == T_IDENTIFIER && (lx.peek(3).type == T_LPAREN || lx.peek(3).type == T_LBRACE));
-    }
+    // `rotate(&p, 30)` es un trayecto; `rotate(A, 30)`, un punto; `rotate(30)`, el valor de
+    // transform=. Lo decide lo que lleva dentro.
+    if (transformOp(n) >= 0 && lx.peek(k+1).type == T_LPAREN)
+      return lx.peek(k+2).type == T_LBRACE || startsPathExpr(lx, k+2);
   }
   return false;
 }
@@ -5288,7 +5275,7 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       const int linea = t.line, col = t.col;
       auto mal = [&]() {
         std::fprintf(stderr, "Error de sintaxis en %s: %s de un trayecto lleva primero el trayecto y "
-                     "luego sus valores: %s\n", lugar(linea, col).c_str(), n.c_str(), forma);
+                     "luego sus valores: %s; un punto va sin `path`, B = %s(A, …)\n", lugar(linea, col).c_str(), n.c_str(), forma, n.c_str());
         std::exit(1);
       };
       lx.next();

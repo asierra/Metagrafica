@@ -862,6 +862,16 @@ path onda = concat(&lobulo, scale(&lobulo, 1, -0.7), scale(&lobulo, 1, 0.5))
 bezier(&onda)
 ```
 
+Las cuatro aceptan también **un punto**, y entonces dan un punto. Es la forma corta de colocar algo a cierta distancia y
+ángulo, sin `cos` ni `sin`:
+
+```octave
+B = (3, 0)
+C = rotate((2.7, 0), 40)              % a 2.7 del origen, a 40°
+D = translate(rotate((1, 0), 60), 3, 0)   % a 1 de B, a 60°
+polyline(closed=true) { 0 0  B C }
+```
+
 Las operaciones también valen dentro de las llaves. Así se rellena la banda entre dos trayectos:
 
 ```octave

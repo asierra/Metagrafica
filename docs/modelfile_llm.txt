@@ -141,7 +141,7 @@ Las tres primeras son las caras.
     ```
 
     Para girar, escalar, trasladar o inclinar una pieza: `rotate(&p, 30)`, `scale(&p, 2, 1)`,
-    `translate(&p, 1, 0)`, `shear(&p, 0.4, 0)`. Una curva de `sine` o `smooth` entra en las llaves
+    `translate(&p, 1, 0)`, `shear(&p, 0.4, 0)`. Con un punto dan un punto: `C = rotate((2.7, 0), 40)`. Una curva de `sine` o `smooth` entra en las llaves
     de `polygon` como `sample(&c, 60, curve=true)`.
 
 14. **Una curva calculada se arma en un `path`, y se dibuja después.** Un `for` dentro de las

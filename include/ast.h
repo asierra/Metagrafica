@@ -364,6 +364,23 @@ struct ArrayExpr : Expr {        // [ a, b, c ]
   }
 };
 
+// rotate/scale/translate/shear como operación sobre puntos, respecto al origen. La usan el
+// trayecto (PathTransform) y el punto suelto (CallExpr).
+inline void transform_points(int op, double a, double b, Path &p) {
+  Matrix m;
+  switch (op) {
+    case OPMTL: m.translate(a, b); break;
+    case OPMRT: m.rotate(a); break;
+    case OPMSC: m.scale(a, b); break;
+    case OPMSH: m.shear(a, b); break;
+  }
+  for (point &q : p) {
+    const double ref = std::fabs(q.x) + std::fabs(q.y);
+    m.transform(q.x, q.y);
+    if (op == OPMRT) { q.x = snap_zero(q.x, ref); q.y = snap_zero(q.y, ref); }
+  }
+}
+
 struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)…
   std::string fn;
   std::vector<ExprPtr> args;
@@ -442,6 +459,24 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
       Value v; v.type = Value::LIST;
       v.items.push_back(Value(X));
       v.items.push_back(Value(Y));
+      return v;
+    }
+    // rotate(A, 30), translate(A, 1, 0)…: con un punto dan un punto. Con un trayecto ni
+    // llegan aquí: son un PathExpr.
+    const int op = fn == "rotate" ? OPMRT : fn == "scale" ? OPMSC
+                 : fn == "translate" ? OPMTL : fn == "shear" ? OPMSH : -1;
+    if (op >= 0) {
+      const char *forma = op == OPMRT ? "rotate(A, 30)" : op == OPMSC ? "scale(A, 2) o scale(A, 2, 1)"
+                        : op == OPMTL ? "translate(A, 1, 0)" : "shear(A, 0.4, 0)";
+      const bool bien = op == OPMRT ? need(2) : op == OPMSC ? need(2) || need(3) : need(3);
+      if (!bien || a[0].type != Value::LIST || a[0].items.size() != 2)
+        return evalError("la transformación lleva primero un punto o un &trayecto y luego sus valores: ", forma);
+      Path p{point(a[0].items[0].numero(), a[0].items[1].numero())};
+      const double u = a[1].numero();
+      transform_points(op, u, need(3) ? a[2].numero() : u, p);
+      Value v; v.type = Value::LIST;
+      v.items.push_back(Value(p[0].x));
+      v.items.push_back(Value(p[0].y));
       return v;
     }
     if (fn == "len"   && need(1) && a[0].type != Value::LIST)

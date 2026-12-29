@@ -849,6 +849,16 @@ path wave = concat(&lobe, scale(&lobe, 1, -0.7), scale(&lobe, 1, 0.5))
 bezier(&wave)
 ```
 
+All four also take **a point**, and then they return a point. It is the short way to place something at a given
+distance and angle, without `cos` or `sin`:
+
+```octave
+B = (3, 0)
+C = rotate((2.7, 0), 40)              % 2.7 from the origin, at 40°
+D = translate(rotate((1, 0), 60), 3, 0)   % 1 from B, at 60°
+polyline(closed=true) { 0 0  B C }
+```
+
 Operations work inside the braces too. This fills the band between two paths:
 
 ```octave
@@ -1511,4 +1521,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 6a25bbd231ae36dacf33b02d61df9a7f598776e3 -->
+<!-- translated-from: referencia.md @ ad7ad9618df3f8a1bac17265911a1304595c0745 -->
