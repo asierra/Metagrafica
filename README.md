@@ -38,7 +38,7 @@ plot(x=(0,10), y=(0,100), box=(0,0, 9,4.5), grid=true) {
         4.2 30.0
         6.75 60.2
     }
-    legend(at="top-left", margin=10, sample_width=20, gap=5, font_size=8) {
+    legend(at="top-left", fill="white", margin=10, sample_width=20, gap=5, font_size=8) {
         entry("Theoretical") { polyline { 0 0.5  1 0.5 } }
         entry("Experimental") { marker(3, shape="cross", color="black") { 0.5 0.5 } }
     }

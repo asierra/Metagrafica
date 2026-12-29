@@ -619,6 +619,24 @@ double TextBlock::leadBetween(GraphicsItem *arriba, GraphicsItem *abajo) const {
   return std::max(leading, desc + asc + kHolgura);
 }
 
+double TextBlock::width(FontFace ambient) {
+  double w = 0;
+  for (auto &l : lines) w = std::max(w, Fraction::childWidth(l.get(), ambient));
+  return w;
+}
+
+void TextBackdrop::draw(Display &g) {
+  double w = 0;
+  for (GraphicsItem *t : textos) w = std::max(w, Fraction::childWidth(t, g.getFontFace()));
+  Rectangle caja;
+  Path p;
+  p.push_back(point(xm - dir * aire, y0));
+  p.push_back(point(xt + dir * (w * g.getFontSize() * ptx + aire), y1));
+  if (dir < 0) std::swap(p[0].x, p[1].x);
+  caja.setPath(p);
+  caja.draw(g);
+}
+
 void TextBlock::draw(Display &g) {
   if (lines.empty()) return;
 
@@ -802,7 +820,8 @@ double Fraction::childWidth(GraphicsItem *g, FontFace ambient) {
     ts.font_face = resolve_face(ts.font_face, ambient);
     return text_width(ts, t->getText());
   }
-  return 0;   // TextBlock u otros: fuera del spike
+  if (g->getType() == GI_TEXTBLOCK) return static_cast<TextBlock *>(g)->width(ambient);
+  return 0;
 }
 
 // Ancho em de la fracción = el del hijo más ancho, EN scriptstyle (num/den se dibujan a

@@ -5647,3 +5647,10 @@ el aviso de poppler que llevaba meses sin investigar.
 un signo fuera de Latin-1), sin tocar libharu. Cambian 22 PDF del corpus y ninguno se mueve un píxel. Nada lo
 vigilaba: todas las compuertas miran el dibujo. Ahora `tools/simbolos.py` comprueba la tabla de cada letra y cada
 símbolo y, si hay `pdftotext`, copia de verdad; sin el arreglo da 166 fallos.
+
+## 2026-12-29 (octies) — Fondo para la leyenda
+
+En `quickstart`, la portada del proyecto, una línea de la malla cruzaba la leyenda. `legend` se había quedado sin marco
+porque el ancho de sus rótulos no se conoce al compilar. Hoy el motor mide el texto al dibujar, así que
+`legend(fill=)` es una pieza suya (`TextBackdrop`) que toma ahí el ancho del rótulo más largo. Sin `fill=` nada
+cambia: el único golden que se mueve es `quickstart`, que ahora lo usa.

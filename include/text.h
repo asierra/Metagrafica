@@ -254,6 +254,7 @@ public:
   void addLine(std::unique_ptr<GraphicsItem> l) { lines.push_back(std::move(l)); }
   size_t length() const { return lines.size(); }
   void setLeading(double f) { leading = f; }
+  double width(FontFace ambient);          ///< em, el renglón más ancho
 
 private:
   double leadBetween(GraphicsItem *arriba, GraphicsItem *abajo) const;
@@ -341,5 +342,29 @@ private:
   std::list<TextLine*> textlines;
 };
 */
+
+/**
+   Fondo opaco detrás de unos rótulos, tan ancho como el más ancho. Es una pieza del motor
+   porque ese ancho solo se conoce al dibujar: depende de la fuente vigente. Los textos son de
+   quien los dibuja después, en la misma lista.
+*/
+class TextBackdrop : public GraphicsItem {
+public:
+  TextBackdrop() : GraphicsItem(GI_TEXTBACKDROP) { }
+
+  void draw(Display &) override;
+
+  void addText(GraphicsItem *t) { textos.push_back(t); }
+  // Desde la muestra hasta el final del texto, más un margen `aire` por lado; el texto crece hacia la derecha (dir = 1) o la
+  // izquierda (-1). `ptx` es lo que mide un punto en x de usuario.
+  void setBox(double x_muestra, double x_texto, double y0_, double y1_, int dir_, double aire_, double ptx_) {
+    xm = x_muestra; xt = x_texto; y0 = y0_; y1 = y1_; dir = dir_; aire = aire_; ptx = ptx_;
+  }
+
+private:
+  std::vector<GraphicsItem *> textos;      // no-propietarios
+  double xm = 0, xt = 0, y0 = 0, y1 = 0, aire = 0, ptx = 1;
+  int dir = 1;
+};
 
 #endif

@@ -1082,8 +1082,8 @@ plot(x=(1,1000), y=(0,10), xscale="log") {
 > Para marcar datos usa `dot`, que es físico y por eso se comporta igual en las dos rutas.
 
 **`legend`** — `at=` combina `"top"`/`"center"`/`"bottom"` con `"-left"`/`"-right"`; más
-`margin`, `sample_width`, `sample_height`, `gap`, `row_gap`, `font_size` (todos en pt). Con
-bloque, cada entrada declara su muestra; **sin bloque**, las entradas las ponen los `rule`
+`margin`, `sample_width`, `sample_height`, `gap`, `row_gap`, `font_size` (todos en pt). `fill="white"` le pone un
+fondo que tapa la malla y las curvas; se ajusta solo al rótulo más largo. Con bloque, cada entrada declara su muestra; **sin bloque**, las entradas las ponen los `rule`
 con `label_at="legend"`:
 
 ```octave

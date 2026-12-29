@@ -1065,7 +1065,8 @@ plot(x=(1,1000), y=(0,10), xscale="log") {
 > on both routes.
 
 **`legend`** — `at=` combines `"top"`/`"center"`/`"bottom"` with `"-left"`/`"-right"`; plus `margin`,
-`sample_width`, `sample_height`, `gap`, `row_gap`, `font_size` (all in pt). With a block, each entry
+`sample_width`, `sample_height`, `gap`, `row_gap`, `font_size` (all in pt). `fill="white"` gives it a background
+that covers the grid and the curves, sized to the longest label. With a block, each entry
 declares its sample; **without a block**, the entries are set by the `rule`s with `label_at="legend"`:
 
 ```octave
@@ -1510,4 +1511,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ e46dc6f2467fbf4dcec8d745e9a057e8bc4c82a4 -->
+<!-- translated-from: referencia.md @ 6a25bbd231ae36dacf33b02d61df9a7f598776e3 -->

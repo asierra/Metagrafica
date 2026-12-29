@@ -918,6 +918,7 @@ static const char *const kRuleArgs[]   = {
 };
 static const char *const kLegendArgs[] = {
   "at", "margin", "sample_width", "sample_height", "gap", "row_gap", "font_size",
+  "fill",
 };
 static const char *const kTableArgs[]  = {
   "at", "col_widths", "row_height", "decimals", "align", "border", "fill",
@@ -3746,6 +3747,25 @@ struct LegendStmt : Stmt {
     { auto a = std::make_unique<Attribute>(); a->set(AT_THEIGHT, (int)fontSize); out.push_back(std::move(a)); }
     if (alignCode != 0) g_flags.using_textalign = true;   // prólogo /cshow de EPS (align=right)
 
+    // fill=: un fondo que tapa la malla y la curva. Va antes que todo, y mide los rótulos,
+    // que se le apuntan abajo al crearlos.
+    TextBackdrop *fondo = nullptr;
+    if (named.count("fill")) {
+      Value fv = named.at("fill")->eval(s);
+      if (fv.type != Value::STRING || fv.str != "none") {
+        const double aire = std::min(3.0, margin);        // pt; sin pisar los ejes
+        out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
+        { auto a = std::make_unique<Attribute>(); a->set(AT_FCOLOR, colorFromValue(fv)); out.push_back(std::move(a)); }
+        out.push_back(std::make_unique<GraphicsState>(GS_FILL));
+        auto f = std::make_unique<TextBackdrop>();
+        fondo = f.get();
+        fondo->setBox(right ? sampleRight : sampleLeft, textX, topEdgeY - n * rowH, topEdgeY,
+                      right ? -1 : 1, ptX(aire), ptX(1.0));
+        out.push_back(std::move(f));
+        out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
+      }
+    }
+
     Box unit{0, 0, 1, 1};
     // Las automáticas van primero, luego las explícitas; dentro de cada grupo, en
     // orden de escritura. Ambas comparten renglonado y emisión de texto: la única
@@ -3789,7 +3809,9 @@ struct LegendStmt : Stmt {
       // Texto de la entrada (hereda align/valign/font_size del push de arriba).
       auto gs = std::make_unique<GraphicsState>(); gs->setPosition(point(textX, cy));
       out.push_back(std::move(gs));
-      out.push_back(parse_text(str, FN_NOFACE, g_flags.using_reencode, g_flags.using_fontcmmi));
+      auto rotulo = parse_text(str, FN_NOFACE, g_flags.using_reencode, g_flags.using_fontcmmi);
+      if (fondo) fondo->addText(rotulo.get());
+      out.push_back(std::move(rotulo));
     }
     out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
   }
@@ -3802,8 +3824,8 @@ struct LegendStmt : Stmt {
 // table (§13.10): rejilla de celdas de texto con anchos DECLARADOS.
 //
 // No es una leyenda: una leyenda lista muestras gráficas con su nombre, y su ancho
-// es incognoscible en parse-time (la muestra es un bloque arbitrario) — por eso
-// `legend` se quedó sin marco. Una tabla declara `col_widths=`, así que su caja mide
+// no se conoce hasta dibujar (`legend(fill=)` lo mide entonces, con TextBackdrop).
+// Una tabla declara `col_widths=`, así que su caja mide
 // sum(anchos) × (filas·alto) y bordes, fondos y centrado son aritmética conocida.
 // Esa es la inversión que hace viable el constructo: tener que dar los anchos es
 // justo lo que compra el marco.

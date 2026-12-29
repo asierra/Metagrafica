@@ -58,6 +58,7 @@
 <text x="24.453940" y="-87.898873" transform="scale(1, -1)" text-anchor="start" fill="#000000" font-size="6.300000"><tspan font-family="'MGMath', 'Latin Modern Math', 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">2</tspan></text>
 </g>
 </g>
+<path d="M 46.2489 89.0139 L 120.353 89.0139 L 120.353 117.014 L 46.2489 117.014 Z " fill="#FFFFFF" stroke="none" />
 <path d="M 54.2489 110.014 L 64.2489 110.014 " fill="none" stroke-width="1" stroke="#000000" />
 <text x="74.248940" y="-107.613931" transform="scale(1, -1)" text-anchor="start" fill="#000000" font-size="8.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">Theoretical</tspan></text>
 <polyline points="56.2489,96.0139 62.2489,96.0139 " fill="none" stroke="#000000" stroke-width="1.000000" />

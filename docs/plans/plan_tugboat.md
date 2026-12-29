@@ -109,7 +109,7 @@ la primera sesión); Hancock, *Ideas into Words* (aperturas).
 
 1. **`franck_condon`, dos versiones lado a lado.** El argumento central. Del código, solo los
    cinco parámetros y las cuatro líneas de los puntos de retorno; el archivo tiene 254 líneas.
-2. **`quickstart`**, con su código completo.
+2. **`quickstart`**, con su código completo. Hecha; ahí la parábola se calcula con un `for`.
 3. **`fractal_tree`**, con el listado de 1991. El impreso es un escaneo dañado: hay que
    llamarlo **reconstrucción**, no transcripción.
 4. **Una de tipografía:** `gravitacion_orbita` (usa `\frac`) o `reflectancia_vegetacion` (usa
@@ -271,7 +271,8 @@ La manda Alejandro. Las fechas de la carta salen del cuaderno de 1987 (ver «Por
 ## El triángulo en los cuatro lenguajes
 
 Compilados y comparados a la vista el 2026-12-29: los cuatro dan el mismo dibujo. MetaPost 2.10,
-Asymptote 3.02, TikZ 3.1 y MetaGráfica 3.2 en desarrollo.
+Asymptote 3.02, TikZ 3.1 y MetaGráfica 3.2 en desarrollo. Los fuentes y sus PDF están con las demás figuras, en
+`~/Dropbox/metagrafica/tugboat/figs/` (`make.sh comparar`); ninguna línea pasa de 47 caracteres, lo que cabe en una columna.
 
 Lo que enseña: los otros **calculan** el cruce de dos medianas; MetaGráfica no puede, y el autor escribe que el
 baricentro está a 2/3 de la mediana. Es el precio de la §5 y el argumento de la §1, en una línea. En lo demás
@@ -280,7 +281,8 @@ también se ve que `point_at` hace el papel de `.5[z0,z1]`.
 MetaPost:
 
 ```text
-outputtemplate := "t-mp.mps"; prologues := 3;
+outputtemplate := "triangle-mp.mps";
+prologues := 3;
 beginfig(1);
 pickup pencircle scaled 1bp;
 path p[];
@@ -332,8 +334,10 @@ TikZ:
   \coordinate (m1) at ($(z0)!.5!(z1)$);
   \coordinate (m2) at ($(z1)!.5!(z2)$);
   \coordinate (m3) at ($(z2)!.5!(z0)$);
-  \draw[blue] (m1) -- (z2) (m2) -- (z0) (m3) -- (z1);
-  \fill (intersection of m1--z2 and m2--z0) circle (1.5bp);
+  \draw[blue] (m1) -- (z2) (m2) -- (z0)
+    (m3) -- (z1);
+  \fill (intersection of m1--z2 and m2--z0)
+    circle (1.5bp);
   \draw (z0) -- (z1) -- (z2) -- cycle;
 \end{tikzpicture}
 \end{document}
@@ -351,12 +355,12 @@ C = (2.7*cos(rad(40)), 2.7*sin(rad(40)))
 path ab = { A B }
 path bc = { B C }
 path ca = { C A }
-path mediana = { C point_at(&ab, 0.5) }
+path median = { C point_at(&ab, 0.5) }
 color "blue"
-polyline(&mediana)
+polyline(&median)
 polyline { A point_at(&bc, 0.5) }
 polyline { B point_at(&ca, 0.5) }
 color "black"
-dot(1.5) { point_at(&mediana, 2/3) }
+dot(1.5) { point_at(&median, 2/3) }
 polyline(closed=true) { A B C }
 ```
