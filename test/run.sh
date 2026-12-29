@@ -725,7 +725,7 @@ else
 fi
 
 # --- Humo de la línea de órdenes ---------------------------------------------
-# Va aquí y no en test/errors/ porque allí nadie exige un stderr VACÍO. Una
+# Va aquí y no en test/errors/ porque allí nadie exige un stderr VACÍO. Primera
 # afirmación: compilar bien no dice NADA por stderr en ninguno de los tres
 # backends.
 if [ -x "$MG" ]; then
@@ -737,6 +737,25 @@ if [ -x "$MG" ]; then
             humofail_count=$((humofail_count + 1))
         fi
     done
+    # Lo primero que teclea alguien nuevo: la ayuda, la versión y una salida sin extensión.
+    for op in -h --help; do
+        if ! "$MG" $op 2>"$cli_dir/err" | grep -q 'mg ' || [ -s "$cli_dir/err" ]; then
+            echo "HUMOFAIL mg $op: debe dar la ayuda por stdout y nada por stderr"
+            humofail_count=$((humofail_count + 1))
+        fi
+    done
+    version="$(sed -n 's/^#define MG_VERSION *"\(.*\)".*/\1/p' "$ROOT/include/version.h")"
+    for op in -v --version; do
+        if [ "$("$MG" $op 2>&1)" != "MetaGráfica $version" ]; then
+            echo "HUMOFAIL mg $op: debe decir «MetaGráfica $version»; dijo: $("$MG" $op 2>&1 | head -1)"
+            humofail_count=$((humofail_count + 1))
+        fi
+    done
+    if ! "$MG" "$cli_dir/f.mg" "$cli_dir/salida" >/dev/null 2>&1 \
+       || [ "$(head -c 5 "$cli_dir/salida.pdf" 2>/dev/null)" != "%PDF-" ]; then
+        echo "HUMOFAIL mg f.mg salida: sin extensión debe escribir salida.pdf"
+        humofail_count=$((humofail_count + 1))
+    fi
     rm -rf "$cli_dir"
 fi
 

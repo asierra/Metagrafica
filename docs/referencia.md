@@ -1301,6 +1301,8 @@ más lejana depende de la cámara, y no hay z-buffer que lo decida.
 
 ## 14. Cómo falla el compilador
 
+<!-- mg-mensaje: Error de evaluación en | variable no definida: | , llamada desde | ln: argumento no positivo -->
+
 MG **aborta** en vez de producir una figura a medias: un error de evaluación, un `include`
 que no resuelve, un conteo impar de coordenadas, un argumento que la primitiva no usa
 (`dot(r=2)`: el radio de `dot` es `size=`) o un valor que no está en su lista
@@ -1350,6 +1352,8 @@ polygon { 2 2   3 2        % a medio escribir: sin cerrar la llave, y sobra una 
 ---
 
 ## 15. Errores comunes
+
+<!-- mg-mensaje: la figura sale EN BLANCO | la figura sale VACÍA | solo puede ocupar el 11.1% del ancho del lienzo | variable no definida | este '{' abre un bloque de ámbito -->
 
 Los tropiezos que se repiten, con el síntoma primero — porque cuando ocurren no se sabe
 todavía cuál es la causa. Los tres primeros son, con diferencia, los más frecuentes.

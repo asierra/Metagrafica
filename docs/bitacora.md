@@ -5603,3 +5603,10 @@ La referencia convertía de pt a mundo dividiendo entre la escala de x, y la que
 Medido: con ventana de 8 × 4 y lienzo de 8 × 2 cm, un retiro de 5 pt quedaba en 2.5, sin aviso. La forma correcta
 pedía un `if`, así que entran `min` y `max`, de dos argumentos o más. Una función `pt(5)` sería más cómoda, pero
 habría que decidir qué vale dentro de una `struct`, de un `plot` o bajo `scale`: espera una figura que la pida.
+
+## 2026-12-29 (quáter) — Los mensajes que cita la referencia, y la línea de órdenes
+
+`citas.py` comprueba ahora también los mensajes del compilador que citan §14 y §15: el documento los declara con
+`<!-- mg-mensaje: … -->` y alguna prueba de `test/errors/` tiene que afirmarlos. Cuenta en `citafail`. Al escribirla
+aparecieron dos huecos: ninguna prueba exigía «la figura sale VACÍA», y la referencia inglesa citaba
+`ln: non-positive argument`, que `mg` nunca dice. `humofail` comprueba `-h`, `-v` y la salida sin extensión.

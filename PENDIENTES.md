@@ -69,11 +69,8 @@ Cosméticos, sin prisa:
 
 ## 🧪 Pruebas
 
-- [ ] **Compuerta para los mensajes que cita la referencia** (§14 y §15): cada mensaje citado debe
-  aparecer en algún `% EXPECT*:` de `test/errors/`. Barata.
 - [ ] **El detector de «línea rellena» de la Capa 3 depende del orden de los atributos del SVG.** Si
   `SVGDisplay` los reordena, deja de cazar sin avisar.
-- [ ] **Nadie prueba `mg -h`, `mg -v` ni la salida sin extensión** (`mg fig.mg salida`), que recibe `.pdf`.
 - [ ] **Recortar `third_party/` no tiene compuerta.** Antes de quitar algo, comprobar que nadie lo llame.
 - [ ] **Experimento: ¿puede un modelo menor escribir una figura solo con la galería y la referencia?**
   Sujeto: `push_broom` (`richards_1-7`), con `bin/mg` para ejecutar y sin bitácora ni planes. Lo que

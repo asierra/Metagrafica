@@ -1274,6 +1274,8 @@ depends on the camera, and there is no z-buffer to decide it.
 
 ## 14. How the compiler fails
 
+<!-- mg-mensaje: Error de evaluación en | variable no definida: | , llamada desde | ln: argumento no positivo -->
+
 MG **aborts** rather than producing a half-figure: an evaluation error, an `include` that doesn't resolve,
 an odd count of coordinates, an argument the primitive doesn't use (`dot(r=2)`: the radius of `dot` is
 `size=`) or a value that isn't in its list (`align="centre"`, `yscale="lgo"`) end compilation with code 1. **Non-fatal warnings** do continue, and go to
@@ -1295,7 +1297,7 @@ Error de evaluación en lib/mine.mg:3:3: variable no definida: radius
 
 This is deliberate: **an inconsistent document should produce no output**. In a figure derived from
 formulas, a physics error usually shows up as a compilation error — getting a Morse well's depth wrong makes
-its turning point cease to exist, and what pops up is `ln: non-positive argument`.
+its turning point cease to exist, and what pops up is `ln: argumento no positivo` (non-positive argument).
 
 **Compile in parts.** `exit`, on a line at the **top level** of the file, stops reading there: what follows
 is ignored, including its syntax errors. It serves to raise a figure in stages without commenting out the
@@ -1320,6 +1322,8 @@ polygon { 2 2   3 2        % half-written: brace not closed, and one coord too m
 ---
 
 ## 15. Common mistakes
+
+<!-- mg-mensaje: la figura sale EN BLANCO | la figura sale VACÍA | solo puede ocupar el 11.1% del ancho del lienzo | variable no definida | este '{' abre un bloque de ámbito -->
 
 The stumbles that recur, symptom first — because when they happen you don't yet know the cause. The first
 three are, by far, the most frequent.
@@ -1403,7 +1407,7 @@ them. What you want is not an axis scale but **guide lines at the points**, draw
 generates the data. A regular grid and "lines where the points are" are different things — the same
 distinction as between `grid=` and `rule`. See `examples/tiro_parabolico.mg`.
 
-**"This `{` opens a scope block and its contents are statements, but it starts with a number".**
+**"This `{` opens a scope block and its contents are statements, but it starts with a number"** (`este '{' abre un bloque de ámbito…`)**.**
 The coordinate block must start on the **same line** where the head of the primitive ended — the
 `)` of the arguments, or the name if there are none:
 
@@ -1475,4 +1479,4 @@ generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 6f71ceadaa32c523eb31d65ea4ac5049d6326b73 -->
+<!-- translated-from: referencia.md @ b92690e9cbace9547fce5b1bbe4e97f9c871b55a -->

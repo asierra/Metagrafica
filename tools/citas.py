@@ -51,6 +51,18 @@ cita y no tolera la cuarta:
                                       cita E, s, rm y rp, y omite el Es de en medio)
   · cambiar lo que el archivo dice ✗ — que es lo único que hay que cazar.
 
+LOS MENSAJES DEL COMPILADOR
+---------------------------
+Es la misma promesa: quien busca en la referencia el mensaje que le salió tiene que
+encontrarlo, y si alguien lo redacta de otra forma en el compilador, la cita se queda sin
+dueño. El documento declara cuáles cita, separados por `|`:
+
+    <!-- mg-mensaje: la figura sale EN BLANCO | la figura sale VACÍA -->
+
+De cada uno se exige que siga en la prosa del documento y que algún `% EXPECT:` o
+`% EXPECT_WARN:` de `test/errors/` lo afirme; que el compilador lo diga de verdad ya lo
+comprueba esa compuerta. `EXPECT_NO_WARN` no cuenta: afirma que NO sale.
+
 Solo biblioteca estándar, como `arcparity.py` y `docblocks.py`.
 """
 
@@ -59,6 +71,28 @@ import re
 import sys
 
 BLOQUE = re.compile(r"(?:<!--\s*mg-cita:\s*([^>]*?)\s*-->\s*\n)?```octave\n(.*?)```", re.S)
+
+
+MENSAJE = re.compile(r"<!--\s*mg-mensaje:\s*(.*?)\s*-->", re.S)
+
+
+def prosa(texto):
+    """Texto plano para comparar mensajes: sin marcas, comillas, saltos ni mayúsculas."""
+    return " ".join(re.sub(r"[*`'\"«»>]", "", texto).split()).lower()
+
+
+def revisa_mensajes(nombre, texto, afirmados):
+    """Devuelve (cuántos mensajes declara el documento, lista de fallos)."""
+    declarados = [m.strip() for grupo in MENSAJE.findall(texto) for m in grupo.split("|")]
+    cuerpo = prosa(MENSAJE.sub("", texto))
+    fallos = []
+    for m in declarados:
+        if prosa(m) not in cuerpo:
+            fallos.append(f"{nombre}: declara el mensaje «{m}», pero el texto ya no lo cita")
+        if not any(prosa(m) in a for a in afirmados):
+            fallos.append(f"{nombre}: cita el mensaje «{m}», y ningún EXPECT de test/errors/ "
+                          f"lo afirma: o cambió en el compilador, o le falta su prueba")
+    return len(declarados), fallos
 
 
 def sin_comentario(linea):
@@ -106,13 +140,21 @@ def main(argv):
     arbol = {p: p.read_text(encoding="utf-8")
              for d in ("examples", "lib") for p in (raiz / d).glob("*.mg")}
 
-    fallos, avisos, revisados = [], [], 0
+    afirmados = [prosa(m) for p in (raiz / "test" / "errors").glob("*.mg")
+                 for m in re.findall(r"^% EXPECT(?:_WARN)?:(.*)$",
+                                     p.read_text(encoding="utf-8"), re.M)]
+
+    fallos, avisos, revisados, mensajes = [], [], 0, 0
     for nombre in docs:
         ruta = raiz / nombre
         if not ruta.exists():
             fallos.append(f"{nombre}: no existe")
             continue
-        for marcador, bloque in BLOQUE.findall(ruta.read_text(encoding="utf-8")):
+        texto_doc = ruta.read_text(encoding="utf-8")
+        n, malos = revisa_mensajes(nombre, texto_doc, afirmados)
+        mensajes += n
+        fallos += malos
+        for marcador, bloque in BLOQUE.findall(texto_doc):
             if not marcador:
                 # Sin marcador: solo se avisa si PARECE una cita. Un bloque de tres
                 # líneas triviales coincide con cualquier cosa, así que se exige algo
@@ -146,7 +188,7 @@ def main(argv):
         print(f)
     if fallos:
         return 1
-    print(f"citas: {revisados} bloque(s) al día en {len(docs)} documento(s)")
+    print(f"citas: {revisados} bloque(s) y {mensajes} mensaje(s) al día en {len(docs)} documento(s)")
     return 0
 
 
