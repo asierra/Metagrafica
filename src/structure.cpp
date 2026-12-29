@@ -166,8 +166,7 @@ void StructureArc::draw(Display &g) {
 
 MetaGrafica::MetaGrafica() : Structure() {
   maxDepth = 10;
-  dcmx = 0;
-  dcmy = 0;
+  dcmx = dcmy = kLadoOmision;   // nunca 0: `plot` y `text` dividen entre esto
   fontsize = 0;
 }
 

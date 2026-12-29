@@ -5675,3 +5675,21 @@ En el triángulo que compara cuatro lenguajes, nuestra peor línea era `C = (2.7
 tienen `dir(40)`. En vez de una función nueva, las cuatro transformaciones aceptan un punto y dan un punto:
 `C = rotate((2.7, 0), 40)`. La cuenta es la misma que la del trayecto (`transform_points`). Si es un trayecto o un punto
 lo decide el primer argumento, por dentro: `rotate(point_at(&p, 0.5), 30)` es un punto.
+
+## 2026-12-29 (duodecies) — Sin ventana, centímetros
+
+La ventana de omisión era el cuadrado de 0 a 1, y solo lo decía el manual. Nadie la quería: 13 figuras del corpus declaran
+una del tamaño del lienzo, para trabajar en centímetros, y repetir las medidas falla de dos maneras conocidas. Quien
+la olvidaba obtenía una figura en blanco (`lienzo_en_blanco.mg`, un caso real); y Alejandro, en el
+ejercicio de la calle del taller, puso medidas que no concordaban y creyó que el defecto era del programa.
+
+Ahora, si hay `display_size` y no `world_window`, la ventana es el lienzo en centímetros. Medido antes de decidir: de 37
+figuras y 186 pruebas, cambian `fig2-1` y `lienzo_en_blanco`, que ahora declaran `world_window 0 1 0 1`. Sin lienzo ni ventana
+(`rpstest`) sigue el cuadrado unitario. El encuadre automático se descartó: elegir el tamaño exacto es una ventaja.
+
+Lo simétrico, pregunta de Alejandro: con ventana y sin lienzo salía un cuadrado de 10 × 10 cm con bandas en blanco. Ahora el
+lienzo toma la proporción de la ventana, con el lado mayor de 10 cm. No se toma la ventana como centímetros: una de 0 a 100 eV
+daría un metro.
+
+De paso: un `plot` sin `display_size` escribía `nan` en la salida, callado, porque el documento guardaba 0 × 0 cm mientras el
+backend usaba 10 × 10. Ahora el documento también empieza en 10 × 10.

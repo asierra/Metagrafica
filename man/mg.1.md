@@ -80,11 +80,13 @@ its **path in braces**. Comments run from `%` to the end of the line.
 # THE CANVAS
 
 `display_size dx dy`
-:   Size of the figure **on paper**, in centimetres (default 10 10).
+:   Size of the figure **on paper**, in centimetres. Without it the
+    canvas takes the proportions of `world_window`, its longer side being 10 cm.
 
 `world_window xmin xmax ymin ymax`
-:   The coordinate range **you** want to work in (default 0 1 0 1). Everything you
-    draw is expressed in these units.
+:   The coordinate range **you** want to work in. Everything you
+    draw is expressed in these units. Without it you draw in centimetres, with the
+    origin at the bottom left corner (or in 0 1 0 1 if `display_size` is missing too).
 
 The world window is mapped onto the display area **without distortion**: one unit in
 *x* is as long as one unit in *y*, so circles stay round. If the two aspect ratios

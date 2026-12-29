@@ -8,6 +8,7 @@
 % Fig. 1.1 de «Introducción a la mecánica cuántica», L. de la Peña (FCE/UNAM).
 
 display_size 3 3
+world_window 0 1 0 1
 
 struct Fg1() {
     % figura radiante (hairline). Las dos flechas de los extremos son marcadores del

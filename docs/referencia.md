@@ -45,6 +45,20 @@ PostScript, y hace falta xmin < xmax y ymin < ymax: una ventana con ancho o alto
 invertida, es error. Invertirla no reflejaría el eje; giraría la figura entera. (Dentro de un
 `struct` es distinto: ahí invertir un eje de su ventana local sí lo refleja, y vale.)
 
+**Si no declaras `world_window`, dibujas en centímetros**, con el origen en la esquina inferior izquierda:
+
+```octave
+display_size 8 5
+circle(2) { 4 2.5 }            % radio de 2 cm, en el centro del lienzo
+```
+
+Declárala cuando te convengan otras unidades, u otro origen: radios terrestres, metros, el cero en el centro. Si
+repites en ella las medidas del lienzo, sobra; y si más tarde cambias una y no la otra, el dibujo se encoge
+o se corta.
+
+Al revés, **con `world_window` y sin `display_size`** el lienzo toma la proporción de la ventana, con el lado mayor de
+10 cm. Es cómodo para un boceto; para publicar, declara el tamaño que vas a necesitar.
+
 **Dos clases de cantidad, y no se mezclan:**
 
 | clase | unidad | qué es | ejemplos |

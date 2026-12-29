@@ -49,6 +49,20 @@ an inverted one, is an error. Inverting it would not mirror the axis; it would r
 figure. (Inside a `struct` it is different: there, inverting an axis of its local window does
 mirror it, and that is allowed.)
 
+**Without a `world_window`, you draw in centimetres**, with the origin at the bottom left corner:
+
+```octave
+display_size 8 5
+circle(2) { 4 2.5 }            % radius of 2 cm, at the centre of the canvas
+```
+
+Declare it when other units, or another origin, suit you: Earth radii, metres, zero at the centre. If it only
+repeats the size of the canvas it is redundant; and if you later change one and not the other, the drawing
+shrinks or gets cropped.
+
+The other way round, **with a `world_window` and no `display_size`** the canvas takes the proportions of the window,
+with its longer side at 10 cm. That is handy for a sketch; for publication, declare the size you need.
+
 **Two classes of quantity, and they don't mix:**
 
 | class | unit | what it is | examples |
@@ -1521,4 +1535,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ ad7ad9618df3f8a1bac17265911a1304595c0745 -->
+<!-- translated-from: referencia.md @ 7402424fe6401b0d351cb3336735a123be856fb6 -->

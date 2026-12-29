@@ -27,7 +27,8 @@ Las tres primeras son las caras.
    ```
 
    Si los dos ejes comparten unidad —un plano, una órbita, un mapa, una figura geométrica—
-   entonces sí, `world_window` directo y sin `plot`.
+   entonces sí, `world_window` directo y sin `plot`. Y si vas a trabajar en centímetros, omítela:
+   sin `world_window`, la unidad es el centímetro y el origen, la esquina inferior izquierda.
 
 2. **Un rótulo de varios renglones es UN SOLO `text()`**, y el corte de renglón se escribe con la
    secuencia de dos caracteres BARRA-DIAGONAL-ENE, o sea `/n`, con la misma barra que `/b`

@@ -77,6 +77,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - **Un trayecto con nombre vale dentro de las llaves**: `polyline { 0 0  &p  5 5 }`, y también
   `place(S) { &p }`. Pone sus puntos tal cual, sin soldarlos. También una operación: `{ &a  reverse(&b) }`.
 - **`rotate`, `scale`, `translate` y `shear` sobre un trayecto o un punto**: `path q = rotate(&p, 30)`, `C = rotate((2.7, 0), 40)`.
+- ⚠️ **Sin `world_window`, se dibuja en centímetros.** Antes la ventana iba de 0 a 1. Una figura que declare
+  `display_size` y no `world_window` saldrá diminuta: añádele `world_window 0 1 0 1` y queda como estaba.
+- **Con `world_window` y sin `display_size`**, el lienzo toma la proporción de la ventana (lado mayor, 10 cm) y no deja
+  márgenes. Antes era siempre de 10 × 10 cm.
 - **Los exponentes bajan a la altura de TeX.** Estaban demasiado altos: casi tocaban la raya de una fracción. Al
   recompilar una figura con exponentes, estos se mueven; el ancho del texto no cambia.
 - **`legend(fill="white")`**: un fondo para que la malla no cruce la leyenda.

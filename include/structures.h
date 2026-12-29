@@ -15,6 +15,7 @@ Antecedents: Version 0.0 1988 Pascal and Assembler, first published paper.
 #if !defined(MG_H)
 #define MG_H
 
+#include <algorithm>
 #include "version.h"
 #include "text.h"
 
@@ -202,6 +203,8 @@ public:
   void setDimension(double x, double y) {
     dcmx = x;
     dcmy = y;
+    canvasSet = true;
+    if (!windowSet && x > 0 && y > 0) { wwdx = x; wwdy = y; }   // sin ventana: centímetros
   }
 
   void getDimension(double &x, double &y) {
@@ -212,6 +215,11 @@ public:
   /// Ventana de mundo del documento (WW / world_window, §3.1).
   void setWindow(double x0, double y0, double dx, double dy) {
     wwx = x0; wwy = y0; wwdx = dx; wwdy = dy;
+    windowSet = true;
+    if (!canvasSet) {                      // sin lienzo: el de su proporción, lado mayor kLadoOmision
+      const double u = kLadoOmision / std::max(dx, dy);
+      dcmx = dx * u; dcmy = dy * u;
+    }
   }
   
   void setDepth(int d) { maxDepth = d; }
@@ -222,7 +230,10 @@ public:
 
   /// stretch=true: marco de datos (§13.7), escala por-eje. Se propaga al
   /// Display en draw(). Default false = isométrico *meet*.
-  void setStretch(bool b) { stretch = b; }
+  void setStretch(bool b) {
+    stretch = b;
+    if (b && !canvasSet) dcmx = dcmy = kLadoOmision;   // estirada, su proporción no dice nada
+  }
   bool getStretch() const { return stretch; }
   void getWindow(double &x, double &y, double &dx, double &dy) const {
     x = wwx; y = wwy; dx = wwdx; dy = wwdy;
@@ -233,7 +244,11 @@ private:
   int maxDepth;
   /// Dimensiones físicas en cm
   double dcmx, dcmy;
-  /// Ventana de mundo; default el cuadrado unitario (V1 sin WW)
+  /// Ventana de mundo. Sin `world_window` es el lienzo en centímetros; sin lienzo tampoco,
+  /// el cuadrado unitario.
+  bool windowSet = false;
+  bool canvasSet = false;
+  static constexpr double kLadoOmision = 10;   // cm; el de Display sin display_size
   double wwx = 0, wwy = 0, wwdx = 1, wwdy = 1;
   /// Marco de datos (§13.7): escala por-eje en vez de meet. Default false.
   bool stretch = false;
