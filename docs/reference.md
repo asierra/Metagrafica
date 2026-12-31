@@ -383,7 +383,7 @@ polyline { 1 1  2 0 }      % NOT red
 
 | available as a statement | and as an attribute of any primitive |
 |---|---|
-| `color`, `fill`, `line_width`, `dash`, `hatch`, `hatch_gap`, `gradient`, `gradient_angle`, `outlinefill`, `font`, `font_size`, `align`, `valign` | `color=`, `fill=`, `line_width=`, `dash=`, `hatch=`, `hatch_gap=`, `hatch_angle=`, `gradient=`, `gradient_angle=` |
+| `color`, `fill`, `line_width`, `dash`, `cap`, `join`, `hatch`, `hatch_gap`, `gradient`, `gradient_angle`, `outlinefill`, `font`, `font_size`, `align`, `valign` | `color=`, `fill=`, `line_width=`, `dash=`, `cap=`, `join=`, `hatch=`, `hatch_gap=`, `hatch_angle=`, `gradient=`, `gradient_angle=` |
 
 > ⚠️ **`outlinefill`, `font`, `font_size`, `align` and `valign` are not generic style attributes:**
 > `polyline(align="center")` is an error. But **`text()` does accept them**, because there they are not
@@ -410,6 +410,10 @@ valid.
 
 **Lines:** `line_width` in pt. `dash` accepts `"solid"`, `"dashed"`, `"dotted"`, `"longdashed"`,
 `"shortdashed"`, `"dashdot"`, `"dashdotdot"`.
+
+`cap` is the shape of the ends: `"butt"` (cut at the node, the default), `"round"` or `"square"` (sticks out by half the
+width). `join` is the shape of the corners: `"miter"` (pointed, the default), `"round"` or `"bevel"` (cut off). If a sharp
+corner grows a long spike, `join="round"` removes it. Markers and the `\frac` rule do not inherit them.
 
 **Gradients:** `gradient` takes a **list of colours** —the stops, spread evenly along the axis—
 and `gradient_angle` the angle in degrees, 0 = left→right:
@@ -1519,7 +1523,7 @@ below the `exit` goes in a `%` comment.
 **Primitives** · `polyline` `polygon` `rectangle` `circle` `ellipse` `arc` `dot` `marker` `bezier` `smooth`
 `polybar` `sine` `compound` `text`
 
-**State statements** · `color` `fill` `line_width` `dash` `hatch` `hatch_gap` `outlinefill` `font`
+**State statements** · `color` `fill` `line_width` `dash` `cap` `join` `hatch` `hatch_gap` `outlinefill` `font`
 `font_size` `align` `valign`
 
 **Configuration** · `display_size` `world_window` `max_depth` `exit`
@@ -1543,4 +1547,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 3832c8a3c376f0dbf35be5787b8307353af8f8c9 -->
+<!-- translated-from: referencia.md @ 027ba91665926a78d6cabe90781dd56725fe0d08 -->

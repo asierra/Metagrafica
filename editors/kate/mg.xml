@@ -53,6 +53,8 @@
       <item>gradient</item>
       <item>line_width</item>
       <item>dash</item>
+      <item>cap</item>
+      <item>join</item>
       <item>font</item>
       <item>font_size</item>
       <item>align</item>

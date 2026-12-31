@@ -348,22 +348,33 @@ void EPSDisplay::rect(double x1, double y1, double x2, double y2) {
     fprintf(file, "%sstroke\n", quad);
 }
 
+// Los marcadores y las rayas del texto tienen forma propia: no heredan cap/join, igual
+// que en SVG, donde no llevan esos atributos. Quien lo llama devuelve el estado.
+void EPSDisplay::plainStroke() {
+  if (dspstate.line_cap != 0)  fprintf(file, "0 setlinecap\n");
+  if (dspstate.line_join != 0) fprintf(file, "0 setlinejoin\n");
+}
+
 void EPSDisplay::fracRule(double dy, double len, double lw) {
   // Raya de \frac (plan_frac.md). gsave/grestore preserva el currentpoint (la pluma)
   // y el grosor de línea de afuera; la raya se traza relativa al currentpoint. En PS
   // `currentpoint newpath moveto` re-establece el punto tras limpiar el path. El color
   // vigente es el del texto (en PS fill y stroke comparten color), así que la raya sale
   // del color correcto sin fijarlo.
+  fprintf(file, "gsave ");
+  plainStroke();
   fprintf(file,
-          "gsave %f setlinewidth currentpoint newpath moveto 0 %f rmoveto %f 0 rlineto stroke grestore\n",
+          "%f setlinewidth currentpoint newpath moveto 0 %f rmoveto %f 0 rlineto stroke grestore\n",
           lw, dy, len);
 }
 
 void EPSDisplay::penSegment(double dx1, double dy1, double dx2, double dy2, double lw) {
   // Igual que fracRule pero con los dos extremos libres: gsave/grestore preserva la
   // pluma y el grosor, y el color vigente es el del texto.
+  fprintf(file, "gsave ");
+  plainStroke();
   fprintf(file,
-          "gsave %f setlinewidth currentpoint newpath moveto %f %f rmoveto %f %f rlineto stroke grestore\n",
+          "%f setlinewidth currentpoint newpath moveto %f %f rmoveto %f %f rlineto stroke grestore\n",
           lw, dx1, dy1, dx2 - dx1, dy2 - dy1);
 }
 
@@ -680,6 +691,7 @@ void EPSDisplay::marker(double x, double y, const MarkerShape &shape, double siz
   // sacarle púas a las lengüetas. PostScript trae 10, así que hay que fijarlo —y
   // devolverlo al salir, porque es estado gráfico y afectaría a lo que siga.
   fprintf(file, "5.5 setmiterlimit\n");
+  plainStroke();
   double ca = cos(angle), sa = sin(angle);
   for (const auto &sub : shape.subpaths) {
     if (sub.empty()) continue;
@@ -697,6 +709,8 @@ void EPSDisplay::marker(double x, double y, const MarkerShape &shape, double siz
     stroke();
   }
   fprintf(file, "10 setmiterlimit\n");        // default de PostScript
+  if (dspstate.line_cap != 0)  applyLineCap();
+  if (dspstate.line_join != 0) applyLineJoin();
   dspstate.fill = saved_fill;
 }
 

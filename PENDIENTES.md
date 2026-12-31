@@ -112,9 +112,6 @@ que cambiaría curvas ya dibujadas.
 - [ ] Ventanas anidadas (§16), que traerían `axis(edge=)` y paneles.
 - [ ] `alpha` (§4.11): EPS no lo tiene. Sobre fondo liso basta el color ya mezclado.
 - [ ] `dash=[10, 2]` (§4.10).
-- [ ] **`join=` y `cap=`: lo siguiente** (decidido por Alejandro, 2026-12-31). Están en la especificación y el compilador
-  rechaza `join=` (`cap=`, por comprobar). Hay diseño en `docs/plans/plan_lineas.md`. Los pide `hoppner1`
-  (`~/Dropbox/metagrafica/ejercicios/tugboat/`): sus esquinas agudas salen en pico.
 - [ ] Gradiente radial (`plan_gradientes.md`): libharu no lo implementa.
 
 **Lenguaje**

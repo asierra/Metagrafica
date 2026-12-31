@@ -473,6 +473,8 @@ polyline(line_width=5.0, cap="round", join="round") { 0 0  5 5  10 0 }
 *(V1 no tenía equivalente; los trazos usaban los defaults `butt`/`miter`. El traductor
 no genera `cap`/`join` salvo que se pidan explícitamente.)*
 
+**Implementado (2026-12-31)**, como atributo y como sentencia. Los marcadores y las rayas del texto no los heredan.
+
 ### 4.11 Patrones de relleno (`hatch`)
 
 > ⚠️ **No hay transparencia (`alpha`), y meterla no es un feature chico.** Lo pide material real

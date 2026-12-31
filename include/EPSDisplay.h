@@ -101,6 +101,7 @@ class EPSDisplay: public Display {
   void applyDash() override;
   void applyLineCap() override;
   void applyLineJoin() override;
+  void plainStroke();
 
   // EPSDisplay-specific
   void rline(double, double, double, double);

@@ -69,6 +69,7 @@ protected:
   void applyDash() override;
   void applyLineCap() override;
   void applyLineJoin() override;
+  void plainStroke();
 
 private:
   void applyFillColor();

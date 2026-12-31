@@ -65,6 +65,8 @@ enum GraphicsItemType {
 enum AttributeType {
   AT_LWIDTH,
   AT_LSTYLE,
+  AT_LCAP,
+  AT_LJOIN,
   AT_LCOLOR,
   AT_LGRAY,
   AT_FCOLOR,

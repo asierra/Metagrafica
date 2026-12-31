@@ -350,6 +350,12 @@ void PDFDisplay::popDrawState() {
   Display::popDrawState();
 }
 
+// Ver EPSDisplay::plainStroke. Siempre dentro de un GSave/GRestore.
+void PDFDisplay::plainStroke() {
+  if (dspstate.line_cap != 0)  HPDF_Page_SetLineCap(page, HPDF_BUTT_END);
+  if (dspstate.line_join != 0) HPDF_Page_SetLineJoin(page, HPDF_MITER_JOIN);
+}
+
 void PDFDisplay::applyDash() {
   const std::vector<double> &d = dspstate.dash_array;
   if (d.empty()) {
@@ -555,6 +561,7 @@ void PDFDisplay::fracRule(double dy, double len, double lw) {
   // más. Se traza con el color de TRAZO = color del texto (linecolor), igual que EPS.
   HPDF_Page_GSave(page);
   HPDF_Page_SetLineWidth(page, lw);
+  plainStroke();
   applyStrokeColor();
   HPDF_Page_MoveTo(page, cur_x, cur_y + dy);
   HPDF_Page_LineTo(page, cur_x + len, cur_y + dy);
@@ -566,6 +573,7 @@ void PDFDisplay::penSegment(double dx1, double dy1, double dx2, double dy2, doub
   // Como fracRule, con los dos extremos libres y sin tocar la pluma.
   HPDF_Page_GSave(page);
   HPDF_Page_SetLineWidth(page, lw);
+  plainStroke();
   applyStrokeColor();
   HPDF_Page_MoveTo(page, cur_x + dx1, cur_y + dy1);
   HPDF_Page_LineTo(page, cur_x + dx2, cur_y + dy2);
@@ -648,6 +656,7 @@ void PDFDisplay::marker(double x, double y, const MarkerShape &shape, double siz
       // las lengüetas. Va dentro del GSave/GRestore que envuelve cada subtrayecto,
       // así que no se escapa al resto del dibujo.
       HPDF_Page_SetMiterLimit(page, 5.5);
+      plainStroke();
     }
     bool first = true;
     for (const auto &u : sub) {

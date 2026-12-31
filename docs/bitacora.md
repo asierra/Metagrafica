@@ -5741,3 +5741,11 @@ Las S que quedan son de tangentes que apuntan al lado equivocado, y eso no se ar
 Se mueven dos figuras: `irradiancia` (0.08 mm) y `reflectancia_vegetacion`, que pierde dos jorobas en la subida. En ésta subió
 `n_muestra` de 60 a 200: los quiebres de la meseta eran de `sample`, que también reparte en unidades de datos. Sus `smooth` se
 quedan fuera del `plot`: con el recorte, medir en la página no añade nada visible.
+
+## 2026-12-31 (ter) — `cap` y `join`
+
+Estaban en la especificación (§4.10) y a medias en el motor desde `plan_lineas.md`: el estado y los tres backends existían, y
+faltaba la gramática. Valen como atributo y como sentencia. Los pidió `hoppner1`, cuyas esquinas agudas salían en pico.
+
+**Los marcadores y las rayas del texto no los heredan.** En SVG ya era así, porque escriben sus atributos a mano; en EPS y PDF
+el estado del dispositivo se les habría colado (`plainStroke`). La cobertura está en `line_patterns`.

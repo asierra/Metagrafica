@@ -382,7 +382,7 @@ polyline { 1 1  2 0 }      % NO es roja
 
 | se puede como sentencia | y como atributo de cualquier primitiva |
 |---|---|
-| `color`, `fill`, `line_width`, `dash`, `hatch`, `hatch_gap`, `gradient`, `gradient_angle`, `outlinefill`, `font`, `font_size`, `align`, `valign` | `color=`, `fill=`, `line_width=`, `dash=`, `hatch=`, `hatch_gap=`, `hatch_angle=`, `gradient=`, `gradient_angle=` |
+| `color`, `fill`, `line_width`, `dash`, `cap`, `join`, `hatch`, `hatch_gap`, `gradient`, `gradient_angle`, `outlinefill`, `font`, `font_size`, `align`, `valign` | `color=`, `fill=`, `line_width=`, `dash=`, `cap=`, `join=`, `hatch=`, `hatch_gap=`, `hatch_angle=`, `gradient=`, `gradient_angle=` |
 
 > ⚠️ **`outlinefill`, `font`, `font_size`, `align` y `valign` no son atributos de estilo
 > genéricos:** `polyline(align="center")` es error. Pero **`text()` sí los acepta**, porque
@@ -410,6 +410,10 @@ siempre seis dígitos: `"#f00"` no vale.
 
 **Líneas:** `line_width` en pt. `dash` acepta `"solid"`, `"dashed"`, `"dotted"`,
 `"longdashed"`, `"shortdashed"`, `"dashdot"`, `"dashdotdot"`.
+
+`cap` es la forma de los extremos: `"butt"` (corte en el nodo, el normal), `"round"` o `"square"` (sobresale medio
+grosor). `join` es la de las esquinas: `"miter"` (en punta, la normal), `"round"` o `"bevel"` (cortada). Si una esquina
+aguda saca un pico largo, `join="round"` lo quita. Los marcadores y la raya de `\frac` no los heredan.
 
 **Degradados:** `gradient` acepta una **lista de colores** —las paradas, repartidas por igual a
 lo largo del eje— y `gradient_angle` el ángulo en grados, 0 = izquierda→derecha:
@@ -1556,7 +1560,7 @@ un comentario `%`.
 **Primitivas** · `polyline` `polygon` `rectangle` `circle` `ellipse` `arc` `dot` `marker`
 `bezier` `smooth` `polybar` `sine` `compound` `text`
 
-**Sentencias de estado** · `color` `fill` `line_width` `dash` `hatch` `hatch_gap`
+**Sentencias de estado** · `color` `fill` `line_width` `dash` `cap` `join` `hatch` `hatch_gap`
 `outlinefill` `font` `font_size` `align` `valign`
 
 **Configuración** · `display_size` `world_window` `max_depth` `exit`

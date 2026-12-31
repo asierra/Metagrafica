@@ -205,7 +205,7 @@ ESTILO DE RESPUESTA:
 **Primitivas** · `polyline` `polygon` `rectangle` `circle` `ellipse` `arc` `dot` `marker`
 `bezier` `smooth` `polybar` `sine` `compound` `text`
 
-**Sentencias de estado** · `color` `fill` `line_width` `dash` `hatch` `hatch_gap`
+**Sentencias de estado** · `color` `fill` `line_width` `dash` `cap` `join` `hatch` `hatch_gap`
 `outlinefill` `font` `font_size` `align` `valign`
 
 **Configuración** · `display_size` `world_window` `max_depth` `exit`

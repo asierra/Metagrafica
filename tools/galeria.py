@@ -338,7 +338,8 @@ TRAD = {
     "line_patterns": (
         "Line patterns and widths — reference sheet",
         "The six `dash` styles on the left and a `line_width` scale in typographic points "
-        "on the right, generated with a `for` over a list. Sister sheet to primitives.mg "
+        "on the right, generated with a `for` over a list. Below, the three ends (`cap`) and "
+        "the three corners (`join`) on a thick stroke. Sister sheet to primitives.mg "
         "and fill_styles.mg."),
     "markers-demo": (
         "Markers — the seven catalogue shapes, and how they orient",

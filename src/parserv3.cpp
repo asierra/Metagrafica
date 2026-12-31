@@ -738,7 +738,7 @@ struct PrimArgs {
   std::vector<const char *> propios;  // además de los de estilo, comunes a todas
 };
 static const char *const kStyleArgs[] = {
-  "color", "fill", "line_width", "dash", "hatch", "hatch_gap", "hatch_angle",
+  "color", "fill", "line_width", "dash", "cap", "join", "hatch", "hatch_gap", "hatch_angle",
   "gradient", "gradient_angle",
 };
 static const PrimArgs *primArgs(const std::string &prim) {
@@ -941,7 +941,7 @@ static const char *const kRepeatArgs[] = { "count", "scale", "rotate", "at", "ad
 // relleno). Emite en `attrs` los GraphicsItem que el llamador acota con push/pop.
 static void emitPrimStyle(const std::map<std::string, ExprPtr> &named, Scope &s,
                           GraphicsItemList &attrs) {
-  for (const char *k : {"color", "fill", "line_width", "dash"}) {
+  for (const char *k : {"color", "fill", "line_width", "dash", "cap", "join"}) {
     auto it = named.find(k);
     if (it != named.end()) emitStyleAttr(k, it->second->eval(s), attrs);
   }
@@ -1025,6 +1025,15 @@ static bool emitStyleAttr(const std::string &name, const Value &v, GraphicsItemL
     int idx = valorDeLista("dash", v, {"solid", "longdashed", "dashed", "dotted", "dashdot",
                                        "dashdotdot", "shortdashed"});
     auto a = std::make_unique<Attribute>(); a->set(AT_LSTYLE, idx); out.push_back(std::move(a));
+    return true;
+  }
+  if (name == "cap" || name == "join") {            // §4.10: extremos y uniones
+    // El orden ES el código de setlinecap/setlinejoin, que PDF comparte.
+    const bool cap = name == "cap";
+    int idx = cap ? valorDeLista("cap", v, {"butt", "round", "square"})
+                  : valorDeLista("join", v, {"miter", "round", "bevel"});
+    auto a = std::make_unique<Attribute>(); a->set(cap ? AT_LCAP : AT_LJOIN, idx);
+    out.push_back(std::move(a));
     return true;
   }
   return false;   // hatch (manejado aparte por emitHatch) / transform… → pendientes
@@ -4427,7 +4436,7 @@ static int transformOp(const std::string &n) {
 // Nombres que como sentencia fijan algo, y que por eso sorprenden como variable.
 static bool isSetting(const std::string &n) {
   static const char *estado[] = {
-    "color", "fill", "line_width", "dash", "hatch", "hatch_gap", "gradient",
+    "color", "fill", "line_width", "dash", "cap", "join", "hatch", "hatch_gap", "gradient",
     "gradient_angle", "outlinefill", "font", "font_size", "align", "valign",
   };
   for (const char *e : estado) if (n == e) return true;

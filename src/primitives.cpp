@@ -158,6 +158,12 @@ void Attribute::draw(Display &g) {
   case AT_LSTYLE:
     g.setLineStyle(value);         // LPATRN n: el índice se resuelve a dash_array en la base
     break;
+  case AT_LCAP:
+    g.setLineCap(value);
+    break;
+  case AT_LJOIN:
+    g.setLineJoin(value);
+    break;
   case AT_LWIDTH:
     // V1: n en unidades de 0.2 pt. V3 (has_f): pt directo, sin cuantizar.
     g.setLineWidth(has_f ? fvalue : value * 0.2f);
