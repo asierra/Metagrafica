@@ -3068,7 +3068,31 @@ struct TextStmt : Stmt {
   // compartirla dejaría pasar sinsentidos en las dos direcciones.
   static bool isKnownAttr(const std::string &k) {
     return k == "font_size" || k == "size" || k == "color" ||
-           k == "align" || k == "valign" || k == "font";
+           k == "align" || k == "valign" || k == "font" ||
+           k == "side" || k == "side_gap";
+  }
+
+  // side= (§4.8): de qué lado del punto va el rótulo. Es align+valign más una separación
+  // en pt, porque la letra también mide pt: en unidades de la figura cambiaría con la escala.
+  void emitSide(Scope &s, GraphicsItemList &attrs) const {
+    auto it = named.find("side");
+    if (it == named.end()) {
+      if (named.count("side_gap"))
+        evalError("text: side_gap= separa el rótulo de su punto y necesita ", "side=");
+      return;
+    }
+    for (const char *k : {"align", "valign"})
+      if (named.count(k))
+        evalError("text: side= ya decide la alineación; quita ", std::string(k) + "=");
+    const int i = valorDeLista("side", it->second->eval(s),
+                               {"top", "bottom", "left", "right", "top-left", "top-right",
+                                "bottom-left", "bottom-right"});
+    static const int kx[] = {0, 0, -1, 1, -1, 1, -1, 1}, ky[] = {1, -1, 0, 0, 1, 1, -1, -1};
+    const double gap = namedNum(s, named, "side_gap", 3.0);
+    emitStyleAttr("align", Value(std::string(kx[i] < 0 ? "right" : kx[i] > 0 ? "left" : "center")), attrs);
+    emitStyleAttr("valign", Value(std::string(ky[i] < 0 ? "top" : ky[i] > 0 ? "bottom" : "middle")), attrs);
+    auto dx = std::make_unique<Attribute>(); dx->setF(AT_TOFFSETX, kx[i] * gap); attrs.push_back(std::move(dx));
+    auto dy = std::make_unique<Attribute>(); dy->setF(AT_TOFFSETY, ky[i] * gap); attrs.push_back(std::move(dy));
   }
 
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &out) override {
@@ -3095,6 +3119,7 @@ struct TextStmt : Stmt {
       if (it != named.end())
         emitStyleAttr(std::string(k) == "size" ? "font_size" : k, it->second->eval(s), attrs);
     }
+    emitSide(s, attrs);
     bool scoped = !attrs.empty();
     if (scoped) {
       out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));

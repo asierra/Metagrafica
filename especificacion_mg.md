@@ -376,6 +376,8 @@ text("etiqueta") { 0 0  5 5  10 0 }   % la misma cadena en varios puntos
 
 Los atributos por-primitiva de `text()` son `font_size` (alias `size`), `font` (cara: `"roman"`/`"italic"`/`"bold"`/`"sanserif"`/`"courier"`…, §14.3), `color`, `align` y `valign`; todos combinan entre sí y con el markup interno del string. El argumento `align` (horizontal) puede ser `"left"` (default), `"center"`, `"right"`; `valign` (vertical) puede ser `"baseline"` (default), `"top"`, `"middle"`, `"bottom"`. Son ortogonales: se combinan y se fijan por separado, también como estado (§7.3). El bloque es **obligatorio y no vacío**: no hay posición de pluma de la que tomar el punto (§12). El markup interno del string se documenta en §14.
 
+`side=` (2026-12-31) pone el rótulo a un lado de su punto (`"top"`…`"bottom-right"`): es `align`+`valign` más una separación `side_gap=`, en pt (3 por defecto). Con `align=` o `valign=` es error.
+
 ### 4.9 ellipse — elipse completa
 
 ```text

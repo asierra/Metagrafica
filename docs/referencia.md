@@ -486,6 +486,20 @@ Argumentos: `align` (`"left"`/`"center"`/`"right"`), `valign`
 Las familias de `font` son `"roman"`, `"sanserif"` y `"courier"`, solas o con `bold` e `italic`
 (`"sanserif italic"`); `"bold"` o `"italic"` a secas son de la romana.
 
+**Junto a un punto**, `side=` dice de qué lado va el rótulo:
+
+```octave
+A = (1, 1)   B = (4, 1)
+dot(3) { A B }
+text("$A$", side="left") { A }
+text("$B$", side="top-right") { B }
+text("base", side="bottom", side_gap=6) { (A+B)/2 }
+```
+
+Los lados son `"top"`, `"bottom"`, `"left"`, `"right"` y las cuatro esquinas, `"top-left"`, `"top-right"`, `"bottom-left"` y
+`"bottom-right"`. La separación, `side_gap`, va en **puntos** (3 si no la pones), como la letra, así que no cambia con la
+escala de la figura. Sin `side`, el texto empieza en el punto mismo. `side` ya decide `align` y `valign`: juntos dan error.
+
 **Markup dentro de la cadena:**
 
 | | |

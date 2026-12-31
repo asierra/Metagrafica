@@ -1150,24 +1150,22 @@ bin/mg examples/orbita_polar.mg figure.svg</pre>
 
 <span class="c">% ── rótulos ──────────────────────────────────────────────────────────────────</span>
 <span class="c">% Anclados a los parámetros, no a coordenadas sueltas: si se mueve una energía,</span>
-<span class="c">% su rótulo la sigue.</span>
+<span class="c">% su rótulo la sigue. `side` dice de qué lado del punto va.</span>
 <span class="e">font</span> <span class="s">&quot;Times-Roman&quot;</span>
-<span class="a">xlab</span> = xmax + <span class="n">0.1</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_a$</span>&quot;</span>) { xlab Ea-<span class="n">0.1</span> }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$V_-$</span>&quot;</span>) { xlab Vl-<span class="n">0.1</span> }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_b$</span>&quot;</span>) { xlab Eb-<span class="n">0.1</span> }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$V_+$</span>&quot;</span>) { xlab Vr-<span class="n">0.3</span> }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_c$</span>&quot;</span>) { xlab Ec-<span class="n">0.1</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_a$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { xmax Ea }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$V_-$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { xmax Vl }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_b$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { xmax Eb }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$V_+$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;bottom-right&quot;</span>) { xmax Vr }    <span class="c">% debajo, para no chocar con E_b</span>
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$E_c$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { xmax Ec }
 <span class="c">% Las ψ van al margen, a la altura de su base: con la envolvente WKB las ondas</span>
 <span class="c">% llenan su banda de lado a lado y ya no queda hueco interior donde ponerlas.</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_a$</span>&quot;</span>) { xlab ba-<span class="n">0.1</span> }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_b$</span>&quot;</span>) { xlab bb-<span class="n">0.1</span> }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_c$</span>&quot;</span>) { xlab bc-<span class="n">0.1</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_a$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { xmax ba }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_b$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { xmax bb }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\psi_c$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { xmax bc }
 <span class="p">text</span>(<span class="s">&quot;<span class="m">$V(x)$</span>&quot;</span>) { -<span class="n">0.09</span> <span class="n">4</span> }
-<span class="a">ylab</span> = <span class="n">2.96</span>
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_0$</span>&quot;</span>) { x0+<span class="n">0.06</span> ylab }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_1$</span>&quot;</span>) { x1+<span class="n">0.07</span> ylab }
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_2$</span>&quot;</span>) { x2+<span class="n">0.05</span> ylab }</pre></details>
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_0$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;bottom-right&quot;</span>) { x0 <span class="n">3.2</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_1$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;bottom-right&quot;</span>) { x1 <span class="n">3.2</span> }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$x_2$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;bottom-right&quot;</span>) { x2 <span class="n">3.2</span> }</pre></details>
         </div>
       </article>
     </div>

@@ -5816,3 +5816,13 @@ la palabra que faltaba— y el `&` lo dice en cada uso. Figuras idénticas.
 - `path v = …` se acepta con **un** aviso por compilación, y ahí `+=` sí crea, como antes.
 - Sigue igual que un trayecto creado dentro de un `for` o un `if` se ve fuera, cosa que una variable no hace.
 - `n += 1` no se añadió: ninguna figura lo pide. El error dice cómo se escribe.
+
+## 2026-12-31 (decies) — `side` en `text`
+
+`text("$A$", side="top-right") { A }`. Unos 50 rótulos del corpus se apartaban de su punto sumando a mano unidades de la figura, y la
+letra mide puntos: al cambiar la escala el rótulo caía encima o se alejaba. `side` es `align`+`valign` más `side_gap`, en pt.
+
+Se llama `side_gap` y no `gap` porque el `gap` de `place` va en unidades de la figura. La altura es la de `valign`, estimada con el
+cuerpo de la letra: una fracción grande con `side="bottom"` pide más `side_gap`. Una dirección oblicua (`irradiancia`, `seccion_eficaz`) sigue a mano.
+
+`turning_points` lo usa en once rótulos, y es su cobertura.

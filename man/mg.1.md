@@ -189,7 +189,9 @@ shape only.
 # TEXT AND MATHEMATICS
 
 `text("string") { path }`
-:   Draw the string at every point of the path.
+:   Draw the string at every point of the path. `side="top-right"` puts it beside
+    the point instead of on it (`top`, `bottom`, `left`, `right` or a corner),
+    `side_gap` typographic points away (3).
 
 `font "face"`, `font_size n`
 :   Face is one or more of `roman` (default), `sanserif`, `courier`, `bold`,

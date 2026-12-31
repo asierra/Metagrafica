@@ -192,6 +192,12 @@ void Attribute::draw(Display &g) {
   case AT_TVALIGN:
     g.setTextValign(value);
     break;
+  case AT_TOFFSETX:
+    g.setTextOffsetX(fvalue);
+    break;
+  case AT_TOFFSETY:
+    g.setTextOffsetY(fvalue);
+    break;
   case AT_TSTYLE:
     g.setFontFace((FontFace)value);
     break;

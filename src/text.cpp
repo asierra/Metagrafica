@@ -501,7 +501,7 @@ void Text::draw(Display &g) {
   // a la línea entera), así que aquí no se duplica. No se restaura: es estado
   // persistente y cada text() se reposiciona con un moveto absoluto propio.
   if (g.getTextValign() > 0)
-    g.rmoveto(0, g.valignShift());
+    g.rmoveto(g.getTextOffsetX(), g.valignShift());
   g.text(text);
   // La cara de este trozo NO sobrevive al trozo: se devuelve la ambiente al estado
   // lógico. Va DESPUÉS de g.text() porque SVGDisplay::text lee dspstate.fontFace para
@@ -526,7 +526,8 @@ void TextLine::draw(Display &g) {
     // width*fs/(3-align) NO es cero (=width*fs/3), colaría un corrimiento espurio
     // si valign viene solo. dy (valign) sale del helper centralizado del Display.
     double dx = (text_align > 0) ? width(g.getFontFace()) * g.getFontSize() / (3 - text_align) : 0.0;
-    g.rmoveto(-dx, g.valignShift());
+    const double sep = g.getTextOffsetX();   // de `side=`
+    g.rmoveto(sep != 0 ? sep - dx : -dx, g.valignShift());
     g.setTextAlign(0);
     g.setTextValign(0);   // se puso a 0 para que los Text hijos no re-apliquen valign
   }

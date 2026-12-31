@@ -485,6 +485,21 @@ Arguments: `align` (`"left"`/`"center"`/`"right"`), `valign` (`"baseline"`/`"top
 The `font` families are `"roman"`, `"sanserif"` and `"courier"`, alone or with `bold` and `italic`
 (`"sanserif italic"`); `"bold"` or `"italic"` on their own belong to the roman.
 
+**Next to a point**, `side=` says on which side the label goes:
+
+```octave
+A = (1, 1)   B = (4, 1)
+dot(3) { A B }
+text("$A$", side="left") { A }
+text("$B$", side="top-right") { B }
+text("base", side="bottom", side_gap=6) { (A+B)/2 }
+```
+
+The sides are `"top"`, `"bottom"`, `"left"`, `"right"` and the four corners, `"top-left"`, `"top-right"`, `"bottom-left"` and
+`"bottom-right"`. The separation, `side_gap`, is in **points** (3 if omitted), like the type, so it does not change with the
+scale of the figure. Without `side`, the text starts at the point itself. `side` already settles `align` and `valign`: together
+they are an error.
+
 **Markup inside the string:**
 
 | | |
@@ -1620,4 +1635,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `length` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ f8175ee9174787704cb7cbe87bbf64e5b8993ab9 -->
+<!-- translated-from: referencia.md @ cc58cf530d29547d01386b92351c44713ab4c708 -->

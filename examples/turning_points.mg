@@ -234,21 +234,19 @@ for onda = 0 to 2 {
 
 % ── rótulos ──────────────────────────────────────────────────────────────────
 % Anclados a los parámetros, no a coordenadas sueltas: si se mueve una energía,
-% su rótulo la sigue.
+% su rótulo la sigue. `side` dice de qué lado del punto va.
 font "Times-Roman"
-xlab = xmax + 0.1
-text("$E_a$") { xlab Ea-0.1 }
-text("$V_-$") { xlab Vl-0.1 }
-text("$E_b$") { xlab Eb-0.1 }
-text("$V_+$") { xlab Vr-0.3 }
-text("$E_c$") { xlab Ec-0.1 }
+text("$E_a$", side="right") { xmax Ea }
+text("$V_-$", side="right") { xmax Vl }
+text("$E_b$", side="right") { xmax Eb }
+text("$V_+$", side="bottom-right") { xmax Vr }    % debajo, para no chocar con E_b
+text("$E_c$", side="right") { xmax Ec }
 % Las ψ van al margen, a la altura de su base: con la envolvente WKB las ondas
 % llenan su banda de lado a lado y ya no queda hueco interior donde ponerlas.
-text("$\psi_a$") { xlab ba-0.1 }
-text("$\psi_b$") { xlab bb-0.1 }
-text("$\psi_c$") { xlab bc-0.1 }
+text("$\psi_a$", side="right") { xmax ba }
+text("$\psi_b$", side="right") { xmax bb }
+text("$\psi_c$", side="right") { xmax bc }
 text("$V(x)$") { -0.09 4 }
-ylab = 2.96
-text("$x_0$") { x0+0.06 ylab }
-text("$x_1$") { x1+0.07 ylab }
-text("$x_2$") { x2+0.05 ylab }
+text("$x_0$", side="bottom-right") { x0 3.2 }
+text("$x_1$", side="bottom-right") { x1 3.2 }
+text("$x_2$", side="bottom-right") { x2 3.2 }

@@ -94,6 +94,7 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   recompilar una figura con exponentes, estos se mueven; el ancho del texto no cambia.
 - **`cap` y `join`**: la forma de los extremos y de las esquinas de una línea. `join="round"` quita el pico de una esquina aguda.
 - **Las esquinas agudas salen en punta también en SVG**, como en EPS y PDF; antes las cortaba.
+- **`text("$A$", side="top-right") { A }`** pone el rótulo a un lado del punto, a 3 puntos o a los que diga `side_gap`.
 - **`clip(&p) { … }`** dibuja solo dentro de una forma. Corta en el marco una curva que se sale de él.
 - **`circle`, `ellipse` y `rectangle` se guardan como trayectos**: `c = circle(2) { 0 0 }`. También `smooth(closed=true)`.
 - **Los puntos se suman**: `(A+B)/2`, `A + 0.5*(B-A)`, y `length(B-A)` da la distancia.

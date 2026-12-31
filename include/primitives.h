@@ -77,6 +77,8 @@ enum AttributeType {
   AT_TALIGN,
   AT_TSTYLE,
   AT_TVALIGN,
+  AT_TOFFSETX,           // separación de `side=`, en pt
+  AT_TOFFSETY,
 };
 
 enum GraphicsStateType {

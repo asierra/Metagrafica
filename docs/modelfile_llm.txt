@@ -92,6 +92,8 @@ Las tres primeras son las caras.
 10. **`display_size` fija el tamaño físico en cm; el texto es una cantidad física en pt.**
     Achicar el lienzo no achica el texto: lo agranda en relación con el dibujo. Para una figura
     más pequeña, baja `font_size`.
+    Un rótulo junto a un punto se aparta con `side=`, no sumando coordenadas:
+    `text("$A$", side="top-right") { A }`.
 
 11. **Dónde se ancla un marcador depende de su forma, y solo una de las dos rebasa el vértice.**
     Medido: `arrow` se ancla por **la punta**, así que la punta cae *en* el vértice y no invade
