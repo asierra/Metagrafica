@@ -305,7 +305,7 @@ compose in order of appearance.
 
 Variables need no declaration: `n = 60`. Arithmetic is `+ - * / ^` with the usual
 precedence, and `+` also joins strings. Functions: `sin`, `cos`, `tan`, `atan2`,
-`sqrt`, `abs`, `min`, `max`, `mod`, `len`, `gray`, and `str(x[, decimals])` to put a number in a
+`sqrt`, `abs`, `min`, `max`, `mod`, `len`, `length`, `gray`, and `str(x[, decimals])` to put a number in a
 string. Angles are in **radians** for these functions, but in **degrees** for
 `rotate` and `arc`. Lists are `[a, b, c]`, indexed `list[i]` from 0.
 

@@ -1,0 +1,76 @@
+# plan_funciones.md — Funciones de una línea
+
+Estado: **PROPUESTA, sin decidir** (2026-12-31). No se construye antes del taller. Lo que se afirma del
+compilador de hoy se comprobó ejecutándolo o leyendo el código; la sintaxis nueva no tiene prototipo.
+
+## Qué lo pide
+
+| figura | fórmula | veces escrita |
+|---|---|---|
+| `turning_points` | el potencial V(x), distinto a cada lado del mínimo | 6 y media, en 13 líneas |
+| `franck_condon` | potencial de Morse | 6 (4 si la curva se arma con `path +=`) |
+| `franck_condon` | energía del nivel E(v) | 4 |
+| `doob_parabolas` (ejercicio) | dos parábolas | 2 cada una |
+
+Son dos figuras del corpus. Las que repiten la misma cuenta para x, y, z (`irradiancia`, `angulo_solido`,
+`seccion_eficaz`) piden aritmética de puntos, que ya existe (2026-12-31).
+
+## La forma
+
+```text
+Vizq(x) = Vl - (Vl-Vm)*exp(-(abs(x-xm)/wl)^pl)
+Vder(x) = Vr - (Vr-Vm)*exp(-(abs(x-xm)/wr)^qr)
+V(x)    = (x < xm)*Vizq(x) + (x >= xm)*Vder(x)
+```
+
+Una expresión y nada más: sin cuerpo, sin lazos, sin variables propias. Se escribe como en el cuaderno y no
+trae palabra nueva. Lo que pida pasos intermedios se queda en un `for` o en una `struct`.
+
+## Choques con la gramática de hoy
+
+| punto | hoy | con funciones |
+|---|---|---|
+| `f(x) = …` como sentencia | error de sintaxis en el `=` | definición. No le quita sentido a nada válido |
+| `f(2)` como sentencia | invoca la struct `f` | igual. Si `f` es función, el error debe decirlo |
+| `f(2)` en una expresión | «llamada inválida a función f» | llama a la función |
+| `f (x) = …`, con espacio | error | error, que diga que va pegado |
+| `{ x f(x) }` | `f(` pegado ya se lee como llamada | sin cambio: dos valores |
+| `{ y (x+1) }` | dos valores | sin cambio |
+| variable y función homónimas | `sin = 4` convive con `sin(1)` | conviven: la llamada lleva `(` pegado |
+| struct y función homónimas | — | **error**: `f(2)` sería dos cosas según el lugar |
+| nombre de función del lenguaje o de comando | `struct sin(a)` se permite | **error** para una función: `sin(x) = …` cambiaría figuras a escondidas |
+
+**Cómo se reconoce:** un nombre, un `(` pegado, nombres separados por comas, `)` y `=`. Una invocación de struct
+nunca lleva `=` después del `)`, así que basta mirar adelante. Hay que hacerlo **antes** de despachar comandos, o
+`circle(r) = …` da un error que no viene al caso.
+
+## Reglas propuestas
+
+1. **Ve las variables del documento, no las de quien la llama**, como el cuerpo de una `struct`
+   (`Scope::root()`). Si viera las del llamador, el resultado dependería de cómo se llamen allá.
+2. **Lee las variables al llamarla**, no al definirla: si cambia `Vl`, cambia `V(x)`. Es lo contrario que
+   `path`, que se evalúa donde se escribe, y hay que decirlo en la referencia.
+3. **Se define antes de usarse, fuera de structs, lazos y bloques.** Repetir la definición es error.
+4. **Los argumentos se cuentan**: uno de más o de menos es error, como en las structs.
+5. **Puede devolver un punto**: `P(t) = (r*cos(t), r*sin(t))` y luego `{ P(0) P(1) }`. Una llamada ya se
+   trata como posible punto al contar coordenadas.
+6. **No recibe ni devuelve trayectos.** Para eso están `struct` y el álgebra de `path`.
+7. **Una función puede llamar a otra**; la recursión se corta con el límite de `max_depth`.
+
+## Lo que queda abierto
+
+- **Fórmulas a trozos.** `(x < a)*f(x) + (x >= a)*g(x)` calcula **las dos** ramas: si una tiene `sqrt` o `ln` fuera
+  de su dominio, aborta aunque valga cero ahí. En `turning_points` no pasa, por el `abs`. La salida sería una
+  expresión condicional, que es más gramática: esperar a que una figura la pida.
+- **Parámetros con valor por defecto**, como en las structs. Sin caso que los pida.
+- **Bibliotecas**: con `include`, una función de `lib/` podría chocar con una del documento. Con la regla 3 da
+  error, no una figura distinta. Hoy las structs repetidas se aceptan sin aviso.
+- **Dibujar una función directamente** (`polyline` de `f` en un intervalo). Es otra propuesta; con `path +=` basta.
+
+## Qué decide si se hace
+
+1. En el taller, si alguien escribe `f(x) = x^2` por su cuenta. Hoy da error de sintaxis.
+2. Después, un prototipo: `turning_points` y `franck_condon` reescritas tienen que dar la **misma salida, byte a
+   byte**, o la diferencia se tiene que explicar.
+
+Es una adición: no cambia ningún `.mg` que hoy compile, así que no estorba para congelar la gramática.

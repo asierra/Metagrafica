@@ -23,6 +23,9 @@ struct Value {
   double num = 0.0;          // solo vale si type == NUMBER; para LEERLO, numero()
   std::string str;
   std::vector<Value> items;
+  // Un punto es una lista de dos números escrita `(x, y)` o devuelta por una función que da
+  // un punto. Solo él entra en la aritmética: `[a1, a2]` pueden ser dos valores cualesquiera.
+  bool esPunto = false;
   const char *arg = nullptr;   // nombre del argumento del que salió (ArgExpr), para el error
 
   // El número, o error si es otra cosa. Leer `num` directamente daba 0 con un texto o
@@ -32,6 +35,13 @@ struct Value {
   Value() {}
   Value(double n) : type(NUMBER), num(n) {}
   Value(const std::string &s) : type(STRING), str(s) {}
+  static Value punto(double x, double y) {
+    Value v;
+    v.type = LIST;
+    v.items = {Value(x), Value(y)};
+    v.esPunto = true;
+    return v;
+  }
 };
 
 // --- Cámara pseudo-3D (plan_pseudo3d.md §4) --------------------------------
@@ -269,9 +279,10 @@ struct IdentExpr : Expr {
 struct UnExpr : Expr {           // solo '-' unario (§2)
   ExprPtr e;
   explicit UnExpr(ExprPtr x) : e(std::move(x)) {}
-  bool puedeSerPunto() const override { return false; }
+  bool puedeSerPunto() const override { return e->puedeSerPunto(); }
   Value eval(Scope &sc) const override {
     Value a = e->eval(sc);
+    if (a.esPunto) return Value::punto(-a.items[0].num, -a.items[1].num);
     return Value(-a.numero());
   }
 };
@@ -288,17 +299,61 @@ struct NotExpr : Expr {
   }
 };
 
+// Aritmética de puntos: suma y resta de dos, y producto o cociente por un número. Lo demás
+// es error y no se adivina: `A*B` podría ser el producto escalar o el de cada componente.
+inline Value cuentaConPuntos(int op, const Value &l, const Value &r) {
+  if (op == T_EQ || op == T_NE)
+    return evalError("los puntos no se comparan; mira si la distancia es pequeña, length(A-B) < 0.001");
+  if (op != T_PLUS && op != T_MINUS && op != T_STAR && op != T_SLASH)
+    return evalError("con un punto solo valen +, -, * y /; para comparar o elevar, usa sus "
+                     "coordenadas, A[0] y A[1], o su longitud, length(A)");
+  const Value &otro = l.esPunto ? r : l;
+  if (otro.type == Value::STRING)
+    return evalError("un punto no se convierte en texto; usa sus coordenadas, p. ej. str(A[0])");
+  if (otro.type == Value::LIST && !otro.esPunto)
+    return evalError("un punto no se opera con una lista; un punto va entre paréntesis, (x, y)");
+  const bool dos = l.esPunto && r.esPunto;
+  double x, y;
+  if (op == T_PLUS || op == T_MINUS) {
+    if (!dos)
+      return evalError("un punto solo se suma o se resta con otro punto; para mover las dos "
+                       "coordenadas, A + (1, 1)");
+    const double s = op == T_PLUS ? 1 : -1;
+    x = l.items[0].num + s * r.items[0].num;
+    y = l.items[1].num + s * r.items[1].num;
+  } else if (op == T_STAR) {
+    if (dos)
+      return evalError("dos puntos no se multiplican; el producto escalar es "
+                       "A[0]*B[0] + A[1]*B[1]");
+    const Value &p = l.esPunto ? l : r;
+    x = p.items[0].num * otro.numero();
+    y = p.items[1].num * otro.numero();
+  } else {
+    if (r.esPunto) return evalError("no se puede dividir entre un punto; ¿querías su longitud, length(A)?");
+    if (r.numero() == 0) return evalError("división entre cero");
+    x = l.items[0].num / r.numero();
+    y = l.items[1].num / r.numero();
+  }
+  const char *fuera = "la cuenta con puntos se sale del rango de los números";
+  return Value::punto(finito(x, fuera).num, finito(y, fuera).num);
+}
+
 struct BinExpr : Expr {          // + - * / ^   y comparación/lógicos (§6.1)
   int op;
   ExprPtr l, r;
   BinExpr(int o, ExprPtr a, ExprPtr b) : op(o), l(std::move(a)), r(std::move(b)) {}
-  bool puedeSerPunto() const override { return false; }
+  bool puedeSerPunto() const override {
+    if (op == T_PLUS || op == T_MINUS) return l->puedeSerPunto() && r->puedeSerPunto();
+    if (op == T_STAR) return l->puedeSerPunto() || r->puedeSerPunto();
+    return op == T_SLASH && l->puedeSerPunto();
+  }
   Value eval(Scope &sc) const override {
     // and/or con cortocircuito: no evalúa la rama derecha si no hace falta
     // (permite guardas como `i < len(a) and a[i] > 0`). Booleano = número !=0.
     if (op == T_AND) return Value(l->eval(sc).numero() != 0.0 && r->eval(sc).numero() != 0.0 ? 1.0 : 0.0);
     if (op == T_OR)  return Value(l->eval(sc).numero() != 0.0 || r->eval(sc).numero() != 0.0 ? 1.0 : 0.0);
     Value lv = l->eval(sc), rv = r->eval(sc);
+    if (lv.esPunto || rv.esPunto) return cuentaConPuntos(op, lv, rv);
     // '+' con al menos un operando de cadena = concatenación (§6.1); el número se
     // formatea con %g. Los demás operadores son numéricos.
     if (op == T_PLUS && (lv.type == Value::STRING || rv.type == Value::STRING))
@@ -315,7 +370,8 @@ struct BinExpr : Expr {          // + - * / ^   y comparación/lógicos (§6.1)
         return Value((lv.str == rv.str) == (op == T_EQ) ? 1.0 : 0.0);
     }
     if (op == T_PLUS && (lv.type == Value::LIST || rv.type == Value::LIST))
-      evalError("las listas no se suman; escribe los elementos en una sola, [a, b, c]");
+      evalError("las listas no se suman; escribe los elementos en una sola, [a, b, c]. Un punto, "
+                "que sí se suma, va entre paréntesis: (x, y)");
     double a = lv.numero(), b = rv.numero();
     switch (op) {
       case T_PLUS:  return finito(a + b, "la suma se sale del rango de los números");
@@ -354,12 +410,15 @@ struct IndexExpr : Expr {        // lista[i]  (base 0)
   }
 };
 
-struct ArrayExpr : Expr {        // [ a, b, c ]
+struct ArrayExpr : Expr {        // [ a, b, c ], o (a, b) si va entre paréntesis
   std::vector<ExprPtr> elems;
+  bool parentesis = false;
   Value eval(Scope &sc) const override {
     Value out;
     out.type = Value::LIST;
     for (auto &e : elems) out.items.push_back(e->eval(sc));
+    out.esPunto = parentesis && out.items.size() == 2 &&
+                  out.items[0].type == Value::NUMBER && out.items[1].type == Value::NUMBER;
     return out;
   }
 };
@@ -456,10 +515,7 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
     if (fn == "xyz" && need(3)) {
       double X, Y;
       g_view3d.project(a[0].numero(), a[1].numero(), a[2].numero(), X, Y);
-      Value v; v.type = Value::LIST;
-      v.items.push_back(Value(X));
-      v.items.push_back(Value(Y));
-      return v;
+      return Value::punto(X, Y);
     }
     // rotate(A, 30), translate(A, 1, 0)…: con un punto dan un punto. Con un trayecto ni
     // llegan aquí: son un PathExpr.
@@ -474,11 +530,20 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
       Path p{point(a[0].items[0].numero(), a[0].items[1].numero())};
       const double u = a[1].numero();
       transform_points(op, u, need(3) ? a[2].numero() : u, p);
-      Value v; v.type = Value::LIST;
-      v.items.push_back(Value(p[0].x));
-      v.items.push_back(Value(p[0].y));
-      return v;
+      return Value::punto(p[0].x, p[0].y);
     }
+    // length(A): la longitud de un punto visto como vector; length(B-A) es la distancia.
+    // sqrt y no hypot: sqrt es exacta en toda plataforma y hypot depende de la libm.
+    if (fn == "length" && need(1)) {
+      if (!a[0].esPunto)
+        return evalError("length: mide un punto (x, y), y llegó ",
+                         a[0].type == Value::LIST ? "una lista; para contar sus elementos, len(xs)"
+                         : a[0].type == Value::STRING ? "el texto \"" + a[0].str + "\"" : "un número");
+      const double x = a[0].items[0].num, y = a[0].items[1].num;
+      return finito(std::sqrt(x*x + y*y), "length: el resultado se sale del rango de los números");
+    }
+    if (fn == "len"   && need(1) && a[0].esPunto)
+      return evalError("len: cuenta los elementos de una lista, y llegó un punto; para su longitud, length(A)");
     if (fn == "len"   && need(1) && a[0].type != Value::LIST)
       return evalError("len: cuenta los elementos de una lista, y llegó ",
                        a[0].type == Value::STRING ? "el texto \"" + a[0].str + "\"" : "un número");

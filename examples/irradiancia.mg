@@ -73,27 +73,23 @@ pU = xyz(cx + ra*e1x, cy + ra*e1y, cz + ra*e1z)
 pV = xyz(cx + ra*e2x, cy + ra*e2y, cz + ra*e2z)
 pA = xyz(0, 0, 0)
 
-ux = pU[0] - pO[0]   uy = pU[1] - pO[1]
-vx = pV[0] - pO[0]   vy = pV[1] - pO[1]
-det = ux*vy - uy*vx
-qx = pA[0] - pO[0]   qy = pA[1] - pO[1]
-aa = ( qx*vy - qy*vx) / det
-bb = (-qx*uy + qy*ux) / det
-DD = sqrt(aa*aa + bb*bb)
+u = pU - pO
+v = pV - pO
+q = pA - pO
+det = u[0]*v[1] - u[1]*v[0]
+aa = ( q[0]*v[1] - q[1]*v[0]) / det
+bb = (-q[0]*u[1] + q[1]*u[0]) / det
+DD = length((aa, bb))
 
 t0 = atan2(bb, aa)
 dt = acos(1/DD)
 
-% Los dos puntos de tangencia, ya en el espacio: las generatrices son rectas de
-% verdad del cono, así que se dibujan con xyz() en sus dos extremos.
+% Los dos puntos de tangencia. La proyección es lineal, así que se suman ya proyectados:
+% u y v son los dos radios perpendiculares del disco, vistos en la página.
 g1 = t0 + dt
 g2 = t0 - dt
-t1x = cx + ra*(cos(g1)*e1x + sin(g1)*e2x)
-t1y = cy + ra*(cos(g1)*e1y + sin(g1)*e2y)
-t1z = cz + ra*(cos(g1)*e1z + sin(g1)*e2z)
-t2x = cx + ra*(cos(g2)*e1x + sin(g2)*e2x)
-t2y = cy + ra*(cos(g2)*e1y + sin(g2)*e2y)
-t2z = cz + ra*(cos(g2)*e1z + sin(g2)*e2z)
+T1 = pO + cos(g1)*u + sin(g1)*v
+T2 = pO + cos(g2)*u + sin(g2)*v
 
 % --- el parche ΔP y la superficie, abajo ---
 % ΔP es un plano de la escena: el perpendicular a la normal que pasa por P.
@@ -110,8 +106,8 @@ smooth(closed=true) { -2.10 -0.21  -1.74 0.45  -0.90 0.33  -0.12 0.78
 
 % --- el cono: dA, sus dos generatrices, y dΩ ---
 line_width 0.7
-polyline { xyz(0,0,0)   xyz(t1x, t1y, t1z) }
-polyline { xyz(0,0,0)   xyz(t2x, t2y, t2z) }
+polyline { xyz(0,0,0)   T1 }
+polyline { xyz(0,0,0)   T2 }
 { plane3d(at=[cx, cy, cz], u=[ra*e1x, ra*e1y, ra*e1z], v=[ra*e2x, ra*e2y, ra*e2z])
   circle(1) { 0 0 } }
 
@@ -152,8 +148,7 @@ align "center"
 % `r` se aparta PERPENDICULARMENTE de su propia cota, en la página, así que sigue
 % puesta si se mueve la cámara.
 pR = xyz(0.40*cx, 0.40*cy, 0.40*cz)
-hR = sqrt(pC[0]*pC[0] + pC[1]*pC[1])
-text("$r$") { (pR[0] + 0.34*pC[1]/hR) (pR[1] - 0.34*pC[0]/hR) }
+text("$r$") { (pR + 0.34*(pC[1], -pC[0])/length(pC)) }
 % El rótulo va en la bisectriz DE LA PÁGINA, no en la del espacio: la proyección no
 % conserva la bisección, y puesto en la real caía sobre la flecha de n^. El arco mide;
 % el rótulo solo señala.
@@ -162,11 +157,9 @@ pNd = xyz(0, 1, 0)
 % Y se bisecta contra la GENERATRIZ más cercana a n^, no contra el eje: el hueco libre
 % lo bordea el cono. Medido desde P, en la página: n^ a 90°, generatriz a 75.7°, eje a
 % 63.5° — el cono se come casi toda la cuña.
-pG1 = xyz(t1x, t1y, t1z)
-pG2 = xyz(t2x, t2y, t2z)
 an  = atan2(pNd[1], pNd[0])
-ag  = atan2(pG1[1], pG1[0])
-if abs(atan2(pG2[1], pG2[0]) - an) < abs(ag - an) { ag = atan2(pG2[1], pG2[0]) }
+ag  = atan2(T1[1], T1[0])
+if abs(atan2(T2[1], T2[0]) - an) < abs(ag - an) { ag = atan2(T2[1], T2[0]) }
 am  = (an + ag) / 2
 rl  = 1.95                                 % más cerca del arco que marca el ángulo
 text("$\phi$") { rl*cos(am) rl*sin(am) }
@@ -174,7 +167,6 @@ text("$\phi$") { rl*cos(am) rl*sin(am) }
 % P se despega del parche por su propia esquina: se toma la esquina cercana ya
 % proyectada y se sigue un poco más en esa dirección.
 pQ = xyz(0.52, 0, 0.52)
-hQ = sqrt(pQ[0]*pQ[0] + pQ[1]*pQ[1])
-text("$P$") { (pQ[0] + 0.42*pQ[0]/hQ) (pQ[1] + 0.42*pQ[1]/hQ - 0.12) }
+text("$P$") { (pQ + 0.42*pQ/length(pQ) - (0, 0.12)) }
 align "right"
 text("$\Delta P$") { -0.72 -0.62 }

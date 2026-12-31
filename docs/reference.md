@@ -614,7 +614,7 @@ first = xs[0]
 ```
 
 **Functions:** `sin` `cos` `tan` `asin` `acos` `atan` `atan2(y,x)` `sqrt` `abs` `exp` `ln`
-`min(a,b,…)` `max(a,b,…)` `mod(a,b)` `deg(radians)` `rad(degrees)` `len(list)` `str(x)` `str(x,decimals)` `gray(g)`.
+`min(a,b,…)` `max(a,b,…)` `mod(a,b)` `deg(radians)` `rad(degrees)` `len(list)` `length(point)` `str(x)` `str(x,decimals)` `gray(g)`.
 Constants: `pi`, `true`, `false`. They cannot be reassigned or used as the name of a
 variable, a `for` variable or a parameter: `pi = 3.1416` is an error (it used to be ignored,
 and `pi` kept its usual value).
@@ -637,6 +637,25 @@ to trim an arc, for instance ([§4](#4-primitives))— instead of measuring them
 > abort too, even if the value is never drawn.
 
 **Operators:** `+ - * / ^`, comparison `== != < <= > >=`, logical `and` `or` `not`.
+
+**Point arithmetic.** Points can be added and subtracted, and multiplied or divided by a number.
+`length(A)` is the length of the vector, and `length(B-A)` the distance:
+
+```octave
+A = (0, 0)
+B = (3, 1)
+C = (1, 2)
+G = (A + B + C)/3                      % the centroid
+polyline { C (A+B)/2 }                 % a median
+dot(2) { G  A+0.25*(B-A) }             % and a point a quarter of the way along AB
+d = length(B - A)
+```
+
+A point is written in parentheses, `(x, y)`, or returned by a function: `point_at`, `xyz`, `rotate`…
+A list of two numbers, `[a, b]`, works as a coordinate but takes no part in this arithmetic. Neither does
+`A*B`, because it does not say which product you want (the dot product is `A[0]*B[0] + A[1]*B[1]`), nor `A + 1`.
+Inside a `plot` the arithmetic is done on the data: with a log axis, `(A+B)/2` does not fall halfway along the
+segment you see, and `point_at({ A B }, 0.5)` does.
 
 **Types are not converted for you.** A string or a list where a number goes is an error:
 `circle("3")`, `xs + [3]`, `closed="true"` (no quotes: `closed=true`). `==` and `!=` also compare
@@ -989,7 +1008,7 @@ paths and approximate on a genuinely curved bezier.
 <!-- mg-noexec: signatures, not code: the brackets mark the optional argument -->
 ```octave
 sample(&p, n [, curve=b])       % n points equally spaced by arc → a PATH
-point_at(&p, t [, curve=b])     % the point at t → [x, y]
+point_at(&p, t [, curve=b])     % the point at t → (x, y)
 angle_at(&p, t [, curve=b])     % angle (degrees) of the tangent at t → number
 ```
 
@@ -1548,7 +1567,7 @@ below the `exit` goes in a `%` comment.
 **Charts** · `plot` `xaxis` `yaxis` `axis` `rule` `legend`/`entry` `table`/`row` `grid` `numbers` `ticks`
 
 **Functions** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `min` `max` `exp` `ln` `mod`
-`deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
+`deg` `rad` `len` `length` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ c6453f5259ef92238436994f6e27451031c746b0 -->
+<!-- translated-from: referencia.md @ b3c98f0eb3a82899482fbce545f89190856fad24 -->

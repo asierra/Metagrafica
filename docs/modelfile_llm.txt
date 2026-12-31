@@ -227,7 +227,7 @@ foreshorten=)` · `plane3d(at=, u=, v=)` · función `xyz(x, y, z)`
 `numbers` `ticks`
 
 **Funciones** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `min` `max` `exp` `ln` `mod`
-`deg` `rad` `len` `str` `gray` `xyz`
+`deg` `rad` `len` `length` `str` `gray` `xyz`
 · constantes `pi` `true` `false`
 --- FIN DE REFERENCIA RÁPIDA MG ---
 

@@ -618,7 +618,7 @@ primero = xs[0]
 ```
 
 **Funciones:** `sin` `cos` `tan` `asin` `acos` `atan` `atan2(y,x)` `sqrt` `abs` `exp` `ln`
-`min(a,b,…)` `max(a,b,…)` `mod(a,b)` `deg(radianes)` `rad(grados)` `len(lista)` `str(x)` `str(x,decimales)` `gray(g)`.
+`min(a,b,…)` `max(a,b,…)` `mod(a,b)` `deg(radianes)` `rad(grados)` `len(lista)` `length(punto)` `str(x)` `str(x,decimales)` `gray(g)`.
 Constantes: `pi`, `true`, `false`. No se pueden reasignar ni usar como nombre de variable,
 de variable de un `for` o de parámetro: `pi = 3.1416` es error (antes se ignoraba y `pi`
 seguía valiendo lo de siempre).
@@ -640,6 +640,25 @@ ejemplo dónde recortar un arco ([§4](#4-primitivas))— en vez de medirlos sob
 > y elevar un negativo a un exponente fraccionario, aunque el valor no se llegue a dibujar.
 
 **Operadores:** `+ - * / ^`, comparación `== != < <= > >=`, lógicos `and` `or` `not`.
+
+**Aritmética de puntos.** Los puntos se suman y se restan, y se multiplican o dividen por un número.
+`length(A)` es la longitud del vector, y `length(B-A)` la distancia:
+
+```octave
+A = (0, 0)
+B = (3, 1)
+C = (1, 2)
+G = (A + B + C)/3                      % el baricentro
+polyline { C (A+B)/2 }                 % una mediana
+dot(2) { G  A+0.25*(B-A) }             % y un punto a un cuarto de AB
+d = length(B - A)
+```
+
+Un punto se escribe entre paréntesis, `(x, y)`, o lo devuelve una función: `point_at`, `xyz`, `rotate`…
+Una lista de dos números, `[a, b]`, sirve como coordenada pero no entra en estas cuentas. Tampoco valen `A*B`,
+porque no dice qué producto quieres (el escalar es `A[0]*B[0] + A[1]*B[1]`), ni `A + 1`. En un `plot` la
+cuenta se hace con los datos: con un eje log, `(A+B)/2` no cae a la mitad del segmento que se ve, y
+`point_at({ A B }, 0.5)` sí.
 
 **Los tipos no se convierten solos.** Un texto o una lista donde va un número es error:
 `circle("3")`, `xs + [3]`, `closed="true"` (sin comillas: `closed=true`). `==` y `!=` comparan
@@ -1003,7 +1022,7 @@ genuinamente curva.
 <!-- mg-noexec: firmas, no código: los corchetes marcan el argumento opcional -->
 ```octave
 sample(&p, n [, curve=b])       % n puntos equiespaciados por arco → un TRAYECTO
-point_at(&p, t [, curve=b])     % el punto en t → [x, y]
+point_at(&p, t [, curve=b])     % el punto en t → (x, y)
 angle_at(&p, t [, curve=b])     % ángulo (grados) de la tangente en t → número
 ```
 
@@ -1586,5 +1605,5 @@ foreshorten=)` · `plane3d(at=, u=, v=)` · función `xyz(x, y, z)`
 `numbers` `ticks`
 
 **Funciones** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `min` `max` `exp` `ln` `mod`
-`deg` `rad` `len` `str` `gray` `xyz`
+`deg` `rad` `len` `length` `str` `gray` `xyz`
 · constantes `pi` `true` `false`

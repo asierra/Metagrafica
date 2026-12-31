@@ -332,7 +332,8 @@ static ExprPtr parseAtom(Lexer &lx) {
       lx.next();
       ExprPtr first = parseExpression(lx);
       if (lx.accept(T_COMMA)) {
-        auto *arr = new ArrayExpr();          // tupla = lista
+        auto *arr = new ArrayExpr();          // tupla = lista; de dos números, un punto
+        arr->parentesis = true;
         arr->elems.push_back(std::move(first));
         arr->elems.push_back(parseExpression(lx));
         while (lx.accept(T_COMMA)) arr->elems.push_back(parseExpression(lx));
@@ -364,6 +365,11 @@ static ExprPtr parseAtom(Lexer &lx) {
         if (name == "path_x_max_at_y") return parsePathXBoundCall(lx, true);
         if (name == "point_at") return parsePathSampleCall(lx, false);
         if (name == "angle_at") return parsePathSampleCall(lx, true);
+        if (name == "length" && lx.peek().type == T_AMP) {
+          std::fprintf(stderr, "Error de sintaxis en %s: length mide un punto, length(B-A), y no un "
+                       "trayecto\n", lugar(lx.peek().line, lx.peek().col).c_str());
+          std::exit(1);
+        }
         auto *call = new CallExpr(name);
         if (lx.peek().type != T_RPAREN) {
           call->args.push_back(parseExpression(lx));
@@ -1560,10 +1566,7 @@ struct PathPointExpr : Expr {
     }
     point q = path_point(p, t, c);
     if (page) q = g_plotScale.toData(q);
-    Value v; v.type = Value::LIST;
-    v.items.push_back(Value(q.x));
-    v.items.push_back(Value(q.y));
-    return v;
+    return Value::punto(q.x, q.y);
   }
 };
 
@@ -1697,9 +1700,9 @@ static Path puntosDe(Scope &s, const std::vector<ExprPtr> &coords, size_t from, 
     Value v = coords[i]->eval(s);
     if (v.type == Value::LIST) {
       if (v.items.size() != 2)
-        evalError("una coordenada-lista debe ser un punto [x,y] (2 valores), en ", quien);
+        evalError("una coordenada-lista debe ser un punto (x, y) (2 valores), en ", quien);
       if (pending)
-        evalError("coordenada suelta sin pareja antes de un punto [x,y], en ", quien);
+        evalError("coordenada suelta sin pareja antes de un punto (x, y), en ", quien);
       path.push_back(point(v.items[0].numero(), v.items[1].numero()));
     } else if (!pending) {
       px = v.numero(); pending = true;

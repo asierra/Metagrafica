@@ -5769,3 +5769,17 @@ y ahí sí va el de la página (`angleFor`). Lo guarda `test/errors/muestreo_en_
 
 `reflectancia_vegetacion` deja de usar `sample`: el contorno de la banda es todo bézier, con el cierre recto escrito con los
 controles a 1/3 y 2/3. Desaparecen los quiebres de la meseta y el SVG baja de 73 a 59 KB.
+
+## 2026-12-31 (sexies) — Aritmética de puntos y `length`
+
+Salió de revisar si hacían falta funciones del usuario (`plan_funciones.md`): en las figuras 3-D lo que se repetía era la misma cuenta
+para cada coordenada. Ahora `A+B`, `A-B`, `-A`, `2*A` y `A/2` dan un punto, y `length(A)` su longitud.
+
+**Un punto no es cualquier lista de dos.** Por dentro eran lo mismo, y la primera idea era que toda lista de dos números se sumara.
+`franck_condon` lo desaconsejó: `aa = [a1, a2]` guarda un valor por estado, y sumarla como punto sería un error callado. Lo que
+distingue al punto es cómo se escribe, `(x, y)`, o que lo devuelva una función (`Value::esPunto`). `[x, y]` sigue valiendo como coordenada.
+
+**`length` y no `norm` ni `abs`:** es el nombre de los shaders y de Asymptote, y «normalizar» ya es otra cosa aquí. Para que no se
+confunda con `len`, cada una rechaza lo de la otra. `A*B` es error: no dice qué producto se quiere.
+
+En `irradiancia` las generatrices se suman ya proyectadas, porque la proyección es lineal. La salida es idéntica en los tres formatos.

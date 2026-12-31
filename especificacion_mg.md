@@ -638,7 +638,7 @@ for i = 0 to len(fills)-1 {
 }
 ```
 
-El elemento extraído **conserva su tipo**: `fills[i]` es una cadena y sirve donde iría `"red"`; una lista de números sirve donde iría un número. Las listas son valores de primera clase (se asignan y se pasan como argumento), pero **no participan en la aritmética**: solo se indexan y se consulta su `len`.
+El elemento extraído **conserva su tipo**: `fills[i]` es una cadena y sirve donde iría `"red"`; una lista de números sirve donde iría un número. Las listas son valores de primera clase (se asignan y se pasan como argumento), pero **no participan en la aritmética**: solo se indexan y se consulta su `len`. La excepción es el **punto** (2026-12-31): `(x, y)`, o lo que devuelve `point_at`, `xyz` o `rotate`, se suma y resta con otro punto y se multiplica o divide por un número; `length(A)` es su longitud. `[x, y]` sigue siendo una lista.
 
 ### 5.2 Operadores y funciones
 

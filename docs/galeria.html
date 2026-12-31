@@ -1640,27 +1640,23 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">pV</span> = <span class="f">xyz</span>(cx + ra*e2x, cy + ra*e2y, cz + ra*e2z)
 <span class="a">pA</span> = <span class="f">xyz</span>(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>)
 
-<span class="a">ux</span> = pU[<span class="n">0</span>] - pO[<span class="n">0</span>]   <span class="a">uy</span> = pU[<span class="n">1</span>] - pO[<span class="n">1</span>]
-<span class="a">vx</span> = pV[<span class="n">0</span>] - pO[<span class="n">0</span>]   <span class="a">vy</span> = pV[<span class="n">1</span>] - pO[<span class="n">1</span>]
-<span class="a">det</span> = ux*vy - uy*vx
-<span class="a">qx</span> = pA[<span class="n">0</span>] - pO[<span class="n">0</span>]   <span class="a">qy</span> = pA[<span class="n">1</span>] - pO[<span class="n">1</span>]
-<span class="a">aa</span> = ( qx*vy - qy*vx) / det
-<span class="a">bb</span> = (-qx*uy + qy*ux) / det
-<span class="a">DD</span> = <span class="f">sqrt</span>(aa*aa + bb*bb)
+<span class="a">u</span> = pU - pO
+<span class="a">v</span> = pV - pO
+<span class="a">q</span> = pA - pO
+<span class="a">det</span> = u[<span class="n">0</span>]*v[<span class="n">1</span>] - u[<span class="n">1</span>]*v[<span class="n">0</span>]
+<span class="a">aa</span> = ( q[<span class="n">0</span>]*v[<span class="n">1</span>] - q[<span class="n">1</span>]*v[<span class="n">0</span>]) / det
+<span class="a">bb</span> = (-q[<span class="n">0</span>]*u[<span class="n">1</span>] + q[<span class="n">1</span>]*u[<span class="n">0</span>]) / det
+<span class="a">DD</span> = <span class="f">length</span>((aa, bb))
 
 <span class="a">t0</span> = <span class="f">atan2</span>(bb, aa)
 <span class="a">dt</span> = <span class="f">acos</span>(<span class="n">1</span>/DD)
 
-<span class="c">% Los dos puntos de tangencia, ya en el espacio: las generatrices son rectas de</span>
-<span class="c">% verdad del cono, así que se dibujan con xyz() en sus dos extremos.</span>
+<span class="c">% Los dos puntos de tangencia. La proyección es lineal, así que se suman ya proyectados:</span>
+<span class="c">% u y v son los dos radios perpendiculares del disco, vistos en la página.</span>
 <span class="a">g1</span> = t0 + dt
 <span class="a">g2</span> = t0 - dt
-<span class="a">t1x</span> = cx + ra*(<span class="f">cos</span>(g1)*e1x + <span class="f">sin</span>(g1)*e2x)
-<span class="a">t1y</span> = cy + ra*(<span class="f">cos</span>(g1)*e1y + <span class="f">sin</span>(g1)*e2y)
-<span class="a">t1z</span> = cz + ra*(<span class="f">cos</span>(g1)*e1z + <span class="f">sin</span>(g1)*e2z)
-<span class="a">t2x</span> = cx + ra*(<span class="f">cos</span>(g2)*e1x + <span class="f">sin</span>(g2)*e2x)
-<span class="a">t2y</span> = cy + ra*(<span class="f">cos</span>(g2)*e1y + <span class="f">sin</span>(g2)*e2y)
-<span class="a">t2z</span> = cz + ra*(<span class="f">cos</span>(g2)*e1z + <span class="f">sin</span>(g2)*e2z)
+<span class="a">T1</span> = pO + <span class="f">cos</span>(g1)*u + <span class="f">sin</span>(g1)*v
+<span class="a">T2</span> = pO + <span class="f">cos</span>(g2)*u + <span class="f">sin</span>(g2)*v
 
 <span class="c">% --- el parche ΔP y la superficie, abajo ---</span>
 <span class="c">% ΔP es un plano de la escena: el perpendicular a la normal que pasa por P.</span>
@@ -1677,8 +1673,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 
 <span class="c">% --- el cono: dA, sus dos generatrices, y dΩ ---</span>
 <span class="e">line_width</span> <span class="n">0.7</span>
-<span class="p">polyline</span> { <span class="f">xyz</span>(<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>)   <span class="f">xyz</span>(t1x, t1y, t1z) }
-<span class="p">polyline</span> { <span class="f">xyz</span>(<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>)   <span class="f">xyz</span>(t2x, t2y, t2z) }
+<span class="p">polyline</span> { <span class="f">xyz</span>(<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>)   T1 }
+<span class="p">polyline</span> { <span class="f">xyz</span>(<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>)   T2 }
 { <span class="g">plane3d</span>(<span class="a">at</span>=[cx, cy, cz], <span class="a">u</span>=[ra*e1x, ra*e1y, ra*e1z], <span class="a">v</span>=[ra*e2x, ra*e2y, ra*e2z])
   <span class="p">circle</span>(<span class="n">1</span>) { <span class="n">0</span> <span class="n">0</span> } }
 
@@ -1719,8 +1715,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% `r` se aparta PERPENDICULARMENTE de su propia cota, en la página, así que sigue</span>
 <span class="c">% puesta si se mueve la cámara.</span>
 <span class="a">pR</span> = <span class="f">xyz</span>(<span class="n">0.40</span>*cx, <span class="n">0.40</span>*cy, <span class="n">0.40</span>*cz)
-<span class="a">hR</span> = <span class="f">sqrt</span>(pC[<span class="n">0</span>]*pC[<span class="n">0</span>] + pC[<span class="n">1</span>]*pC[<span class="n">1</span>])
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$r$</span>&quot;</span>) { (pR[<span class="n">0</span>] + <span class="n">0.34</span>*pC[<span class="n">1</span>]/hR) (pR[<span class="n">1</span>] - <span class="n">0.34</span>*pC[<span class="n">0</span>]/hR) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$r$</span>&quot;</span>) { (pR + <span class="n">0.34</span>*(pC[<span class="n">1</span>], -pC[<span class="n">0</span>])/<span class="f">length</span>(pC)) }
 <span class="c">% El rótulo va en la bisectriz DE LA PÁGINA, no en la del espacio: la proyección no</span>
 <span class="c">% conserva la bisección, y puesto en la real caía sobre la flecha de n^. El arco mide;</span>
 <span class="c">% el rótulo solo señala.</span>
@@ -1729,11 +1724,9 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% Y se bisecta contra la GENERATRIZ más cercana a n^, no contra el eje: el hueco libre</span>
 <span class="c">% lo bordea el cono. Medido desde P, en la página: n^ a 90°, generatriz a 75.7°, eje a</span>
 <span class="c">% 63.5° — el cono se come casi toda la cuña.</span>
-<span class="a">pG1</span> = <span class="f">xyz</span>(t1x, t1y, t1z)
-<span class="a">pG2</span> = <span class="f">xyz</span>(t2x, t2y, t2z)
 <span class="a">an</span>  = <span class="f">atan2</span>(pNd[<span class="n">1</span>], pNd[<span class="n">0</span>])
-<span class="a">ag</span>  = <span class="f">atan2</span>(pG1[<span class="n">1</span>], pG1[<span class="n">0</span>])
-<span class="k">if</span> <span class="f">abs</span>(<span class="f">atan2</span>(pG2[<span class="n">1</span>], pG2[<span class="n">0</span>]) - an) &lt; <span class="f">abs</span>(ag - an) { <span class="a">ag</span> = <span class="f">atan2</span>(pG2[<span class="n">1</span>], pG2[<span class="n">0</span>]) }
+<span class="a">ag</span>  = <span class="f">atan2</span>(T1[<span class="n">1</span>], T1[<span class="n">0</span>])
+<span class="k">if</span> <span class="f">abs</span>(<span class="f">atan2</span>(T2[<span class="n">1</span>], T2[<span class="n">0</span>]) - an) &lt; <span class="f">abs</span>(ag - an) { <span class="a">ag</span> = <span class="f">atan2</span>(T2[<span class="n">1</span>], T2[<span class="n">0</span>]) }
 <span class="a">am</span>  = (an + ag) / <span class="n">2</span>
 <span class="a">rl</span>  = <span class="n">1.95</span>                                 <span class="c">% más cerca del arco que marca el ángulo</span>
 <span class="p">text</span>(<span class="s">&quot;<span class="m">$\phi$</span>&quot;</span>) { rl*<span class="f">cos</span>(am) rl*<span class="f">sin</span>(am) }
@@ -1741,8 +1734,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% P se despega del parche por su propia esquina: se toma la esquina cercana ya</span>
 <span class="c">% proyectada y se sigue un poco más en esa dirección.</span>
 <span class="a">pQ</span> = <span class="f">xyz</span>(<span class="n">0.52</span>, <span class="n">0</span>, <span class="n">0.52</span>)
-<span class="a">hQ</span> = <span class="f">sqrt</span>(pQ[<span class="n">0</span>]*pQ[<span class="n">0</span>] + pQ[<span class="n">1</span>]*pQ[<span class="n">1</span>])
-<span class="p">text</span>(<span class="s">&quot;<span class="m">$P$</span>&quot;</span>) { (pQ[<span class="n">0</span>] + <span class="n">0.42</span>*pQ[<span class="n">0</span>]/hQ) (pQ[<span class="n">1</span>] + <span class="n">0.42</span>*pQ[<span class="n">1</span>]/hQ - <span class="n">0.12</span>) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$P$</span>&quot;</span>) { (pQ + <span class="n">0.42</span>*pQ/<span class="f">length</span>(pQ) - (<span class="n">0</span>, <span class="n">0.12</span>)) }
 <span class="e">align</span> <span class="s">&quot;right&quot;</span>
 <span class="p">text</span>(<span class="s">&quot;<span class="m">$\Delta P$</span>&quot;</span>) { -<span class="n">0.72</span> -<span class="n">0.62</span> }</pre></details>
         </div>

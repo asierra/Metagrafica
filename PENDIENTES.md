@@ -114,10 +114,8 @@ que cambiaría curvas ya dibujadas.
 
 **Lenguaje**
 
-- [ ] **Funciones del usuario** (`f(x) = x^2 - 2*x`): **sin decidir**; Alejandro no está convencido (2026-12-31). Antes,
-  revisar los ejemplos y ver en cuáles se repite una fórmula y qué se ganaría. Único caso visto hasta ahora:
-  `doob_parabolas` (`~/Dropbox/metagrafica/ejercicios/tugboat/`), que escribe dos veces cada parábola. El límite
-  ya estaba descrito en `plan_pseudo3d.md` §3.1.
+- [ ] **Funciones del usuario** (`f(x) = x^2 - 2*x`): **sin decidir**, y no antes del taller. Se revisaron los ejemplos el
+  2026-12-31: las piden `turning_points` y `franck_condon`. Reglas y choques en `plan_funciones.md`.
 
 **Herramientas**
 
