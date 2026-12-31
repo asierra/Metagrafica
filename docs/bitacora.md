@@ -5826,3 +5826,11 @@ Se llama `side_gap` y no `gap` porque el `gap` de `place` va en unidades de la f
 cuerpo de la letra: una fracción grande con `side="bottom"` pide más `side_gap`. Una dirección oblicua (`irradiancia`, `seccion_eficaz`) sigue a mano.
 
 `turning_points` lo usa en once rótulos, y es su cobertura.
+
+## 2026-12-31 (undecies) — `lib/geometria.mg`
+
+Cuatro structs: `AnguloRecto`, `Angulo`, `Iguales`, `Paralelas`. Última de las ideas sacadas de Asymptote; no tocó el lenguaje, porque
+los puntos ya se suman, se miden y se giran. `Angulo` marca el menor de los dos ángulos sin importar el orden, y el otro con
+`mayor=true`. Los tamaños van en unidades de la figura: una struct no puede dibujar en puntos.
+
+La lámina `marcas_geometria` es su único usuario. `images` solo regenera los SVG que ya están en `docs/img`: el primero se crea a mano.

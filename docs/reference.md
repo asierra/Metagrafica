@@ -1270,6 +1270,21 @@ include "pseudo3d.mg"      % relative to the file that includes it
 prisma(2, 1, 1.5)               % width, height, depth
 ```
 
+`geometria.mg` brings the **marks** of a geometry book, asked for by their points:
+
+```octave
+include "../lib/geometria.mg"
+A = (0, 0)   B = (4, 0)   C = (0, 3)
+polyline(closed=true) { A B C }
+AnguloRecto(B, A, C)             % right angle: a small square at A, between AB and AC
+Angulo(A, B, C, r=0.8)           % angle: an arc at B; n=2, double; mayor=true, the outer one
+Iguales(A, C, n=2)               % equal segments: two ticks halfway along AC
+Paralelas(A, B)                  % parallels: an arrowhead halfway along AB
+```
+
+Their sizes (`tam=`, `r=`) are in the units of the figure and meant for centimetres. All four, in
+[`examples/marcas_geometria.mg`](../examples/marcas_geometria.mg).
+
 The `include` must precede the use, and **compilation fails** if the file doesn't resolve. In `lib/` come
 `pseudo3d.mg` (pieces placed in the camera's scene of [§13](#13-pseudo-3d-scenes):
 `prisma` and `lamina`, of flat faces, and `cono` and `cilindro`, whose **silhouette is computed**), two **icons** —`satellite.mg` (`struct Satellite`) and `sun.mg` (`struct Sun`, the Sun: a
@@ -1664,4 +1679,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `length` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 6b5d27cfbe8ae9623026b9b5c7eaa91fc24c8bd1 -->
+<!-- translated-from: referencia.md @ 2be23c36d0b2a03ec4660a1e6e6795a5bfdebe3f -->

@@ -1289,6 +1289,21 @@ include "pseudo3d.mg"      % relativo al archivo que lo incluye
 prisma(2, 1, 1.5)               % ancho, alto, profundidad
 ```
 
+`geometria.mg` trae las **marcas** de un libro de geometría, que se piden con los puntos:
+
+```octave
+include "../lib/geometria.mg"
+A = (0, 0)   B = (4, 0)   C = (0, 3)
+polyline(closed=true) { A B C }
+AnguloRecto(B, A, C)             % cuadrito en A, entre AB y AC
+Angulo(A, B, C, r=0.8)           % arco en B; n=2, doble; mayor=true, el de fuera
+Iguales(A, C, n=2)               % dos rayitas a la mitad de AC
+Paralelas(A, B)                  % una punta a la mitad de AB
+```
+
+Sus tamaños (`tam=`, `r=`) van en unidades de la figura y están pensados para centímetros. Las cuatro, en
+[`examples/marcas_geometria.mg`](../examples/marcas_geometria.mg).
+
 El `include` debe preceder al uso, y **falla el compilado** si el archivo no resuelve. En
 `lib/` vienen `pseudo3d.mg` (piezas puestas en la escena de la cámara de
 [§13](#13-escenas-pseudo-3d): `prisma` y `lamina`, de caras planas, y `cono` y `cilindro`, cuya

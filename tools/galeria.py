@@ -121,7 +121,7 @@ GRUPOS = [
       "simple, para copiar y pegar.",
       "Catalogues: every shape, fill and symbol in its simplest form, to copy "
       "and paste."),
-     ["primitives", "fill_styles", "line_patterns", "markers-demo", "symbols",
+     ["primitives", "fill_styles", "line_patterns", "markers-demo", "marcas_geometria", "symbols",
       "texto", "path_sample", "path_transform", "sines"]),
 ]
 
@@ -129,6 +129,11 @@ GRUPOS = [
 # lo único que hay que escribir a mano al añadir un ejemplo (y si no se escribe,
 # la tarjeta sale en español con un aviso).
 TRAD = {
+    "marcas_geometria": (
+        "Geometry marks — right angle, angles, equal sides and parallels",
+        "Four textbook figures with the marks of `lib/geometria.mg`, asked for by their points: "
+        "`AnguloRecto(A, C, B)` is the right angle at C. The points are computed —the foot of the "
+        "altitude, the points of tangency— and `side` says on which side of its own each label goes."),
     "lupa": (
         "Effective potential of hydrogen, with a magnifying glass",
         "Four curves that run off to infinity near the origin: they are computed whole and "

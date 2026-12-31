@@ -4204,6 +4204,79 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
         </div>
       </article>
       <article class="tarjeta">
+        <div class="lienzo"><img src="img/marcas_geometria.svg" alt="Marcas de geometría — ángulo recto, ángulos, lados iguales y paralelas" loading="lazy"></div>
+        <div class="cuerpo">
+          <h3>Marcas de geometría — ángulo recto, ángulos, lados iguales y paralelas</h3>
+          <p>Cuatro figuras de libro de texto con las marcas de <code>lib/geometria.mg</code>, que se piden con los puntos: <code>AnguloRecto(A, C, B)</code> es el de vértice C. Los puntos se calculan —el pie de la altura, los de tangencia— y cada rótulo dice con <code>side</code> de qué lado del suyo va.</p>
+          <div class="pie"><code>marcas_geometria.mg</code>
+            <a href="https://github.com/asierra/Metagrafica/blob/main/examples/marcas_geometria.mg">ver en GitHub</a></div>
+          <details><summary>Ver el código que la dibuja</summary>
+            <pre class="mg"><span class="c">% Marcas de geometría — ángulo recto, ángulos, lados iguales y paralelas</span>
+<span class="c">%</span>
+<span class="c">% Cuatro figuras de libro de texto con las marcas de `lib/geometria.mg`, que se piden</span>
+<span class="c">% con los puntos: `AnguloRecto(A, C, B)` es el de vértice C. Los puntos se calculan</span>
+<span class="c">% —el pie de la altura, los de tangencia— y cada rótulo dice con `side` de qué lado</span>
+<span class="c">% del suyo va.</span>
+<span class="c">%</span>
+<span class="c">% NOTAS --------------------------------------------------------------------</span>
+<span class="c">% COBERTURA: es el único usuario de `lib/geometria.mg`. `Angulo` va llamado en los dos</span>
+<span class="c">% sentidos (los ángulos de la base del isósceles) y con `mayor=true` (su vértice): si se</span>
+<span class="c">% rompe la elección del menor, un arco sale por fuera del triángulo.</span>
+<span class="c">%</span>
+<span class="c">% Verificador: los cuadritos de 1 y 4 no se imponen, caen sobre ángulos que son rectos</span>
+<span class="c">% por construcción (Tales; radio y tangente). Si un punto se mueve, dejan de cerrar.</span>
+
+<span class="k">display_size</span> <span class="n">16</span> <span class="n">10</span>
+<span class="k">world_window</span> <span class="n">0</span> <span class="n">16</span> <span class="n">0</span> <span class="n">10</span>
+<span class="e">font_size</span> <span class="n">10</span>
+<span class="e">line_width</span> <span class="n">0.9</span>
+<span class="k">include</span> <span class="s">&quot;../lib/geometria.mg&quot;</span>
+
+{ <span class="e">translate</span> <span class="n">0.7</span> <span class="n">6</span>                              <span class="c">% 1. altura sobre la hipotenusa</span>
+    <span class="a">A</span> = (<span class="n">0</span>, <span class="n">0</span>)   <span class="a">B</span> = (<span class="n">6</span>, <span class="n">0</span>)   <span class="a">C</span> = <span class="n">6</span>*<span class="f">cos</span>(<span class="f">rad</span>(<span class="n">35</span>))*<span class="e">rotate</span>((<span class="n">1</span>, <span class="n">0</span>), <span class="n">35</span>)
+    <span class="a">H</span> = (C[<span class="n">0</span>], <span class="n">0</span>)
+    <span class="p">polyline</span>(<span class="a">closed</span>=<span class="n">true</span>) { A B C }
+    <span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.6</span>) { C H }
+    <span class="t">AnguloRecto</span>(A, C, B)   <span class="t">AnguloRecto</span>(B, H, C)
+    <span class="t">Angulo</span>(B, A, C, <span class="a">r</span>=<span class="n">0.8</span>)
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$\theta$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { <span class="n">0.8</span>*<span class="e">rotate</span>((<span class="n">1</span>, <span class="n">0</span>), <span class="n">17</span>) }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$A$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;left&quot;</span>) { A }   <span class="p">text</span>(<span class="s">&quot;<span class="m">$B$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { B }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$C$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;top&quot;</span>) { C }    <span class="p">text</span>(<span class="s">&quot;<span class="m">$H$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;bottom&quot;</span>) { H }
+}
+{ <span class="e">translate</span> <span class="n">9.3</span> <span class="n">6</span>                              <span class="c">% 2. isósceles</span>
+    <span class="a">A</span> = (<span class="n">0</span>, <span class="n">0</span>)   <span class="a">B</span> = (<span class="n">4.4</span>, <span class="n">0</span>)   <span class="a">C</span> = (<span class="n">2.2</span>, <span class="n">3</span>)   <span class="a">M</span> = (A+B)/<span class="n">2</span>
+    <span class="p">polyline</span>(<span class="a">closed</span>=<span class="n">true</span>) { A B C }
+    <span class="p">polyline</span>(<span class="a">line_width</span>=<span class="n">0.6</span>) { C M }
+    <span class="t">Iguales</span>(A, C)   <span class="t">Iguales</span>(B, C)   <span class="t">Iguales</span>(A, M, <span class="a">n</span>=<span class="n">2</span>)   <span class="t">Iguales</span>(M, B, <span class="a">n</span>=<span class="n">2</span>)
+    <span class="t">Angulo</span>(B, A, C, <span class="a">n</span>=<span class="n">2</span>)   <span class="t">Angulo</span>(A, B, C, <span class="a">n</span>=<span class="n">2</span>)   <span class="t">AnguloRecto</span>(B, M, C)
+    <span class="t">Angulo</span>(A, C, B, <span class="a">r</span>=<span class="n">0.35</span>, <span class="a">mayor</span>=<span class="n">true</span>)
+}
+{ <span class="e">translate</span> <span class="n">0.7</span> <span class="n">0.9</span>                            <span class="c">% 3. paralelas y una secante</span>
+    <span class="a">A</span> = (<span class="n">0</span>, <span class="n">0.6</span>)   <span class="a">B</span> = (<span class="n">6</span>, <span class="n">0.6</span>)   <span class="a">C</span> = (<span class="n">0</span>, <span class="n">2.6</span>)   <span class="a">D</span> = (<span class="n">6</span>, <span class="n">2.6</span>)
+    <span class="a">P</span> = (<span class="n">2</span>, <span class="n">0.6</span>)   <span class="a">Q</span> = (<span class="n">4</span>, <span class="n">2.6</span>)   <span class="a">u</span> = (Q-P)/<span class="f">length</span>(Q-P)
+    <span class="p">polyline</span> { A B ; C D }
+    <span class="p">polyline</span> { P-<span class="n">1.1</span>*u  Q+<span class="n">1.1</span>*u }
+    <span class="t">Paralelas</span>(P, B, <span class="a">n</span>=<span class="n">2</span>)   <span class="t">Paralelas</span>(Q, D, <span class="a">n</span>=<span class="n">2</span>)
+    <span class="t">Angulo</span>(B, P, Q)   <span class="t">Angulo</span>(C, Q, P)
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$\alpha$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { P+<span class="n">0.5</span>*<span class="e">rotate</span>((<span class="n">1</span>, <span class="n">0</span>), <span class="n">22</span>) }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$\alpha$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;left&quot;</span>) { Q-<span class="n">0.5</span>*<span class="e">rotate</span>((<span class="n">1</span>, <span class="n">0</span>), <span class="n">22</span>) }
+}
+{ <span class="e">translate</span> <span class="n">11.2</span> <span class="n">2</span>                             <span class="c">% 4. tangentes a un círculo desde un punto</span>
+    <span class="a">O</span> = (<span class="n">0</span>, <span class="n">0</span>)   <span class="a">P</span> = (<span class="n">3.8</span>, <span class="n">0</span>)   <span class="a">r</span> = <span class="n">1.5</span>
+    <span class="a">g</span> = <span class="f">deg</span>(<span class="f">acos</span>(r/P[<span class="n">0</span>]))
+    <span class="a">T</span> = r*<span class="e">rotate</span>((<span class="n">1</span>, <span class="n">0</span>), g)   <span class="a">U</span> = r*<span class="e">rotate</span>((<span class="n">1</span>, <span class="n">0</span>), -g)
+    <span class="p">circle</span>(r) { O }
+    <span class="p">polyline</span> { O T P U O }
+    <span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.5</span>) { O P }
+    <span class="t">AnguloRecto</span>(O, T, P)   <span class="t">AnguloRecto</span>(P, U, O)
+    <span class="t">Iguales</span>(T, P)   <span class="t">Iguales</span>(U, P)
+    <span class="p">dot</span>(<span class="n">2.5</span>) { O P T U }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$O$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;left&quot;</span>) { O }   <span class="p">text</span>(<span class="s">&quot;<span class="m">$P$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { P }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$T$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;top&quot;</span>) { T }    <span class="p">text</span>(<span class="s">&quot;<span class="m">$U$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;bottom&quot;</span>) { U }
+}</pre></details>
+        </div>
+      </article>
+      <article class="tarjeta">
         <div class="lienzo"><img src="img/symbols.svg" alt="Catálogo de los símbolos matemáticos que se escriben \comando." loading="lazy"></div>
         <div class="cuerpo">
           <h3>Catálogo de los símbolos matemáticos que se escriben \comando.</h3>

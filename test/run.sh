@@ -189,7 +189,8 @@ FORMATS="eps svg pdf"
 # `rotate` ni `scale` (fractal_tree, la otra recursión, compone transformaciones). Es
 # también la figura más pesada del corpus en número de primitivas (1165 polígonos).
 # lupa (2026-12-31) es la única con `clip`: el sujeto de la invariante (f) de la Capa 3.
-EXAMPLES="angulo_solido camaras ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns lupa markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample path_transform primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
+# marcas_geometria (2026-12-31) es el único usuario de lib/geometria.mg.
+EXAMPLES="angulo_solido camaras ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns lupa marcas_geometria markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample path_transform primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
 
 export LC_ALL=C
 
