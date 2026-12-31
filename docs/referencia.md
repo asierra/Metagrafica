@@ -917,6 +917,14 @@ smooth(&nodos, color="blue")         % o la dibuja directamente
 `smooth` trataría los controles como nodos. Si no necesitas los nodos, la curva puede quedarse con el
 mismo nombre: `path n = smooth(&n)`.
 
+El primer tramo y el último son parábolas, así que tres nodos ya dan un arco limpio. Para un contorno sin esquinas,
+`smooth(closed=true) { … }`: la suavidad da la vuelta y no hace falta repetir el primer nodo. `closed=` es de la
+forma que dibuja; al guardar la curva en un `path` no se puede pedir.
+
+`smooth` decide cuánto dobla según la distancia entre los nodos. Escrito **dentro de un `plot`**, la mide en la página,
+así que la curva no cambia con las unidades de los datos; si la calculas antes del `plot`, la mide en datos. Pon nodos
+en las crestas y donde la curva dobla: en un tramo casi recto no ayudan.
+
 > ⚠️ **Dentro de `{ }`, `&p` tiene que ser un trayecto de puntos, no una curva.** Lo que devuelven
 > `sine` y `smooth` trae puntos de control, y puestos como vértices darían otra figura: MG da error.
 > Pon en su lugar una muestra, `sample(&curva, 60, curve=true)`. `bezier { &curva }` sí vale.

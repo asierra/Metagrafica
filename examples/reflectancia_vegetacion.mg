@@ -97,7 +97,7 @@ path Cb_s = smooth {
     0.82 22.5  0.84 23.5  0.86 24.5  0.88 25.5  0.90 24.5
 }
 
-n_muestra = 60
+n_muestra = 200
 path Dt = sample(&Dt_s, n_muestra, curve=true)
 path Db = sample(&Db_s, n_muestra, curve=true)
 path Ct = sample(&Ct_s, n_muestra, curve=true)

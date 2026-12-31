@@ -904,6 +904,14 @@ smooth(&nodes, color="blue")         % or draws it directly
 `smooth` again would treat the control points as nodes. If you don't need the nodes, the curve can keep
 the same name: `path n = smooth(&n)`.
 
+The first and last stretches are parabolas, so three nodes already give a clean arc. For an outline with no corners,
+`smooth(closed=true) { … }`: the smoothness goes all the way round, and the first node need not be repeated. `closed=`
+belongs to the form that draws; it cannot be asked for when storing the curve in a `path`.
+
+`smooth` decides how much to bend from the distance between nodes. Written **inside a `plot`**, it measures that distance on
+the page, so the curve does not change with the units of the data; computed before the `plot`, it measures in data units. Put
+nodes at the crests and where the curve bends: on a nearly straight stretch they do not help.
+
 > ⚠️ **Inside `{ }`, `&p` must be a path of points, not a curve.** What `sine` and `smooth` return
 > carries control points, and used as vertices they would give another figure: MG reports an error.
 > Put a sample in its place, `sample(&curve, 60, curve=true)`. `bezier { &curve }` does work.
@@ -1535,4 +1543,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 7402424fe6401b0d351cb3336735a123be856fb6 -->
+<!-- translated-from: referencia.md @ 3832c8a3c376f0dbf35be5787b8307353af8f8c9 -->

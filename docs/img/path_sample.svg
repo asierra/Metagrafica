@@ -2,10 +2,10 @@
 <svg width="425.196850pt" height="212.598425pt" viewBox="0 -212.598425 425.196850 212.598425" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="-212.598425" width="425.196850" height="212.598425" fill="#ffffff"/>
 <g transform="scale(1, -1)">
-<path d="M 125.058 47.522 C 141.732 89.208, 158.017 172.258, 175.081 172.58 C 191.399 172.888, 208.43 60.0278, 225.104 60.0278 C 241.779 60.0278, 262.402 173.685, 275.127 172.58 C 286.771 171.569, 291.802 105.882, 300.139 72.5336 " fill="none" stroke-width="1.2" stroke="#000000" />
+<path d="M 125.058 47.522 C 141.342 130.572, 158.017 172.258, 175.081 172.58 C 191.399 172.888, 208.43 60.0278, 225.104 60.0278 C 241.779 60.0278, 262.402 173.685, 275.127 172.58 C 286.771 171.569, 295.108 138.22, 300.139 72.5336 " fill="none" stroke-width="1.2" stroke="#000000" />
 <circle cx="125.057897" cy="47.522001" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
-<circle cx="141.922535" cy="90.178237" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
-<circle cx="150.751769" cy="135.206684" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
+<circle cx="133.887131" cy="92.550448" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
+<circle cx="143.994279" cy="137.201629" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
 <circle cx="166.144391" cy="172.411341" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
 <circle cx="194.476769" cy="152.491757" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
 <circle cx="201.323557" cy="107.119543" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
@@ -13,24 +13,24 @@
 <circle cx="243.706494" cy="70.652423" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
 <circle cx="251.898943" cy="115.801068" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
 <circle cx="260.091392" cy="160.949713" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
-<circle cx="287.418899" cy="163.111453" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
-<circle cx="290.922787" cy="117.359522" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
+<circle cx="288.828402" cy="163.339941" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
+<circle cx="296.635065" cy="118.285511" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
 <circle cx="300.138953" cy="72.533580" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />
 <circle cx="125.057897" cy="47.522001" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="138.083365" cy="86.511606" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="150.019915" cy="125.860142" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="165.272240" cy="163.956390" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="189.320712" cy="150.093730" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="201.616687" cy="110.861118" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="214.975484" cy="72.004504" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="238.913639" cy="79.636767" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="252.167311" cy="118.549313" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="265.125883" cy="157.563951" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="284.995239" cy="153.345636" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<circle cx="292.558040" cy="112.937794" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="133.820635" cy="88.016887" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="144.994086" cy="127.903489" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="162.798393" cy="165.087885" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="188.980609" cy="151.001587" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="201.429786" cy="111.487773" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="214.827000" cy="72.308581" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="238.905139" cy="79.615553" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="252.254379" cy="118.828748" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="265.350973" cy="158.128993" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="287.993383" cy="154.361483" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
+<circle cx="296.000647" cy="113.756709" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
 <circle cx="300.138953" cy="72.533580" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
-<path d="M 214.975 72.0045 L 214.215 91.1174 L 209.598 83.0173 L 200.371 84.3568 Z " fill="#0000FF" stroke="none" />
-<polygon points="165.272,163.956 162.011,160.49 158.354,157.271 153.905,154.546 160.334,156.037 161.825,149.607 162.314,154.802 163.595,159.503 165.272,163.956 " fill="none" stroke="#800080" stroke-width="1.200000" stroke-miterlimit="5.5" />
+<path d="M 214.827 72.3086 L 214.067 91.4214 L 209.449 83.3214 L 200.222 84.6609 Z " fill="#0000FF" stroke="none" />
+<polygon points="162.798,165.088 159.022,162.192 154.894,159.604 150.064,157.631 156.649,158.067 157.085,151.481 158.405,156.53 160.426,160.962 162.798,165.088 " fill="none" stroke="#800080" stroke-width="1.200000" stroke-miterlimit="5.5" />
 <circle cx="115.053265" cy="205.094951" r="2.200000" fill="none" stroke="#FF0000" stroke-width="1.200000" />
 <text x="122.556739" y="-202.694951" transform="scale(1, -1)" text-anchor="start" fill="#000000" font-size="8.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">curve=true — punto sobre la curva</tspan></text>
 <circle cx="115.053265" cy="190.088004" r="2.200000" fill="none" stroke="#008000" stroke-width="1.200000" />

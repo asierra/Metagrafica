@@ -1357,6 +1357,27 @@ static std::map<std::string, std::unique_ptr<StructDef>> g_structs;
 static std::string claveDe(const StructDef &d) { return d.name + (d.params.empty() ? "()" : "(…)"); }
 static void usaStruct(const StructDef &d) { g_usadas.insert(claveDe(d)); }
 
+// Escala datos → página del plot cuyo contenido se está ejecutando. La usa `smooth`
+// (§9.2), que dobla según la DISTANCIA entre nodos: medida en datos, con y de 0 a
+// 1000 y x de 0 a 6, la curva se salía del eje y cambiaba con las unidades. En un
+// eje log la página es el logaritmo, y así ningún control baja de cero.
+struct PlotScale {
+  bool on = false, xlog = false, ylog = false;
+  double kx = 1, ky = 1;                       // cm de la caja por unidad (o por década)
+  bool covers(const Path &p) const {           // un dato imposible lo señala luego el plot
+    for (const point &q : p)
+      if ((xlog && q.x <= 0) || (ylog && q.y <= 0)) return false;
+    return on;
+  }
+  point toPage(point p) const {
+    return point(kx * (xlog ? std::log10(p.x) : p.x), ky * (ylog ? std::log10(p.y) : p.y));
+  }
+  point toData(point p) const {
+    return point(xlog ? std::pow(10, p.x/kx) : p.x/kx, ylog ? std::pow(10, p.y/ky) : p.y/ky);
+  }
+};
+static PlotScale g_plotScale;
+
 // --- Profundidad de recursión (§18) -----------------------------------------
 // Una struct puede invocarse a sí misma (§8.1). Sin límite, una recursión sin
 // condición de paro agota la pila del proceso y el compilador MUERE POR SEÑAL,
@@ -1391,7 +1412,10 @@ static void execStructBody(const StructDef *def, Scope &local, MetaGrafica &mg,
   }
   ++g_structDepth;
   g_callStack.push_back(CallFrame{"en la struct " + def->name + ", llamada desde", g_evalPos});
+  const PlotScale scale = g_plotScale;
+  g_plotScale = PlotScale();                  // el cuerpo va en SUS coordenadas, no en datos
   for (auto &st : def->body) st->run(local, mg, out);
+  g_plotScale = scale;
   g_callStack.pop_back();
   --g_structDepth;
 }
@@ -1765,23 +1789,20 @@ struct PathSample : PathExpr {
 };
 
 // smooth { pts } (§9.2): Bézier suave que pasa EXACTAMENTE por los puntos
-// dados (tangentes automáticas, path_to_bezier de splines.cpp). El motor
-// consume el primer y último punto como ayudas de tangente, así que aquí se
-// extienden los extremos por REFLEXIÓN (p0′ = 2·p0 − p1): la curva pasa
-// también por los extremos con tangente natural, y no se degenera la
-// parametrización por distancias (un duplicado daría distancia cero → NaN).
-// (V1: GNBZPATH, que exigía el mismo truco a mano en los datos.)
+// dados; la geometría, extremos y cierre incluidos, es smooth_to_bezier (splines.cpp).
+// (V1: GNBZPATH, que exigía repetir los extremos a mano en los datos.)
 // Compartida por las DOS formas de smooth (§9.2): la expresión de path
 // (PathSmooth, para componer con concat/fit) y la primitiva de dibujo
-// (PrimStmt, `smooth { nodos }`), igual que sine tiene ambas.
-static Path smoothPath(const Path &p) {
+// (PrimStmt, `smooth { nodos }`), igual que sine tiene ambas. Solo la primitiva
+// tiene closed=.
+static Path smoothPath(const Path &p, bool closed = false) {
   if (p.size() < 2) { evalError("smooth requiere al menos 2 puntos"); return Path(); }
-  size_t n = p.size();
-  Path ext;
-  ext.push_back(point(2 * p[0].x - p[1].x, 2 * p[0].y - p[1].y));
-  for (auto &q : p) ext.push_back(q);
-  ext.push_back(point(2 * p[n-1].x - p[n-2].x, 2 * p[n-1].y - p[n-2].y));
-  return path_to_bezier(ext);
+  if (!g_plotScale.covers(p)) return smooth_to_bezier(p, closed);
+  Path q = p;
+  for (point &pt : q) pt = g_plotScale.toPage(pt);
+  q = smooth_to_bezier(q, closed);
+  for (point &pt : q) pt = g_plotScale.toData(pt);
+  return q;
 }
 
 struct PathSmooth : PathExpr {
@@ -2555,7 +2576,7 @@ struct PrimStmt : Stmt {
                                    : "para dibujar la curva usa bezier(…), en ")).c_str(),
                lugar(g_evalPos));
       }
-      if (doSmooth) path = smoothPath(path);     // smooth(&p): suaviza los nodos de un path del álgebra §9
+      if (doSmooth) path = smoothPath(path, closed);     // smooth(&p): suaviza los nodos de un path del álgebra §9
       if (!path.empty()) {
         if (wantMarkers) markerPaths.push_back(path);
         auto p = std::make_unique<Polyline>(poly);
@@ -2572,7 +2593,7 @@ struct PrimStmt : Stmt {
       auto flush = [&](size_t end) {
         Path path = evalPath(s, start, end);
         start = end;
-        if (doSmooth && !path.empty()) path = smoothPath(path);  // cada subtrayecto ';' se suaviza por separado
+        if (doSmooth && !path.empty()) path = smoothPath(path, closed);  // cada subtrayecto ';' se suaviza por separado
         if (path.empty()) return;
         if (poly == GI_BEZIER && !doSmooth && !pathArg && (path.size() < 4 || path.size() % 3 != 1))
           evalError("bezier necesita 4, 7, 10… puntos de control, y con sus trayectos recibió ",
@@ -4147,6 +4168,18 @@ struct PlotStmt : Stmt {
       if (gridY) emitGrid(yaxis.get(), false, gcolY, gdY);
     }
 
+    // El `smooth` del contenido se mide en la página (ver PlotScale).
+    const PlotScale outerScale = g_plotScale;
+    {
+      PlotScale ps;
+      const double dx = xlog ? std::log10(x1) - std::log10(x0) : x1 - x0;
+      const double dy = ylog ? std::log10(y1) - std::log10(y0) : y1 - y0;
+      ps.xlog = xlog;  ps.ylog = ylog;
+      ps.on = dx != 0 && dy != 0 && bx1 != bx0 && by1 != by0;
+      if (ps.on) { ps.kx = (bx1 - bx0)/dx;  ps.ky = (by1 - by0)/dy; }
+      g_plotScale = ps;
+    }
+
     if (!xlog && !ylog) {
       // Ruta LINEAL: matriz envolvente datos→box (stretch), como fit de struct. Se
       // ejecuta el contenido dentro del envoltorio OPMPUSH/OPMPOP; los transforms
@@ -4221,6 +4254,8 @@ struct PlotStmt : Stmt {
       popTransforms(countTransforms(content), out);   // §11.1 del cuerpo (raro en log)
       out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
     }
+
+    g_plotScale = outerScale;
 
     // --- frame=: caja completa alrededor del plot (§13.7) --------------------
     // Reusa el `box=` que el plot ya tiene, en vez de obligar a repetir sus cuatro

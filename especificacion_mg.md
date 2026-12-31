@@ -1037,8 +1037,8 @@ path w += &plana
 control, así que la distinción que esta sección afirmaba —"en `spline` los puntos
 son de control, en `smooth` son nodos"— no existe en la geometría. Las dos rutas del
 motor (`splines_to_bezier` y `path_to_bezier`, ambas en `splines.cpp`) calculan la
-misma curva; `smooth` (§9.2) es la mejor de las dos, porque recupera los extremos por
-reflexión en vez de descartarlos. Un segundo nombre para la misma curva es justo el
+misma curva; `smooth` (§9.2) es la mejor de las dos, porque recupera los extremos en
+vez de descartarlos. Un segundo nombre para la misma curva es justo el
 problema de nomenclatura que §13.0 corrigió en los ejes.
 
 **Las cónicas no se soportan, y no se pierde nada.** Una Bézier cuadrática es un
@@ -1080,7 +1080,11 @@ smooth(&nodos)                                     % suaviza un path del álgebr
 
 *(Antes de 2026-07-20 solo existía la forma de expresión, así que dibujar exigía `bezier(smooth { … })` — que filtraba al documento el detalle de que `smooth` produce puntos de control. La forma primitiva la pidió el port de la Fig. del prob. ilustr. 3.2 de IMQ, que la necesitaba cuatro veces.)*
 
-**Implementado (2026-07-18)** como expresión de path (§9). El motor (`path_to_bezier`) consume primer y último punto como ayudas de tangente; `smooth` extiende los extremos por **reflexión** (`p0′ = 2·p0 − p1`) para que la curva pase también por ellos con tangente natural — el dup manual que exigía `GNBZPATH` ya no hace falta (y duplicar daría distancia cero → NaN en la parametrización).
+**Extremos y cierre (2026-12-31).** El primer tramo y el último son **parábolas**: el control del extremo sale del interior, `c1 = c2 − (p1 − p0)/3`. Con `closed=true` los vecinos se toman dando la vuelta, y la curva pasa sin esquina por el primer nodo; repetirlo al final no estorba. Con dos nodos es una recta. `closed=` solo existe en la primitiva, no en la expresión de path.
+
+**Recorte y escala (2026-12-31).** Si las tangentes de un tramo se cortan delante, ningún control pasa del cruce: pasado de largo, el tramo hace una S. Dentro de las llaves de un `plot`, `smooth` mide las distancias en la página (en un eje log, sobre el logaritmo); el cuerpo de una struct, en sus propias coordenadas.
+
+**Implementado (2026-07-18)** como expresión de path (§9); la geometría está en `smooth_to_bezier` (`splines.cpp`). Hasta el 2026-12-31 los extremos se extendían por reflexión (`p0′ = 2·p0 − p1`), que apunta la tangente derecho al vecino y mete una S, y `closed=true` cerraba con una recta.
 
 ### 9.3 trail — path por avance
 

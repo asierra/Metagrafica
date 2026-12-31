@@ -5693,3 +5693,51 @@ daría un metro.
 
 De paso: un `plot` sin `display_size` escribía `nan` en la salida, callado, porque el documento guardaba 0 × 0 cm mientras el
 backend usaba 10 × 10. Ahora el documento también empieza en 10 × 10.
+
+## 2026-12-31 — `smooth`: los extremos y el cierre
+
+Al rehacer en MG los ejemplos de Höppner (*TUGboat* 30:2), su primera figura salió con una S donde MetaPost da un arco. Dos
+defectos, ninguno de Catmull-Rom:
+
+- **Extremos.** El reflejo `p0′ = 2·p0 − p1` pone el primer control sobre la cuerda: la curva sale recta hacia el vecino y
+  tiene que doblar al revés para llegar con su tangente. Ahora el tramo extremo es una parábola, `c1 = c2 − (p1 − p0)/3`.
+- **Cierre.** `closed=true` suavizaba los nodos como curva abierta y cerraba con una recta. Se veía en el contorno de
+  `irradiancia` y nadie lo había notado. Ahora los vecinos se toman dando la vuelta.
+
+Se midieron tres reglas para el extremo contra curvas conocidas (cm): curvatura nula, parábola y reflejo de la tangente
+interior. Con tres nodos de una parábola, 0.210 antes, y 0.109, 0.000 y 0.169; contra MetaPost, 0.074 antes, y 0.051, 0.028
+y 0.026. El reflejo empata en los arcos, pero en una campana de tres nodos arranca hacia fuera. No todo mejora: la parábola de 5
+nodos pasa de 0.040 a 0.063. El 0.000 es de tres nodos simétricos; con (−1,1), (0,0), (2,4) quedan 0.153, contra 0.645.
+Quedan inflexiones de más que vienen de las tangentes **interiores** (una exponencial de 5 nodos): ver la entrada siguiente.
+
+Se mueven siete goldens de figura: `irradiancia`, `path_sample`, `path_transform`, `reflectancia_vegetacion`, `seccion_eficaz`,
+`tiro_parabolico` y `turning_points`. Los dos primeros a la vista, el resto apenas.
+
+## 2026-12-31 (bis) — `smooth`: el recorte y la medida en la página
+
+Al revisar lo anterior, antes del commit, salieron dos cosas:
+
+- **La parábola destapó un defecto viejo.** En un `plot` con x de 0 a 6 y y de 0 a 1000, la curva salía del origen hacia la
+  izquierda y volvía a cruzar el eje. Las distancias se medían en datos, donde y aplasta a x. Ahora un `smooth` escrito dentro
+  del `plot` mide en la página (`PlotScale`, `parserv3.cpp`). En un eje log mide el logaritmo; antes un control podía caer bajo
+  cero y abortar con un −8.42 que nadie había escrito. El cuerpo de una struct mide en sus propias coordenadas.
+- **La S entre nodos** no venía de la dirección de las tangentes sino del largo: el control se pasaba del cruce de las dos
+  tangentes. Ahora se recorta ahí (`clip_controls`), como `tension atleast 1` de MetaPost.
+
+Tramos con una S que la función no tiene, nodos al azar, en un prototipo:
+
+| | sin recorte | con recorte | Hobby |
+|---|---|---|---|
+| exponencial | 23 % | 0 % | 0 % |
+| saturación | 49 % | 0 % | 13 % |
+| parábola | 13 % | 0 % | 0 % |
+| seno | 49 % | 7 % | 13 % |
+| gaussiana | 28 % | 8 % | 5 % |
+
+**Hobby queda descartado para datos:** con x uniforme, 2566 de 3000 curvas retrocedían en x; la nuestra, medida en la página,
+ninguna. Lo que cuesta el recorte es que, en un salto brusco de pendiente, la S se vuelve una vuelta cerrada junto al nodo.
+Las S que quedan son de tangentes que apuntan al lado equivocado, y eso no se arregla acortando.
+
+Se mueven dos figuras: `irradiancia` (0.08 mm) y `reflectancia_vegetacion`, que pierde dos jorobas en la subida. En ésta subió
+`n_muestra` de 60 a 200: los quiebres de la meseta eran de `sample`, que también reparte en unidades de datos. Sus `smooth` se
+quedan fuera del `plot`: con el recorte, medir en la página no añade nada visible.

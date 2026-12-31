@@ -72,6 +72,16 @@ void get_bezier_tangents(point p0, point p1, point p2, point p3, point &t1, poin
 Path path_to_bezier(Path controlpoints);
 
 /**
+   smooth (spec §9.2): Bézier suave que pasa por TODOS los nodos, extremos
+   incluidos. Abierta, el primer y el último tramo son parábolas; con closed=true
+   la suavidad da la vuelta y la curva termina en el primer nodo, sin esquina.
+   Ningún control pasa del cruce de las dos tangentes de su tramo, que metería una S.
+   Pide al menos dos nodos; con dos es una recta. El resultado depende de las
+   distancias entre nodos: dentro de un plot hay que dárselos en la página.
+ */
+Path smooth_to_bezier(const Path &nodes, bool closed);
+
+/**
    Extensión en x del path al nivel y dado: xmin/xmax de sus cruces con la
    recta horizontal y = y_level. Devuelve false (y NO toca xmin/xmax) si el
    path no la cruza — el llamador debe verificar el retorno antes de leerlos.

@@ -87,7 +87,11 @@ que cambiaría curvas ya dibujadas.
 - [ ] Tangente declarada en un nodo (`{dir 30}` de MetaPost).
 - [ ] Mezclar recta y curva en un solo trayecto. Pide un tipo por segmento; los backends ya lo admiten.
   Rodeo exacto: una bézier con los controles a 1/3 y 2/3 es una recta.
-- [ ] Algoritmo de Hobby para `smooth`, si se cuestiona su calidad.
+- [ ] `smooth`: quedan algunas inflexiones de más donde la tangente interior apunta al lado equivocado de la cuerda. Hobby **no**
+  sirve para datos: se midió el 2026-12-31 y la curva retrocede en x (bitácora).
+- [ ] `sample` dentro de un `plot` reparte los puntos según la longitud en unidades de datos, y casi todos caen en lo empinado.
+  Rodeo: subir `n`.
+- [ ] `closed=` en la expresión: `path c = smooth(closed=true) { … }`. Hoy solo cierra la primitiva.
 - [ ] `transpose` (`plan_transpose.md`): falta un segundo ejemplo.
 - [ ] **`simplify(&p, error)`**: de muchos puntos a pocas béziers, para dibujar con `bezier`. Nombre y
   parámetros decididos por Alejandro (2026-12-29). `error` es una fracción del tamaño de la curva en cada eje
@@ -108,7 +112,17 @@ que cambiaría curvas ya dibujadas.
 - [ ] Ventanas anidadas (§16), que traerían `axis(edge=)` y paneles.
 - [ ] `alpha` (§4.11): EPS no lo tiene. Sobre fondo liso basta el color ya mezclado.
 - [ ] `dash=[10, 2]` (§4.10).
+- [ ] **`join=` y `cap=`: lo siguiente** (decidido por Alejandro, 2026-12-31). Están en la especificación y el compilador
+  rechaza `join=` (`cap=`, por comprobar). Hay diseño en `docs/plans/plan_lineas.md`. Los pide `hoppner1`
+  (`~/Dropbox/metagrafica/ejercicios/tugboat/`): sus esquinas agudas salen en pico.
 - [ ] Gradiente radial (`plan_gradientes.md`): libharu no lo implementa.
+
+**Lenguaje**
+
+- [ ] **Funciones del usuario** (`f(x) = x^2 - 2*x`): **sin decidir**; Alejandro no está convencido (2026-12-31). Antes,
+  revisar los ejemplos y ver en cuáles se repite una fórmula y qué se ganaría. Único caso visto hasta ahora:
+  `doob_parabolas` (`~/Dropbox/metagrafica/ejercicios/tugboat/`), que escribe dos veces cada parábola. El límite
+  ya estaba descrito en `plan_pseudo3d.md` §3.1.
 
 **Herramientas**
 

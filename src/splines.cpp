@@ -288,6 +288,71 @@ Path path_to_bezier(Path cp) {
   return outpath;
 }
 
+// Control de un extremo (p) a partir del interior (c, junto al vecino q): el que
+// hace del tramo una PARÁBOLA. Una cúbica es una parábola si su tercera diferencia
+// es cero, q − 3c + 3c1 − p = 0, y de ahí se despeja c1.
+static point parabolic_end(point p, point c, point q) {
+  return c - (q - p)/3.0;
+}
+
+static double cross(point a, point b) { return a.x*b.y - a.y*b.x; }
+
+// Recorte: si las tangentes de un tramo se cortan delante, ningún control pasa de
+// ese cruce. Pasado de largo, el tramo hace una S que los nodos no piden; la
+// dirección de la tangente no se toca (es el `tension atleast 1` de MetaPost).
+static void clip_controls(Path &b) {
+  for (size_t i = 0; i + 3 < b.size(); i += 3) {
+    const point u = b[i+1] - b[i], w = b[i+3] - b[i+2], d = b[i+3] - b[i];
+    const double a = cross(u, d), c = cross(d, w), k = cross(u, w);
+    // Casi paralelas (un tramo recto): el cruce sería ruido de redondeo.
+    if (fabs(k) <= 1e-9*sqrt((u.x*u.x + u.y*u.y)*(w.x*w.x + w.y*w.y))) continue;
+    if (a*k <= 0 || c*k <= 0) continue;        // el cruce no está delante de los dos
+    if (c/k < 1) b[i+1] = b[i]   + (c/k)*u;
+    if (a/k < 1) b[i+2] = b[i+3] - (a/k)*w;
+  }
+}
+
+Path smooth_to_bezier(const Path &nodes, bool closed) {
+  Path p = nodes;
+  // Cerrada, el primer nodo repetido al final es el mismo nodo, no otro.
+  if (closed && p.size() > 1 && distancesq(p.front(), p.back()) < 1e-18)
+    p.pop_back();
+  const size_t n = p.size();
+  if (n < 2) return Path();
+
+  // path_to_bezier consume el primer punto y el último como ayudas de tangente.
+  // Cerrada, los vecinos se toman dando la vuelta: no hay extremos.
+  if (closed && n > 2) {
+    Path ext;
+    ext.push_back(p[n-1]);
+    ext.insert(ext.end(), p.begin(), p.end());
+    ext.push_back(p[0]);
+    ext.push_back(p[1]);
+    Path b = path_to_bezier(ext);
+    clip_controls(b);
+    return b;
+  }
+
+  // Abierta: el reflejo del vecino solo sirve para no degenerar las distancias. Su
+  // tangente apunta derecho al vecino y obliga a la curva a doblar al revés (una S
+  // donde no la hay), así que con tres nodos o más se corrige (2026-12-31).
+  Path ext;
+  ext.push_back(2*p[0] - p[1]);
+  ext.insert(ext.end(), p.begin(), p.end());
+  ext.push_back(2*p[n-1] - p[n-2]);
+  Path b = path_to_bezier(ext);
+  if (n > 2) {
+    const size_t m = b.size();
+    // Un extremo repetido (costumbre de V1) da un tramo de longitud cero: se deja.
+    if (distancesq(p[0], p[1]) > 1e-18)
+      b[1] = parabolic_end(b[0], b[2], b[3]);
+    if (distancesq(p[n-1], p[n-2]) > 1e-18)
+      b[m-2] = parabolic_end(b[m-1], b[m-3], b[m-4]);
+  }
+  clip_controls(b);
+  return b;
+}
+
 
 // Cruces del path con la recta y = y_level; xmin/xmax de sus abscisas.
 // El contrato del retorno está en splines.h: false = no cruza, xmin/xmax

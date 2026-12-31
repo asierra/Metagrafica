@@ -62,6 +62,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   parámetros de una `struct` (da error). A cambio, `path n = smooth(&n)` funciona.
 - **Los trayectos que declara una `struct` son suyos**, como sus variables. Antes, uno con el mismo
   nombre que otro del documento lo reemplazaba sin aviso.
+- **`smooth` dobla de otro modo en los extremos y al cerrarse.** Salía recta hacia el segundo nodo y hacía una
+  S; ahora el primer tramo y el último son parábolas, y entre nodos ya no aparecen casi nunca eses que los datos no piden.
+  Dentro de un `plot` mide en la página y no en las unidades de los datos. `smooth(closed=true)` cerraba con una recta y dejaba una esquina; ahora es suave en todo
+  el contorno. La curva pasa por los mismos nodos, pero una figura que use `smooth` cambia un poco al recompilarla.
 - **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
   valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
   es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como
