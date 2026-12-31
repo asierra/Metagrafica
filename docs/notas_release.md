@@ -155,10 +155,11 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 
 ### Ejemplos y herramientas
 
-- Seis figuras nuevas: `ceniza_volcanica`, publicada en el *Journal of Applied Volcanology*
+- Siete figuras nuevas: `ceniza_volcanica`, publicada en el *Journal of Applied Volcanology*
   ([doi:10.1186/s13617-026-00176-5](https://doi.org/10.1186/s13617-026-00176-5)); `skewt_golfo`,
   un termodiagrama de un sondeo real; `reflectancia_vegetacion`; `mosaico_penrose`, un mosaico
-  hecho por recursión; `lupa`, que amplía parte de una gráfica, y `marcas_geometria`.
+  hecho por recursión; `lupa`, que amplía parte de una gráfica; `marcas_geometria`, y `rutherford`, cuatro trayectorias
+  calculadas con su fórmula.
 - `lib/geometria.mg`: ángulo recto, ángulos, segmentos iguales y paralelas, pedidos con sus puntos.
 - Los mapas de `lib/` tienen la mitad de vértices, sin cambio visible a tamaño de figura.
 - `skills/figuras-mg/` reúne el contexto para que un agente de IA escriba figuras en MetaGráfica.

@@ -309,6 +309,75 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
         </div>
       </article>
       <article class="tarjeta">
+        <div class="lienzo"><img src="img/rutherford.svg" alt="Dispersión de Rutherford — cuatro partículas alfa de la misma energía" loading="lazy"></div>
+        <div class="cuerpo">
+          <h3>Dispersión de Rutherford — cuatro partículas alfa de la misma energía</h3>
+          <p>Cada trayectoria es una hipérbola con foco en el núcleo, y se calcula de una sola cosa: el ángulo que se desvía. Un <code>for</code> arma la curva punto por punto. En la primera, el parámetro de impacto b y las asíntotas salen de la misma fórmula, y el ángulo se marca con <code>lib/geometria.mg</code>.</p>
+          <div class="pie"><code>rutherford.mg</code>
+            <a href="https://github.com/asierra/Metagrafica/blob/main/examples/rutherford.mg">ver en GitHub</a></div>
+          <details><summary>Ver el código que la dibuja</summary>
+            <pre class="mg"><span class="c">% Dispersión de Rutherford — cuatro partículas alfa de la misma energía</span>
+<span class="c">%</span>
+<span class="c">% Cada trayectoria es una hipérbola con foco en el núcleo, y se calcula de una sola</span>
+<span class="c">% cosa: el ángulo que se desvía. Un `for` arma la curva punto por punto. En la primera,</span>
+<span class="c">% el parámetro de impacto b y las asíntotas salen de la misma fórmula, y el ángulo se</span>
+<span class="c">% marca con `lib/geometria.mg`.</span>
+<span class="c">%</span>
+<span class="c">% NOTAS --------------------------------------------------------------------</span>
+<span class="c">% RECONSTRUCCIÓN de la Fig. 1.3 de de la Peña, «Introducción a la mecánica cuántica»,</span>
+<span class="c">% 3ª ed.; por eso no lleva número. La original tecleaba unos 80 puntos por curva, 349</span>
+<span class="c">% líneas de datos. Ajustados, son hipérbolas exactas con la misma `a` y desvíos de 30°,</span>
+<span class="c">% 59°, 91° y 150°; aquí van 60° y 90°. Salía además estirada en vertical, y los 30° se</span>
+<span class="c">% veían como unos 50°.</span>
+<span class="c">%</span>
+<span class="c">% r(f) = l/(e cos f - 1), e = 1/sen(theta/2), l = a(e^2-1), b = a cot(theta/2). `f` se</span>
+<span class="c">% mide desde el eje de la hipérbola.</span>
+<span class="c">%</span>
+<span class="c">% Verificador: las asíntotas de la primera se trazan aparte, con b y el centro de la</span>
+<span class="c">% hipérbola. Si la fórmula se rompe, la curva deja de pegarse a ellas.</span>
+
+<span class="k">display_size</span> <span class="n">16</span> <span class="n">4.6</span>
+<span class="k">world_window</span> <span class="n">0</span> <span class="n">16</span> -<span class="n">0.7</span> <span class="n">3.9</span>
+<span class="e">font_size</span> <span class="n">9</span>
+<span class="k">include</span> <span class="s">&quot;../lib/geometria.mg&quot;</span>
+
+<span class="a">a</span> = <span class="n">0.25</span>           <span class="c">% media distancia mínima, cm: la fija la energía</span>
+<span class="a">R</span> = <span class="n">3.4</span>            <span class="c">% hasta dónde se sigue cada trayectoria</span>
+
+<span class="c">% La hipérbola de foco en el núcleo que desvía `theta` grados a quien llega por la izquierda.</span>
+<span class="k">struct</span> <span class="t">Trayectoria</span>(theta) {
+    <span class="a">e</span> = <span class="n">1</span>/<span class="f">sin</span>(<span class="f">rad</span>(theta/<span class="n">2</span>))                    <span class="c">% excentricidad</span>
+    <span class="a">l</span> = a*(e^<span class="n">2</span>-<span class="n">1</span>)
+    <span class="a">eje</span> = <span class="n">90</span>+theta/<span class="n">2</span>                           <span class="c">% hacia dónde mira el vértice</span>
+    <span class="a">abre</span> = <span class="f">deg</span>(<span class="f">acos</span>((<span class="n">1</span>+l/R)/e))                <span class="c">% donde r = R</span>
+    <span class="a">t</span> = { }
+    <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">60</span> {
+        <span class="a">f</span> = abre-<span class="n">2</span>*abre*i/<span class="n">60</span>
+        t += { <span class="e">rotate</span>((l/(e*<span class="f">cos</span>(<span class="f">rad</span>(f))-<span class="n">1</span>), <span class="n">0</span>), eje+f) }
+    }
+    <span class="p">polyline</span>(<span class="r">&amp;t</span>, <span class="a">marker_end</span>=<span class="s">&quot;arrow&quot;</span>, <span class="a">marker_size</span>=<span class="n">5</span>)
+    <span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>) { -<span class="n">2.7</span> <span class="n">0</span>  <span class="n">0.5</span> <span class="n">0</span> }
+    <span class="p">dot</span>(<span class="n">2</span>) { <span class="n">0</span> <span class="n">0</span> }
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$&quot;</span></span> + <span class="f">str</span>(theta) + <span class="s">&quot;<span class="x">\degree</span><span class="m">$&quot;</span></span>, <span class="a">side</span>=<span class="s">&quot;bottom&quot;</span>, <span class="a">side_gap</span>=<span class="n">6</span>) { <span class="n">0</span> <span class="n">0</span> }
+}
+
+<span class="a">x</span> = [<span class="n">3.1</span>, <span class="n">7.9</span>, <span class="n">11.7</span>, <span class="n">15.4</span>]
+<span class="a">angulos</span> = [<span class="n">30</span>, <span class="n">60</span>, <span class="n">90</span>, <span class="n">150</span>]
+<span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">3</span> { <span class="t">Trayectoria</span>(angulos[i], <span class="a">at</span>=(x[i], <span class="n">0</span>)) }
+
+<span class="c">% En la primera: parámetro de impacto y ángulo de dispersión</span>
+<span class="a">b</span> = a/<span class="f">tan</span>(<span class="f">rad</span>(angulos[<span class="n">0</span>]/<span class="n">2</span>))
+<span class="a">N</span> = (x[<span class="n">0</span>], <span class="n">0</span>)
+<span class="a">V</span> = N + (-a, b)                                <span class="c">% donde se cruzan las asíntotas</span>
+<span class="a">u</span> = <span class="e">rotate</span>((<span class="n">1</span>, <span class="n">0</span>), angulos[<span class="n">0</span>])
+<span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>) { V+(-<span class="n">2.9</span>, <span class="n">0</span>)  V+(<span class="n">1.6</span>, <span class="n">0</span>) ; V  V+<span class="n">3</span>*u }
+<span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dotted&quot;</span>, <span class="a">line_width</span>=<span class="n">0.6</span>) { N  N+(<span class="n">0</span>, b) }
+<span class="t">Angulo</span>(V+(<span class="n">1</span>, <span class="n">0</span>), V, V+u, <span class="a">r</span>=<span class="n">0.9</span>)
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$\theta$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { V+<span class="n">0.9</span>*<span class="e">rotate</span>((<span class="n">1</span>, <span class="n">0</span>), angulos[<span class="n">0</span>]/<span class="n">2</span>) }
+<span class="p">text</span>(<span class="s">&quot;<span class="m">$b$</span>&quot;</span>, <span class="a">side</span>=<span class="s">&quot;right&quot;</span>) { N+(<span class="n">0</span>, b/<span class="n">2</span>) }</pre></details>
+        </div>
+      </article>
+      <article class="tarjeta">
         <div class="lienzo"><img src="img/elevacion_solar.svg" alt="Ángulos de elevación solar — la geometría de la iluminación en percepción remota" loading="lazy"></div>
         <div class="cuerpo">
           <h3>Ángulos de elevación solar — la geometría de la iluminación en percepción remota</h3>

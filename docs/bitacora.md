@@ -5834,3 +5834,9 @@ los puntos ya se suman, se miden y se giran. `Angulo` marca el menor de los dos 
 `mayor=true`. Los tamaños van en unidades de la figura: una struct no puede dibujar en puntos.
 
 La lámina `marcas_geometria` es su único usuario. `images` solo regenera los SVG que ya están en `docs/img`: el primero se crea a mano.
+
+## 2026-12-31 (duodecies) — `rutherford`, y para qué era `simplify`
+
+Las notas de julio de 2024 pedían reducir los puntos de estas curvas. Alejandro aclaró el origen: no había `for` ni fórmulas, así que
+de la Peña tecleaba listas larguísimas. Los datos de la Fig. 1.3 (`F1-3DATA.MG`) son hipérbolas exactas, comprobadas por ajuste, y la
+figura se calcula ahora entera. `simplify` queda en `PENDIENTES.md` solo para datos medidos.

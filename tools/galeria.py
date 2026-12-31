@@ -92,7 +92,7 @@ GRUPOS = [
       "deduce. Cambia un número y la figura entera se reacomoda.",
       "Nothing is measured by eye: you give the physical parameters and the "
       "geometry follows. Change one number and the whole figure rearranges itself."),
-     ["orbita_polar", "gravitacion_orbita", "elevacion_solar", "fractal_tree", "mosaico_penrose",
+     ["orbita_polar", "gravitacion_orbita", "rutherford", "elevacion_solar", "fractal_tree", "mosaico_penrose",
       "franck_condon", "turning_points"]),
     (("Escenas pseudo-3D", "Pseudo-3D scenes"),
      ("Se declara una cámara y la figura se describe en coordenadas del espacio: "
@@ -129,6 +129,12 @@ GRUPOS = [
 # lo único que hay que escribir a mano al añadir un ejemplo (y si no se escribe,
 # la tarjeta sale en español con un aviso).
 TRAD = {
+    "rutherford": (
+        "Rutherford scattering — four alpha particles of the same energy",
+        "Each path is a hyperbola with its focus at the nucleus, computed from a single thing: the "
+        "angle it is deflected by. A `for` builds the curve point by point. In the first one the "
+        "impact parameter b and the asymptotes come from the same formula, and the angle is marked "
+        "with `lib/geometria.mg`."),
     "marcas_geometria": (
         "Geometry marks — right angle, angles, equal sides and parallels",
         "Four textbook figures with the marks of `lib/geometria.mg`, asked for by their points: "

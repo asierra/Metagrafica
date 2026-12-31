@@ -90,7 +90,8 @@ que cambiaría curvas ya dibujadas.
 - [ ] `smooth`: quedan algunas inflexiones de más donde la tangente interior apunta al lado equivocado de la cuerda. Hobby **no**
   sirve para datos: se midió el 2026-12-31 y la curva retrocede en x (bitácora).
 - [ ] `transpose` (`plan_transpose.md`): falta un segundo ejemplo.
-- [ ] **`simplify(&p, error)`**: de muchos puntos a pocas béziers, para dibujar con `bezier`. Nombre y
+- [ ] **`simplify(&p, error)`**: de muchos puntos a pocas béziers. **Solo para datos medidos**, y ninguna figura lo pide: una curva
+  con fórmula se calcula con un `for` (`rutherford`, que sustituyó 349 líneas de puntos). Nombre y
   parámetros decididos por Alejandro (2026-12-29). `error` es una fracción del tamaño de la curva en cada eje
   (0.001 = una milésima), no puntos tipográficos: el trayecto se calcula sin saber a qué escala se dibujará.
   - *Algoritmo:* Schneider, «An Algorithm for Automatically Fitting Digitized Curves», *Graphics Gems*, 1990,
