@@ -317,6 +317,35 @@ matter of depth, and in 2-D you have to *decide* which half is behind. Full figu
 compound(fill="orange") { circle(2) { 0 0 }   circle(1) { 0 0 } }
 ```
 
+### `clip` — drawing only inside a shape
+
+The shape goes in parentheses, and what gets clipped, in braces:
+
+```octave
+path disc = circle(2) { 0 0 }
+clip(&disc) {
+    for x = -4 to 4 step 0.5 { polyline { x -3  x+2 3 } }
+}
+bezier(&disc)                                % the outline, if you want it
+```
+
+It clips everything: lines, fills, text and structs. The shape can be any path —an open one is closed for you—,
+named or written on the spot, `clip(rectangle { 0 0  4 3 }) { … }`. **It is not drawn.** The colour and the
+transformations inside do not leave the block, and a `clip` inside another leaves what is in both.
+
+Inside a `plot` the shape is given in data. This is how to cut at the frame a curve that runs off it:
+
+```octave
+plot(x=(0,10), y=(0,5), box=(1,1, 9,6), frame=true) {
+    path v = { }
+    for i = 1 to 100 { path v += { i/10 10/i } }
+    clip(rectangle { 0 0  10 5 }) { polyline(&v) }
+}
+```
+
+`clip` only affects the drawing: it does not return a path with the part that remains. Full figure in
+[`examples/lupa.mg`](../examples/lupa.mg).
+
 ### `brace` — the brace that spans a range
 
 It spans from one point to another and pushes its cusp out to the side. Each **pair** of
@@ -910,6 +939,20 @@ The example [`path_transform.mg`](../examples/path_transform.mg) shows all four.
 ```octave
 path wave  = sine(half_cycles=2, amplitude=1) { 0 0  4 0 }   % half-cycle between two ends
 path curve  = smooth { 0 0  1 2  3 1  4 3 }                   % passes through those NODES
+path disc  = circle(2) { 5 5 }                               % the outline of a circle
+path egg   = ellipse(2, 1) { 5 5 }
+path frame = rectangle { 0 0  4 3 }                          % or rectangle(w=4, h=3, at=(2, 1.5))
+```
+
+The outlines of `circle`, `ellipse` and `rectangle` are stored **without being drawn**, one per path, and return to
+their first point. The style is given when drawing them. Those of the circle and the ellipse are curves,
+`bezier(&disc)`; that of the rectangle is its vertices, `polygon(&frame)` or `polyline(&frame, closed=true)`.
+Everything you can do with a path works on them:
+
+```octave
+path orbit = ellipse(3, 1.5) { 0 0 }
+bezier(rotate(&orbit, 30))
+dot(sample(&orbit, 13, curve=true), size=2)     % spaced by length, not by angle
 ```
 
 If the nodes are already in a path —computed in a loop, for instance—, `smooth` takes it in
@@ -928,19 +971,19 @@ smooth(&nodes, color="blue")         % or draws it directly
 the same name: `path n = smooth(&n)`.
 
 The first and last stretches are parabolas, so three nodes already give a clean arc. For an outline with no corners,
-`smooth(closed=true) { … }`: the smoothness goes all the way round, and the first node need not be repeated. `closed=`
-belongs to the form that draws; it cannot be asked for when storing the curve in a `path`.
+`smooth(closed=true) { … }`: the smoothness goes all the way round, and the first node need not be repeated. It works
+when storing it too: `path c = smooth(closed=true) { … }` or `path c = smooth(&nodes, closed=true)`.
 
 `smooth` decides how much to bend from the distance between nodes. Written **inside a `plot`**, it measures that distance on
 the page, so the curve does not change with the units of the data; computed before the `plot`, it measures in data units. Put
 nodes at the crests and where the curve bends: on a nearly straight stretch they do not help.
 
-> ⚠️ **Inside `{ }`, `&p` must be a path of points, not a curve.** What `sine` and `smooth` return
-> carries control points, and used as vertices they would give another figure: MG reports an error.
+> ⚠️ **Inside `{ }`, `&p` must be a path of points, not a curve.** What `sine`, `smooth`, `circle` and `ellipse`
+> return carries control points, and used as vertices they would give another figure: MG reports an error.
 > Put a sample in its place, `sample(&curve, 60, curve=true)`. `bezier { &curve }` does work.
 
-> ⚠️ **To FILL a generated curve use `bezier(&p, fill=)`, not `polygon(&p, fill=)`.** `sine` and
-> `smooth` return Bézier **control** points, and `polygon` reads them as vertices: the fill comes
+> ⚠️ **To FILL a generated curve use `bezier(&p, fill=)`, not `polygon(&p, fill=)`.** `sine`,
+> `smooth`, `circle` and `ellipse` return Bézier **control** points, and `polygon` reads them as vertices: the fill comes
 > out with straight corners —a kite instead of the lobe—. MG **warns** about it (`polygon une con
 > rectas los puntos de control…`) and draws what you asked for. `bezier` interprets them as what they are, and
 > the fill closes itself along the chord joining the ends. It is what
@@ -1544,7 +1587,7 @@ below the `exit` goes in a `%` comment.
 ## 16. Quick reference
 
 **Primitives** · `polyline` `polygon` `rectangle` `circle` `ellipse` `arc` `dot` `marker` `bezier` `smooth`
-`polybar` `sine` `compound` `text`
+`polybar` `sine` `compound` `clip` `text`
 
 **State statements** · `color` `fill` `line_width` `dash` `cap` `join` `hatch` `hatch_gap` `outlinefill` `font`
 `font_size` `align` `valign`
@@ -1570,4 +1613,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `length` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ b3c98f0eb3a82899482fbce545f89190856fad24 -->
+<!-- translated-from: referencia.md @ 3b64b3d5bcfaac3dc9be4b041c9536f8aa6ce37b -->

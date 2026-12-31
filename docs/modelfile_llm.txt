@@ -203,7 +203,7 @@ ESTILO DE RESPUESTA:
 ## 16. Referencia rápida
 
 **Primitivas** · `polyline` `polygon` `rectangle` `circle` `ellipse` `arc` `dot` `marker`
-`bezier` `smooth` `polybar` `sine` `compound` `text`
+`bezier` `smooth` `polybar` `sine` `compound` `clip` `text`
 
 **Sentencias de estado** · `color` `fill` `line_width` `dash` `cap` `join` `hatch` `hatch_gap`
 `outlinefill` `font` `font_size` `align` `valign`

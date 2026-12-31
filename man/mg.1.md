@@ -154,6 +154,10 @@ so one line can draw many things. A path is a series of points `x1 y1 x2 y2 …`
 `compound { … }`
 :   Fuse several of the above into a single path, so that one fill covers them all.
 
+`clip(&p) { … }`
+:   Draw what is inside the braces only where it falls within the path, which is not
+    itself drawn. Any path will do: `clip(circle(2) { 0 0 }) { … }`.
+
 # APPEARANCE
 
 These are **state**: they apply to everything after them, until the end of the

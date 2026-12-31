@@ -316,6 +316,35 @@ detrás. Figura completa en [`examples/orbita_polar.mg`](../examples/orbita_pola
 compound(fill="orange") { circle(2) { 0 0 }   circle(1) { 0 0 } }
 ```
 
+### `clip` — dibujar solo dentro de una forma
+
+La forma va entre paréntesis, y lo que se recorta, entre llaves:
+
+```octave
+path disco = circle(2) { 0 0 }
+clip(&disco) {
+    for x = -4 to 4 step 0.5 { polyline { x -3  x+2 3 } }
+}
+bezier(&disco)                               % el contorno, si lo quieres
+```
+
+Recorta todo: líneas, rellenos, texto y structs. La forma puede ser cualquier trayecto —uno abierto se cierra
+solo—, con nombre o escrito ahí mismo, `clip(rectangle { 0 0  4 3 }) { … }`. **No se dibuja.** El color y las
+transformaciones de dentro no salen del bloque, y un `clip` dentro de otro deja lo que está en los dos.
+
+Dentro de un `plot` la forma va en datos. Es como se corta en el marco una curva que se sale de él:
+
+```octave
+plot(x=(0,10), y=(0,5), box=(1,1, 9,6), frame=true) {
+    path v = { }
+    for i = 1 to 100 { path v += { i/10 10/i } }
+    clip(rectangle { 0 0  10 5 }) { polyline(&v) }
+}
+```
+
+`clip` solo afecta al dibujo: no devuelve un trayecto con la parte que queda. Figura completa en
+[`examples/lupa.mg`](../examples/lupa.mg).
+
 ### `brace` — la llave que abarca un tramo
 
 Abarca de un punto a otro y saca su cúspide hacia el costado. Cada **par** de puntos es un
@@ -923,6 +952,20 @@ El ejemplo [`path_transform.mg`](../examples/path_transform.mg) muestra las cuat
 ```octave
 path onda = sine(half_cycles=2, amplitude=1) { 0 0  4 0 }   % media entre dos extremos
 path suave = smooth { 0 0  1 2  3 1  4 3 }                   % pasa por esos NODOS
+path disco = circle(2) { 5 5 }                               % el contorno de un círculo
+path huevo = ellipse(2, 1) { 5 5 }
+path marco = rectangle { 0 0  4 3 }                          % o rectangle(w=4, h=3, at=(2, 1.5))
+```
+
+Los contornos de `circle`, `ellipse` y `rectangle` se guardan **sin dibujarse**, uno por trayecto, y vuelven a
+su primer punto. El estilo se pone al dibujarlos. El del círculo y el de la elipse son curvas, `bezier(&disco)`;
+el del rectángulo son sus vértices, `polygon(&marco)` o `polyline(&marco, closed=true)`. Todo lo que se hace con un
+trayecto vale para ellos:
+
+```octave
+path orbita = ellipse(3, 1.5) { 0 0 }
+bezier(rotate(&orbita, 30))
+dot(sample(&orbita, 13, curve=true), size=2)    % repartidos por longitud, no por ángulo
 ```
 
 Si los nodos ya están en un trayecto —calculados en un lazo, por ejemplo—, `smooth` lo toma entre
@@ -941,19 +984,19 @@ smooth(&nodos, color="blue")         % o la dibuja directamente
 mismo nombre: `path n = smooth(&n)`.
 
 El primer tramo y el último son parábolas, así que tres nodos ya dan un arco limpio. Para un contorno sin esquinas,
-`smooth(closed=true) { … }`: la suavidad da la vuelta y no hace falta repetir el primer nodo. `closed=` es de la
-forma que dibuja; al guardar la curva en un `path` no se puede pedir.
+`smooth(closed=true) { … }`: la suavidad da la vuelta y no hace falta repetir el primer nodo. Vale
+igual al guardarla: `path c = smooth(closed=true) { … }` o `path c = smooth(&nodos, closed=true)`.
 
 `smooth` decide cuánto dobla según la distancia entre los nodos. Escrito **dentro de un `plot`**, la mide en la página,
 así que la curva no cambia con las unidades de los datos; si la calculas antes del `plot`, la mide en datos. Pon nodos
 en las crestas y donde la curva dobla: en un tramo casi recto no ayudan.
 
 > ⚠️ **Dentro de `{ }`, `&p` tiene que ser un trayecto de puntos, no una curva.** Lo que devuelven
-> `sine` y `smooth` trae puntos de control, y puestos como vértices darían otra figura: MG da error.
+> `sine`, `smooth`, `circle` y `ellipse` trae puntos de control, y puestos como vértices darían otra figura: MG da error.
 > Pon en su lugar una muestra, `sample(&curva, 60, curve=true)`. `bezier { &curva }` sí vale.
 
 > ⚠️ **Para RELLENAR una curva generada va `bezier(&p, fill=)`, no `polygon(&p, fill=)`.**
-> `sine` y `smooth` devuelven puntos de **control** de Bézier, y `polygon` los lee como
+> `sine`, `smooth`, `circle` y `ellipse` devuelven puntos de **control** de Bézier, y `polygon` los lee como
 > vértices: el relleno sale con esquinas rectas —una cometa en vez del lóbulo—. MG lo **avisa**
 > (`polygon une con rectas los puntos de control…`) y dibuja lo que pediste. `bezier` los interpreta
 > como lo que son, y el relleno cierra solo por la cuerda que une los extremos. Es lo que hace
@@ -1581,7 +1624,7 @@ un comentario `%`.
 ## 16. Referencia rápida
 
 **Primitivas** · `polyline` `polygon` `rectangle` `circle` `ellipse` `arc` `dot` `marker`
-`bezier` `smooth` `polybar` `sine` `compound` `text`
+`bezier` `smooth` `polybar` `sine` `compound` `clip` `text`
 
 **Sentencias de estado** · `color` `fill` `line_width` `dash` `cap` `join` `hatch` `hatch_gap`
 `outlinefill` `font` `font_size` `align` `valign`

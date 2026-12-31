@@ -65,6 +65,7 @@ protected:
   void deviceScale(double x, double y) override;
   void deviceShear(double x, double y) override;
   void deviceRotate(double angle) override;
+  void deviceClip(const Path &p, bool bezier) override;
 
   void applyDash() override;
   void applyLineCap() override;

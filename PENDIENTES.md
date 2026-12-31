@@ -89,7 +89,6 @@ que cambiaría curvas ya dibujadas.
   Rodeo exacto: una bézier con los controles a 1/3 y 2/3 es una recta.
 - [ ] `smooth`: quedan algunas inflexiones de más donde la tangente interior apunta al lado equivocado de la cuerda. Hobby **no**
   sirve para datos: se midió el 2026-12-31 y la curva retrocede en x (bitácora).
-- [ ] `closed=` en la expresión: `path c = smooth(closed=true) { … }`. Hoy solo cierra la primitiva.
 - [ ] `transpose` (`plan_transpose.md`): falta un segundo ejemplo.
 - [ ] **`simplify(&p, error)`**: de muchos puntos a pocas béziers, para dibujar con `bezier`. Nombre y
   parámetros decididos por Alejandro (2026-12-29). `error` es una fracción del tamaño de la curva en cada eje
@@ -114,12 +113,12 @@ que cambiaría curvas ya dibujadas.
 
 **Lenguaje**
 
-- [ ] **Funciones del usuario** (`f(x) = x^2 - 2*x`): **sin decidir**, y no antes del taller. Se revisaron los ejemplos el
+- [ ] **Funciones del usuario** (`f(x) = x^2 - 2*x`): **sin decidir**. Se revisaron los ejemplos el
   2026-12-31: las piden `turning_points` y `franck_condon`. Reglas y choques en `plan_funciones.md`.
 
 **Herramientas**
 
-- [ ] Editor web (`plan_interactivo.md`): después del taller y de congelar.
+- [ ] Editor web (`plan_interactivo.md`): después de congelar.
 - [ ] `--verbose` y `--debug` (`plan_verbose.md`), en espera: servirían a quien mantiene, no a quien
   empieza.
 - [ ] Fuente por defecto desde la línea de órdenes.

@@ -91,6 +91,9 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   recompilar una figura con exponentes, estos se mueven; el ancho del texto no cambia.
 - **`cap` y `join`**: la forma de los extremos y de las esquinas de una línea. `join="round"` quita el pico de una esquina aguda.
 - **Las esquinas agudas salen en punta también en SVG**, como en EPS y PDF; antes las cortaba.
+- **`clip(&p) { … }`** dibuja solo dentro de una forma. Corta en el marco una curva que se sale de él.
+- **`circle`, `ellipse` y `rectangle` se guardan como trayectos**: `path c = circle(2) { 0 0 }`. También `smooth(closed=true)`.
+- **Los puntos se suman**: `(A+B)/2`, `A + 0.5*(B-A)`, y `length(B-A)` da la distancia.
 - **`legend(fill="white")`**: un fondo para que la malla no cruce la leyenda.
 - **`min(a, b, …)` y `max(a, b, …)`.**
 - **Escapes en el texto**: `\{`, `\}`, `\$`, `\\` y `\/` dan el carácter tal cual. Hacían
@@ -148,10 +151,10 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 
 ### Ejemplos y herramientas
 
-- Cuatro figuras nuevas: `ceniza_volcanica`, publicada en el *Journal of Applied Volcanology*
+- Cinco figuras nuevas: `ceniza_volcanica`, publicada en el *Journal of Applied Volcanology*
   ([doi:10.1186/s13617-026-00176-5](https://doi.org/10.1186/s13617-026-00176-5)); `skewt_golfo`,
-  un termodiagrama de un sondeo real; `reflectancia_vegetacion`, y `mosaico_penrose`, un mosaico
-  hecho por recursión.
+  un termodiagrama de un sondeo real; `reflectancia_vegetacion`; `mosaico_penrose`, un mosaico
+  hecho por recursión, y `lupa`, que amplía parte de una gráfica.
 - Los mapas de `lib/` tienen la mitad de vértices, sin cambio visible a tamaño de figura.
 - `skills/figuras-mg/` reúne el contexto para que un agente de IA escriba figuras en MetaGráfica.
 - La galería muestra el código con resaltado de sintaxis.

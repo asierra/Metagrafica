@@ -608,6 +608,10 @@ Cada backend lo emite en su mecanismo nativo: `<linearGradient>` con `gradientUn
 
 ---
 
+### 4.15 Recorte (`clip`)
+
+`clip(<trayecto>) { sentencias }` (2026-12-31): lo de dentro solo se ve en el interior del trayecto. El cuerpo es un bloque de ámbito (§7.1). La forma se transforma con la matriz vigente, o con el mapeo del `plot`, y no se dibuja; interior por la regla *non-zero*. Usa el recorte nativo de cada formato (`clip`, `W n`, `<clipPath>`), así que las curvas son exactas. Dentro de `compound` es error.
+
 ## 5. Variables y expresiones
 
 Ámbito léxico. Las variables definidas fuera de un bloque son globales al archivo. El

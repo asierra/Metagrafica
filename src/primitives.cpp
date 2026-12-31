@@ -237,6 +237,11 @@ void Transform::draw(Display &g) {
   }
 }
 
+void Clip::draw(Display &g) {
+  if (opens) g.clipBegin(path, bezier);
+  else       g.clipEnd();
+}
+
 void GraphicsState::draw(Display &g) {
   switch (gstype) {
     case GS_PLUMEPOSITION: 

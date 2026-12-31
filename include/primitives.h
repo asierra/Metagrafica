@@ -59,7 +59,8 @@ enum GraphicsItemType {
   GI_POLYBAR,
   GI_HATCHATTR,        // los valores nuevos van AL FINAL: hay código que depende de los ordinales
   GI_GRADIENTATTR,
-  GI_BRACE
+  GI_BRACE,
+  GI_CLIP
 };
 
 enum AttributeType {
@@ -287,6 +288,23 @@ public:
 
 private:
   bool closed = false;
+};
+
+
+/**
+   Recorte: lo que se dibuja entre el que abre y el que cierra solo se ve dentro del
+   trayecto. Es un item con path para que la ruta log de `plot` lo mapee como a los demás.
+ */
+class Clip : public GraphicsItemWithPath {
+public:
+  Clip() : GraphicsItemWithPath(GI_CLIP), opens(false) { }            // el que cierra
+  Clip(Path p, bool curve) : GraphicsItemWithPath(GI_CLIP), bezier(curve) { path = std::move(p); }
+
+  void draw(Display &) override;
+
+private:
+  bool opens = true;
+  bool bezier = false;       // el path trae puntos de control (3k+1) y no vértices
 };
 
 

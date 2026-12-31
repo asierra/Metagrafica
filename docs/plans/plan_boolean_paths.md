@@ -9,6 +9,8 @@ Motivado por la necesidad de construir figuras geométricas complejas, enmascara
 ## Qué se va a implementar (Las tres patas)
 
 ### 1. Primitivas como generadores de trayectos
+✅ **Hecho el 2026-12-31** para `circle`, `ellipse` y `rectangle` (`PathShape`), sin biblioteca externa.
+
 Desacoplar la semántica de "dibujar" de la de "generar geometría". Permitir que las primitivas cerradas devuelvan un valor de tipo `path` si se asignan, en lugar de emitir comandos de dibujado.
 
 ```octave
@@ -23,6 +25,9 @@ Nuevas funciones puras en la sección de Álgebra de trayectos que toman dos o m
 *   `union(&a, &b)`: Retorna la silueta combinada ($A \cup B$).
 *   `difference(&a, &b)`: Retorna el primer trayecto menos el segundo ($A \setminus B$).
 *   `exclude(&a, &b)`: Retorna el área exclusiva (XOR).
+
+✅ **Recortar un dibujo ya se puede (2026-12-31):** `clip(&p) { … }`, con el recorte nativo de cada formato. Este plan queda para
+cuando haga falta el **trayecto** resultante, no solo verlo.
 
 ### 3. El enfoque de renderizado (`compound` extendido)
 Añadir el argumento `mode=` a la primitiva `compound` existente, permitiendo operaciones de recorte on-the-fly sin necesidad de declarar variables intermedias.

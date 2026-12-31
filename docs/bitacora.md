@@ -5783,3 +5783,24 @@ distingue al punto es cómo se escribe, `(x, y)`, o que lo devuelva una función
 confunda con `len`, cada una rechaza lo de la otra. `A*B` es error: no dice qué producto se quiere.
 
 En `irradiancia` las generatrices se suman ya proyectadas, porque la proyección es lineal. La salida es idéntica en los tres formatos.
+
+## 2026-12-31 (septies) — `circle`, `ellipse` y `rectangle` como trayectos
+
+Es el primer paso para `clip`: había que poder guardar la forma con que se recorta, y la más común, el círculo, no se podía.
+Lo pide `skewt_golfo`, cuyas líneas de fondo se cortaron a mano en el marco porque no hay recorte. `smooth(closed=true)` también
+se guarda ya en un `path`.
+
+El contorno **vuelve a su primer punto**, para que `sample` y `point_at` lo recorran entero. Por eso `polyline(&marco)` sin
+`closed=true` deja la esquina de inicio sin rematar, como cualquier polilínea que repite su primer vértice. Un trayecto es un solo
+contorno: dos centros son error, y también el estilo (`fill=`), que se perdería sin aviso.
+
+## 2026-12-31 (octies) — `clip`
+
+`clip(&p) { … }`, con llaves y no como sentencia: se ve dónde acaba el recorte. Usa el de cada formato, así que no hizo falta la
+biblioteca externa de `plan_boolean_paths.md` y las curvas quedan exactas. Dentro de `compound` es error: libharu no admite tocar el
+estado gráfico a mitad de un trazo.
+
+**El aviso de lienzo en blanco** mide lo que se dibuja, y con un recorte lo de fuera no deja tinta: `noteInk` acota a la caja del
+`clip`. Sin eso, una curva que se va a infinito y se corta en el marco contaría como tinta fuera de la página.
+
+La cobertura es `lupa` y la invariante (f) de la Capa 3: si un formato omitiera un recorte, el golden lo bendeciría.

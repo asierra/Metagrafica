@@ -1036,3 +1036,16 @@ void PDFDisplay::deviceRotate(double angle) {
   HPDF_Page_Concat(page, c, s, -s, c, e, f);
 }
 // deviceInitMatrix: sin override — no hay "defaultmatrix" en un stream PDF
+
+void PDFDisplay::deviceClip(const Path &p, bool bezier) {
+  HPDF_Page_MoveTo(page, p[0].x, p[0].y);
+  if (bezier)
+    for (size_t i = 1; i + 2 < p.size(); i += 3)
+      HPDF_Page_CurveTo(page, p[i].x, p[i].y, p[i+1].x, p[i+1].y, p[i+2].x, p[i+2].y);
+  else
+    for (size_t i = 1; i < p.size(); i++)
+      HPDF_Page_LineTo(page, p[i].x, p[i].y);
+  HPDF_Page_ClosePath(page);
+  HPDF_Page_Clip(page);
+  HPDF_Page_EndPath(page);
+}

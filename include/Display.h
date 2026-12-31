@@ -357,6 +357,26 @@ public:
   virtual void pushDrawState() { dsstack.push(dspstate); }
   virtual void popDrawState() { if (!dsstack.empty()) { dspstate = dsstack.top(); dsstack.pop(); } }
 
+  /// Recorte (§4.15): acota también el estado de dibujo, como un bloque. El path llega en
+  /// mundo; los backends lo reciben ya en dispositivo.
+  void clipBegin(const Path &world, bool bezier) {
+    pushDrawState();
+    Path p = world;
+    InkBox b;
+    for (point &q : p) {
+      mt.transform(q.x, q.y);
+      b.add(q.x, q.y);
+    }
+    if (!inkclip.empty()) b.meet(inkclip.top());
+    inkclip.push(b);
+    deviceClip(p, bezier);
+  }
+  void clipEnd() {
+    deviceClipEnd();
+    if (!inkclip.empty()) inkclip.pop();
+    popDrawState();
+  }
+
   void saveMatrix(PredefinedMatrix pdmt) { if (pdmt == MTST) mtstack.push(mtst); }
   void popMatrix() {
     if (mtstack.empty()) {
@@ -406,6 +426,11 @@ protected:
   virtual void deviceShear(double x, double y) = 0;
   virtual void deviceRotate(double angle) = 0;
   virtual void deviceInitMatrix() {}
+
+  /// Recorta al trayecto, en coordenadas de dispositivo, dentro del gsave de
+  /// pushDrawState. deviceClipEnd solo hace falta donde el recorte es un elemento que se cierra.
+  virtual void deviceClip(const Path &p, bool bezier) = 0;
+  virtual void deviceClipEnd() {}
 
   /// Hooks de emisión del estilo de línea. No-op por defecto: SVG no los
   /// necesita (lee dspstate al construir el atributo de estilo del elemento).
@@ -472,8 +497,32 @@ protected:
   double inkx0 = 0, inky0 = 0, inkx1 = 0, inky1 = 0;
   bool has_ink = false;
 
+  struct InkBox {
+    double x0 = 1e30, y0 = 1e30, x1 = -1e30, y1 = -1e30;
+    void add(double x, double y) {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    void meet(const InkBox &o) {
+      if (o.x0 > x0) x0 = o.x0;
+      if (o.y0 > y0) y0 = o.y0;
+      if (o.x1 < x1) x1 = o.x1;
+      if (o.y1 < y1) y1 = o.y1;
+    }
+  };
+  /// Cajas de los recortes abiertos: lo que cae fuera no deja tinta.
+  std::stack<InkBox> inkclip;
+
   /// Registra un punto de DISPOSITIVO en la cobertura.
   void noteInk(double dx, double dy) {
+    if (!inkclip.empty()) {
+      const InkBox &b = inkclip.top();
+      if (b.x0 > b.x1 || b.y0 > b.y1) return;
+      dx = dx < b.x0 ? b.x0 : dx > b.x1 ? b.x1 : dx;
+      dy = dy < b.y0 ? b.y0 : dy > b.y1 ? b.y1 : dy;
+    }
     if (!has_ink) { inkx0 = inkx1 = dx; inky0 = inky1 = dy; has_ink = true; return; }
     if (dx < inkx0) inkx0 = dx;
     if (dx > inkx1) inkx1 = dx;

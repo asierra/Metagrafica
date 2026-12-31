@@ -881,3 +881,15 @@ void EPSDisplay::structureDefBegin(std::string name) {
 }
 
 void EPSDisplay::structureDefEnd() { fprintf(file, "} bind def\n"); }
+
+void EPSDisplay::deviceClip(const Path &p, bool bezier) {
+  fprintf(file, "newpath\n%f %f moveto\n", p[0].x, p[0].y);
+  if (bezier)
+    for (size_t i = 1; i + 2 < p.size(); i += 3)
+      fprintf(file, "%f %f %f %f %f %f curveto\n", p[i].x, p[i].y, p[i+1].x, p[i+1].y,
+              p[i+2].x, p[i+2].y);
+  else
+    for (size_t i = 1; i < p.size(); i++)
+      fprintf(file, "%f %f lineto\n", p[i].x, p[i].y);
+  fprintf(file, "closepath clip newpath\n");
+}

@@ -74,6 +74,8 @@ class SVGDisplay: public Display {
   void deviceScale(double x, double y) override;
   void deviceShear(double x, double y) override;
   void deviceRotate(double angle) override;
+  void deviceClip(const Path &p, bool bezier) override;
+  void deviceClipEnd() override;
 
  private:
   // Helpers internos para generar el estilo SVG basado en dspstate
@@ -120,6 +122,7 @@ class SVGDisplay: public Display {
   std::stack<int> group_stack;     // Rastrea cuántas etiquetas <g> abrir por cada save()
   int current_open_groups = 0;     // Etiquetas <g> abiertas en el entorno actual
   std::set<std::string> emitted_patterns; // ids de <pattern> ya emitidos (dedup)
+  int clip_count = 0;                       // para el id de cada <clipPath>
   bool math_font_emitted = false;          // @font-face de LM Math ya emitido (perezoso)
 };
 

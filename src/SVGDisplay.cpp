@@ -899,3 +899,23 @@ void SVGDisplay::text(string s) {
     ts.script = 0;
     cur_x += text_width(ts, s) * dspstate.fontSize;
 }
+
+// El <g> recortado se abre con el mismo criterio que save(): los grupos que se abran dentro
+// se cierran con él.
+void SVGDisplay::deviceClip(const Path &p, bool bezier) {
+    const int id = ++clip_count;
+    fprintf(file, "<defs><clipPath id=\"mgclip%d\"><path d=\"M %f %f", id, p[0].x, p[0].y);
+    if (bezier)
+        for (size_t i = 1; i + 2 < p.size(); i += 3)
+            fprintf(file, " C %f %f, %f %f, %f %f", p[i].x, p[i].y, p[i+1].x, p[i+1].y,
+                    p[i+2].x, p[i+2].y);
+    else
+        for (size_t i = 1; i < p.size(); i++)
+            fprintf(file, " L %f %f", p[i].x, p[i].y);
+    fprintf(file, " Z\"/></clipPath></defs>\n");
+    group_stack.push(current_open_groups);
+    current_open_groups = 0;
+    fprintf(file, "<g clip-path=\"url(#mgclip%d)\">\n", id);
+}
+
+void SVGDisplay::deviceClipEnd() { restore(); }

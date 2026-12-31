@@ -108,7 +108,7 @@ GRUPOS = [
       "heredan los rangos y se rotulan solos.",
       "A plot maps data units to a box in centimetres; the axes inherit the "
       "ranges and label themselves."),
-     ["quickstart", "skewt_golfo", "ceniza_volcanica", "fig6-4", "fig4-4", "reflectancia_vegetacion",
+     ["quickstart", "skewt_golfo", "ceniza_volcanica", "fig6-4", "fig4-4", "lupa", "reflectancia_vegetacion",
       "fig_polybar", "fig1", "tiro_parabolico"]),
     (("Ilustraciones y diagramas", "Illustrations and diagrams"),
      ("Diagramas de aparato y esquemas, donde mandan las estructuras, la "
@@ -129,6 +129,12 @@ GRUPOS = [
 # lo único que hay que escribir a mano al añadir un ejemplo (y si no se escribe,
 # la tarjeta sale en español con un aviso).
 TRAD = {
+    "lupa": (
+        "Effective potential of hydrogen, with a magnifying glass",
+        "Four curves that run off to infinity near the origin: they are computed whole and "
+        "`clip` cuts them at the frame. The lens draws the same `plot` four times larger and "
+        "clips it with a circle, so it magnifies the curves without thickening the lines. The "
+        "two tangents joining it to its spot come from adding points and rotating them."),
     "ceniza_volcanica": (
         "Volcanic ash descriptors — GOES-16 ABI histograms of Popocatépetl",
         "Fig. 3 of a published research article, in its original source: five "

@@ -188,7 +188,8 @@ FORMATS="eps svg pdf"
 # la struct recibe los vértices del triángulo y se llama con los puntos de corte, sin
 # `rotate` ni `scale` (fractal_tree, la otra recursión, compone transformaciones). Es
 # también la figura más pesada del corpus en número de primitivas (1165 polígonos).
-EXAMPLES="angulo_solido camaras ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample path_transform primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
+# lupa (2026-12-31) es la única con `clip`: el sujeto de la invariante (f) de la Capa 3.
+EXAMPLES="angulo_solido camaras ceniza_volcanica curvas3 elevacion_solar espectro fig1 fig2-1 fig2-5 fig4-1 fig4-4 fig6-4 fig_polybar fill_styles fractal_tree franck_condon gravitacion_orbita irradiancia line_patterns lupa markers-demo mosaico_penrose multietapa onda_electromagnetica orbita_polar path_sample path_transform primitives quickstart reflectancia_vegetacion rpstest seccion_eficaz sines skewt_golfo symbols texto tiro_parabolico turning_points"
 
 export LC_ALL=C
 
@@ -392,7 +393,11 @@ for example in $EXAMPLES; do
         # marcan con «-»— y esas dos comparan solo EPS contra SVG.
         case "$fmt" in
             eps) c3_text_eps=$(grep -cE '\)[[:space:]]*(show|cshow|rshow|ashow)$' "$outfile")
-                 c3_grad_eps=$(grep -ao 'shfill' "$outfile" | wc -l | tr -d ' ') ;;
+                 c3_grad_eps=$(grep -ao 'shfill' "$outfile" | wc -l | tr -d ' ')
+                 # `clip newpath` es el de la primitiva; `gsave clip`, el de tramados y
+                 # degradados, que en el PDF también dejan un W.
+                 c3_clip_eps=$(grep -c 'clip newpath$' "$outfile")
+                 c3_clipint_eps=$(grep -c '^gsave clip$' "$outfile") ;;
             # `| wc -l` porque grep -c cuenta LÍNEAS y los tspans de un <text> van
             # todos en la misma. ⚠️ El `tr -d ' '` no sobra: el wc de BSD (macOS)
             # rellena con espacios a la izquierda —«      18»— y el de GNU no, así
@@ -403,12 +408,15 @@ for example in $EXAMPLES; do
                  # USOS, no definiciones: dos formas con el mismo degradado y la
                  # misma caja comparten un <linearGradient>, así que contar defs
                  # daría 1 donde EPS emite 2 shfill.
-                 c3_grad_svg=$(grep -ao 'fill="url(#mggrad' "$outfile" | wc -l | tr -d ' ') ;;
+                 c3_grad_svg=$(grep -ao 'fill="url(#mggrad' "$outfile" | wc -l | tr -d ' ')
+                 c3_clip_svg=$(grep -c '^<g clip-path=' "$outfile") ;;
             pdf) if [ -z "$PY_BIN" ]; then
-                     c3_text_pdf="-"; c3_grad_pdf="-"
+                     c3_text_pdf="-"; c3_grad_pdf="-"; c3_clip_pdf="-"
                  elif inflout="$("$PY_BIN" -I "$ROOT/tools/pdfinflate.py" "$outfile" "$c3dir/$base" 2>&1)"; then
                      c3_text_pdf=$(grep -acE '(Tj|TJ)$' "$c3dir/$base")
                      c3_grad_pdf=$(grep -aoE '/Sh[0-9]+ sh' "$c3dir/$base" | wc -l | tr -d ' ')
+                     # Con el operador que sigue: una fuente incrustada puede traer una «W» suelta.
+                     c3_clip_pdf=$(grep -a -A1 '^W$' "$c3dir/$base" | grep -acE '^(n|S|s|f|B|b)$')
                  else
                      # Si no se puede inflar, contar sobre binario comprimido daría
                      # cero de todo: falla aquí en vez de salir verde por omisión.
@@ -441,6 +449,12 @@ for example in $EXAMPLES; do
         # golden bendice las dos. Como (a) y (b), compara backend contra backend.
         if [ "$c3_grad_eps" != "$c3_grad_svg" ] || { [ "$c3_grad_pdf" != "-" ] && [ "$c3_grad_eps" != "$c3_grad_pdf" ]; }; then
             echo "C3FAIL $example (degradados EPS/SVG/PDF = $c3_grad_eps/$c3_grad_svg/$c3_grad_pdf: un backend omite el relleno)"
+            c3fail_count=$((c3fail_count + 1))
+        fi
+        # Invariante (f): RECORTES. Uno que falte en un formato deja ver lo que los otros
+        # dos ocultan, y cada salida sigue siendo byte-estable.
+        if [ "$c3_clip_eps" != "$c3_clip_svg" ] || { [ "$c3_clip_pdf" != "-" ] && [ "$((c3_clip_eps + c3_clipint_eps))" != "$c3_clip_pdf" ]; }; then
+            echo "C3FAIL $example (recortes EPS/SVG/PDF = $c3_clip_eps(+$c3_clipint_eps)/$c3_clip_svg/$c3_clip_pdf: un backend omite un clip)"
             c3fail_count=$((c3fail_count + 1))
         fi
         # Invariante (c): GEOMETRÍA de arcos y elipses igual en los tres backends.

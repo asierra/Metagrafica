@@ -1823,8 +1823,7 @@ struct PathSample : PathExpr {
 // (V1: GNBZPATH, que exigía repetir los extremos a mano en los datos.)
 // Compartida por las DOS formas de smooth (§9.2): la expresión de path
 // (PathSmooth, para componer con concat/fit) y la primitiva de dibujo
-// (PrimStmt, `smooth { nodos }`), igual que sine tiene ambas. Solo la primitiva
-// tiene closed=.
+// (PrimStmt, `smooth { nodos }`), igual que sine tiene ambas.
 static Path smoothPath(const Path &p, bool closed = false) {
   if (p.size() < 2) { evalError("smooth requiere al menos 2 puntos"); return Path(); }
   if (!g_plotScale.covers(p)) return smooth_to_bezier(p, closed);
@@ -1834,9 +1833,10 @@ static Path smoothPath(const Path &p, bool closed = false) {
 struct PathSmooth : PathExpr {
   std::vector<ExprPtr> coords;                 // pares x y
   PathExprPtr arg;                             // smooth(<PathExpr>): los nodos ya son un path
+  ExprPtr closed;                              // opcional (nulo = false)
   Path evalPath(Scope &s) const override {
-    if (arg) return smoothPath(arg->evalPath(s));
-    return smoothPath(puntosDe(s, coords, "smooth"));
+    const bool c = closed && closed->eval(s).numero() != 0.0;
+    return smoothPath(arg ? arg->evalPath(s) : puntosDe(s, coords, "smooth"), c);
   }
   bool isBezier(Scope &) const override { return true; }
 };
@@ -2528,6 +2528,28 @@ struct PrimStmt : Stmt {
     else namedNum("ry", ry);
   }
 
+  // Las esquinas de rectangle. Forma alterna (§4.4): rectangle(w=, h=, at=) —CENTRO +
+  // tamaño, en vez de las dos esquinas del bloque. `at` es el centro (como el de
+  // circle/dot); omitirlo lo pone en el origen.
+  Path rectCorners(Scope &s, const Path &path) const {
+    if (!named.count("w") && !named.count("h") && !named.count("at")) return path;
+    if (!path.empty())
+      evalError("rectangle: da las esquinas O (w,h,at), no ambos (§4.4)");
+    if (!named.count("w") && !named.count("h"))
+      evalError("rectangle con at= necesita un tamaño: w= y h= (§4.4)");
+    double w = named.count("w") ? named.at("w")->eval(s).numero()
+                                : named.at("h")->eval(s).numero();   // solo h → cuadrado
+    double h = named.count("h") ? named.at("h")->eval(s).numero() : w;
+    double cx = 0, cy = 0;
+    if (named.count("at")) {
+      Value a = named.at("at")->eval(s);
+      if (a.type != Value::LIST || a.items.size() < 2)
+        evalError("rectangle: at= debe ser un punto (x, y) (§4.4)");
+      cx = a.items[0].numero(); cy = a.items[1].numero();
+    }
+    return Path{point(cx - w / 2.0, cy - h / 2.0), point(cx + w / 2.0, cy + h / 2.0)};
+  }
+
   Path evalPath(Scope &s, size_t from, size_t to) const {
     return puntosDe(s, coords, from, to, name);
   }
@@ -2597,7 +2619,7 @@ struct PrimStmt : Stmt {
       if ((name == "polygon" || name == "polyline") && pathArg->isBezier(s)) {
         static std::set<const PrimStmt *> avisados;
         if (avisados.insert(this).second)
-          warn((name + " une con rectas los puntos de control de una curva de sine/smooth: " +
+          warn((name + " une con rectas los puntos de control de una curva: " +
                 (name == "polygon" ? "para rellenar la curva usa bezier(…, fill=…), en "
                                    : "para dibujar la curva usa bezier(…), en ")).c_str(),
                lugar(g_evalPos));
@@ -2644,32 +2666,7 @@ struct PrimStmt : Stmt {
       std::unique_ptr<GraphicsItem> item;
       if      (name == "rectangle") {
         auto p = std::make_unique<Rectangle>();
-        // Forma alterna (§4.4): rectangle(w=, h=, at=) — CENTRO + tamaño, en vez
-        // de las dos esquinas del bloque. `at` es el centro (como el de circle/dot);
-        // omitirlo lo pone en el origen. Cómodo para colocar sin calcular esquinas.
-        bool atForm = named.count("w") || named.count("h") || named.count("at");
-        if (atForm) {
-          if (!path.empty())
-            evalError("rectangle: da las esquinas O (w,h,at), no ambos (§4.4)");
-          if (!named.count("w") && !named.count("h"))
-            evalError("rectangle con at= necesita un tamaño: w= y h= (§4.4)");
-          double w = named.count("w") ? named.at("w")->eval(s).numero()
-                                      : named.at("h")->eval(s).numero();   // solo h → cuadrado
-          double h = named.count("h") ? named.at("h")->eval(s).numero() : w;
-          double cx = 0, cy = 0;
-          if (named.count("at")) {
-            Value a = named.at("at")->eval(s);
-            if (a.type != Value::LIST || a.items.size() < 2)
-              evalError("rectangle: at= debe ser un punto (x, y) (§4.4)");
-            cx = a.items[0].numero(); cy = a.items[1].numero();
-          }
-          Path r;
-          r.push_back(point(cx - w / 2.0, cy - h / 2.0));
-          r.push_back(point(cx + w / 2.0, cy + h / 2.0));
-          p->setPath(std::move(r));
-        } else {
-          p->setPath(path);
-        }
+        p->setPath(rectCorners(s, path));
         item = std::move(p);
       }
       else if (name == "dot" || name == "marker") {
@@ -3583,6 +3580,26 @@ struct AxisStmt : Stmt {
 // se ejecutan las sub-primitivas, y al cerrar (GS_CLOSEPATH) el path acumulado se
 // rellena/traza con el estilo del compound (color/fill/hatch). fill_rule="even-odd"
 // → pendiente (default non-zero; ningún ejemplo lo usa aún).
+// clip(&p) { … } (§4.15): lo de dentro solo se ve en el interior del trayecto. El cuerpo es un
+// bloque corriente, con su ámbito, su estado y sus transformaciones.
+static bool g_inCompound = false;
+struct ClipStmt : Stmt {
+  PathExprPtr shape;
+  StmtPtr body;
+  void exec(Scope &s, MetaGrafica &mg, GraphicsItemList &out) override {
+    if (g_inCompound)
+      evalError("clip no va dentro de compound, que une sus piezas en un solo trazo; "
+                "ponlo por fuera: clip(&p) { compound { … } }");
+    PathValue p = evalPathValue(*shape, s);
+    if (p.pts.size() < 3)
+      evalError("clip necesita una forma con área, de tres puntos o más, y recibió ",
+                std::to_string(p.pts.size()));
+    out.push_back(std::make_unique<Clip>(std::move(p.pts), p.bezier));
+    body->run(s, mg, out);
+    out.push_back(std::make_unique<Clip>());
+  }
+};
+
 struct CompoundStmt : Stmt {
   std::map<std::string, ExprPtr> named;
   std::vector<StmtPtr> body;               // sub-primitivas (polyline/arc/…)
@@ -3593,7 +3610,10 @@ struct CompoundStmt : Stmt {
     out.push_back(std::make_unique<GraphicsState>(GS_PUSHSTATE));
     for (auto &a : attrs) out.push_back(std::move(a));
     out.push_back(std::make_unique<GraphicsState>(GS_OPENPATH));
+    const bool antes = g_inCompound;
+    g_inCompound = true;
     for (auto &st : body) st->run(s, mg, out);
+    g_inCompound = antes;
     out.push_back(std::make_unique<GraphicsState>(GS_CLOSEPATH));   // cierra → rellena/traza
     out.push_back(std::make_unique<GraphicsState>(GS_POPSTATE));
   }
@@ -4247,7 +4267,7 @@ struct PlotStmt : Stmt {
         switch (it->getType()) {
           case GI_POLYLINE: case GI_POLYGON: case GI_BEZIER: case GI_DOT:
           case GI_RECTANGLE: case GI_ARC: case GI_CIRCLE: case GI_ELLIPSE:
-          case GI_POLYBAR: {
+          case GI_POLYBAR: case GI_CLIP: {
             auto *gp = static_cast<GraphicsItemWithPath *>(it.get());
             Path p = gp->getPath();
             for (point &pt : p) pt = mapPt(pt);
@@ -4485,7 +4505,7 @@ static void rejectConstantName(int line, int col, const std::string &n, const ch
 // caen en parseInvoke, así que una struct con ese nombre sí se puede invocar.
 static bool shadowsStruct(const std::string &n) {
   static const char *const kCmds[] = {
-    "path", "repeat", "fit", "place", "sine", "text", "numbers", "ticks", "compound",
+    "path", "repeat", "fit", "place", "sine", "text", "numbers", "ticks", "compound", "clip",
     "axis", "view3d", "plane3d", "plot", "table", "grid", "exit", "rule", "row",
   };
   if (isConfig(n) || isPrim(n)) return true;
@@ -4522,6 +4542,10 @@ static bool startsPathExpr(const Lexer &lx, int k = 0) {
     const std::string &n = lx.peek(k).str;
     if (n == "transpose" || n == "flip_x" || n == "flip_y" || n == "reverse" ||
         n == "concat" || n == "sine" || n == "smooth" || n == "sample") return true;
+    // Una variable puede llamarse así: solo es un contorno si trae su '(' o su '{'.
+    if (n == "circle" || n == "ellipse" || n == "rectangle")
+      return lx.peek(k+1).type == T_LPAREN ||
+             (n == "rectangle" && lx.peek(k+1).type == T_LBRACE);
     // `rotate(&p, 30)` es un trayecto; `rotate(A, 30)`, un punto; `rotate(30)`, el valor de
     // transform=. Lo decide lo que lleva dentro.
     if (transformOp(n) >= 0 && lx.peek(k+1).type == T_LPAREN)
@@ -4535,7 +4559,7 @@ static bool startsPathExpr(const Lexer &lx, int k = 0) {
 static bool abreTrayecto(const Lexer &lx, bool pegado) {
   if (!startsPathExpr(lx)) return false;
   if (lx.peek().type == T_AMP) return true;
-  if (lx.peek(1).type == T_LBRACE) return lx.peek().str == "smooth";
+  if (lx.peek(1).type == T_LBRACE) return lx.peek().str == "smooth" || lx.peek().str == "rectangle";
   return lx.peek(1).type == T_LPAREN && (!pegado || lx.peek(1).glued);
 }
 static ExprPtr parseTrayectoCoord(Lexer &lx) {
@@ -4814,6 +4838,24 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     auto st = std::make_unique<TicksStmt>();
     if (!lx.accept(T_LPAREN)) parseError(lx, "'(' tras ticks");
     parseArgList(lx, st->pos, st->named, "ticks", 1);
+    return st;
+  }
+  if (name == "clip") {                        // clip(<PathExpr>) { sentencias } (§4.15)
+    auto mal = [&](const char *falta) {
+      std::fprintf(stderr, "Error de sintaxis en %s: a clip le falta %s. Forma: clip(&p) { … }, o "
+                   "clip(circle(r) { x y }) { … }\n", lugar(nameLine, nameCol).c_str(), falta);
+      std::exit(1);
+    };
+    auto st = std::make_unique<ClipStmt>();
+    if (!lx.accept(T_LPAREN) || (!startsPathExpr(lx) && lx.peek().type != T_LBRACE))
+      mal("el trayecto que recorta");
+    st->shape = parsePathExpr(lx);
+    if (lx.peek().type == T_COMMA)
+      parseError(lx, "')': clip solo lleva el trayecto; el contorno no se dibuja, y si lo quieres va "
+                     "aparte, polyline(&p)");
+    if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
+    if (lx.peek().type != T_LBRACE) mal("el bloque con lo que se recorta, en la misma línea");
+    st->body = parseBlock(lx);
     return st;
   }
   if (name == "compound") {                    // compound(…) { sub-primitivas } (§9.4)
@@ -5295,6 +5337,69 @@ static void parseTransformValue(Lexer &lx, std::vector<MatrixCtor> &out) {
 
 // Parsea un PathExpr (§9): literal `{ x y … }`, referencia `&nombre`, u op de path
 // `transpose/flip_x/flip_y(<PathExpr>)` / `concat(<PathExpr>, <PathExpr>)`. Anidable.
+// circle, ellipse y rectangle como EXPRESIÓN DE PATH: el contorno, sin dibujarlo. El
+// trayecto vuelve a su primer punto, como el de smooth(closed=true), para que sample y
+// point_at recorran el contorno entero. El círculo va en cuatro cúbicas, de radio exacto a
+// 0.03 %, empezando en 0° y en sentido antihorario.
+static bool esFigura(const std::string &n) {
+  return n == "circle" || n == "ellipse" || n == "rectangle";
+}
+struct PathShape : PathExpr {
+  PrimStmt prim;                               // solo nombre, argumentos y coordenadas
+  Path evalPath(Scope &s) const override {
+    const Path c = prim.evalPath(s, 0, prim.coords.size());
+    if (prim.name == "rectangle") {
+      const Path e = prim.rectCorners(s, c);
+      if (e.size() != 2)
+        evalError("un trayecto es un solo contorno: rectangle lleva dos esquinas, y recibió puntos: ",
+                  std::to_string(e.size()));
+      return Path{e[0], point(e[1].x, e[0].y), e[1], point(e[0].x, e[1].y), e[0]};
+    }
+    if (c.size() != 1)
+      evalError(("un trayecto es un solo contorno: " + prim.name + " lleva un centro, y recibió ").c_str(),
+                std::to_string(c.size()));
+    double rx, ry;
+    prim.resolveRadii(s, prim.name == "circle", rx, ry);
+    const double k = 0.5522847498307936;       // 4/3 (raíz de 2 - 1)
+    const double u[13][2] = {{1,0}, {1,k}, {k,1}, {0,1}, {-k,1}, {-1,k}, {-1,0},
+                             {-1,-k}, {-k,-1}, {0,-1}, {k,-1}, {1,-k}, {1,0}};
+    Path p;
+    for (const auto &q : u) p.push_back(point(c[0].x + rx*q[0], c[0].y + ry*q[1]));
+    return p;
+  }
+  bool isBezier(Scope &) const override { return prim.name != "rectangle"; }
+};
+static PathExprPtr parsePathShape(Lexer &lx) {
+  auto f = std::make_unique<PathShape>();
+  PrimStmt &pr = f->prim;
+  const Tok t = lx.next();
+  pr.name = t.str;
+  if (lx.accept(T_LPAREN)) parseArgList(lx, pr.pos, pr.named);
+  const bool rect = pr.name == "rectangle";
+  for (const auto &kv : pr.named) {
+    const std::string &k = kv.first;
+    if (rect ? (k == "w" || k == "h" || k == "at")
+             : (k == "r" || (pr.name == "ellipse" && (k == "rx" || k == "ry")))) continue;
+    std::fprintf(stderr, "Error de sintaxis en %s: `%s=` no va en un trayecto, que solo guarda el contorno; "
+                 "el estilo se pone al dibujarlo: %s\n", lugar(t.line, t.col).c_str(), k.c_str(),
+                 rect ? "polygon(&p, fill=\"red\")" : "bezier(&p, fill=\"red\")");
+    std::exit(1);
+  }
+  const bool sinBloque = rect && !pr.named.empty();
+  if (!lx.accept(T_LBRACE)) {
+    if (sinBloque) return f;
+    parseError(lx, rect ? "'{' y dos esquinas: rectangle { x1 y1  x2 y2 }"
+                        : "'{' y el centro: circle(r) { x y }");
+  }
+  while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
+    if (lx.accept(T_SEMICOLON) || lx.accept(T_NEWLINE)) continue;
+    pr.coords.push_back(parseCoord(lx));
+  }
+  checkCoordPairs(lx, pr.name, pr.coords, {});
+  if (!lx.accept(T_RBRACE)) parseError(lx, "'}'");
+  return f;
+}
+
 static PathExprPtr parsePathExpr(Lexer &lx) {
   const Tok &t = lx.peek();
   if (t.type == T_LBRACE) {                      // literal { x y  x y … }
@@ -5328,6 +5433,7 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
       return u;
     }
+    if (esFigura(n)) return parsePathShape(lx);  // circle(r) { x y }, rectangle { … }
     const int top = transformOp(n);              // rotate(&p, 30), scale(&p, 2 [, 1]), …
     if (top >= 0) {
       const char *forma = top == OPMRT ? "rotate(&p, 30)"
@@ -5386,9 +5492,17 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       lx.next();
       auto sm = std::make_unique<PathSmooth>();
       if (lx.accept(T_LPAREN)) {
-        sm->arg = parsePathExpr(lx);
+        std::string k;
+        const bool soloClosed = attrNameHere(lx, k) && k == "closed";
+        if (!soloClosed) sm->arg = parsePathExpr(lx);
+        if (soloClosed || lx.accept(T_COMMA)) {
+          if (!attrNameHere(lx, k) || k != "closed")
+            parseError(lx, "closed=, el único argumento de smooth al guardar la curva en un path");
+          lx.next(); lx.next();
+          sm->closed = parseExpression(lx);
+        }
         if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
-        return sm;
+        if (sm->arg) return sm;
       }
       if (!lx.accept(T_LBRACE)) parseError(lx, "'{' de los puntos de smooth, o '(' y un path: smooth(&nodos)");
       while (lx.peek().type != T_RBRACE && lx.peek().type != T_EOF) {
@@ -5401,7 +5515,8 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
     }
   }
   parseError(lx, "un path: '{…}', &nombre, o una operación: rotate/scale/translate/shear/"
-                 "reverse/flip_x/flip_y/transpose/concat/sample/sine/smooth(…)");
+                 "reverse/flip_x/flip_y/transpose/concat/sample/sine/smooth(…), o un contorno: "
+                 "circle/ellipse/rectangle");
   return nullptr;                                // inalcanzable (parseError hace exit)
 }
 

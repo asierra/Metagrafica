@@ -1,6 +1,6 @@
 # plan_funciones.md — Funciones de una línea
 
-Estado: **PROPUESTA, sin decidir** (2026-12-31). No se construye antes del taller. Lo que se afirma del
+Estado: **PROPUESTA, sin decidir** (2026-12-31). Lo que se afirma del
 compilador de hoy se comprobó ejecutándolo o leyendo el código; la sintaxis nueva no tiene prototipo.
 
 ## Qué lo pide
@@ -69,7 +69,8 @@ nunca lleva `=` después del `)`, así que basta mirar adelante. Hay que hacerlo
 
 ## Qué decide si se hace
 
-1. En el taller, si alguien escribe `f(x) = x^2` por su cuenta. Hoy da error de sintaxis.
+1. Si gente nueva escribe `f(x) = x^2` por su cuenta (el taller lo diría, pero no hay que esperarlo).
+   Hoy da error de sintaxis.
 2. Después, un prototipo: `turning_points` y `franck_condon` reescritas tienen que dar la **misma salida, byte a
    byte**, o la diferencia se tiene que explicar.
 

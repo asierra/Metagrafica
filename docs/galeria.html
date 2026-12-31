@@ -2738,6 +2738,86 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
         </div>
       </article>
       <article class="tarjeta">
+        <div class="lienzo"><img src="img/lupa.svg" alt="Potencial efectivo del hidrógeno, con lupa" loading="lazy"></div>
+        <div class="cuerpo">
+          <h3>Potencial efectivo del hidrógeno, con lupa</h3>
+          <p>Cuatro curvas que se van a infinito cerca del origen: se calculan completas y <code>clip</code> las corta en el marco. La lupa dibuja el mismo <code>plot</code> cuatro veces más grande y lo recorta con un círculo, así que amplía las curvas sin engrosar las líneas. Las dos tangentes que la unen con su sitio salen de sumar puntos y girarlos.</p>
+          <div class="pie"><code>lupa.mg</code>
+            <a href="https://github.com/asierra/Metagrafica/blob/main/examples/lupa.mg">ver en GitHub</a></div>
+          <details><summary>Ver el código que la dibuja</summary>
+            <pre class="mg"><span class="c">% Potencial efectivo del hidrógeno, con lupa</span>
+<span class="c">%</span>
+<span class="c">% Cuatro curvas que se van a infinito cerca del origen: se calculan completas y `clip`</span>
+<span class="c">% las corta en el marco. La lupa dibuja el mismo `plot` cuatro veces más grande y lo</span>
+<span class="c">% recorta con un círculo, así que amplía las curvas sin engrosar las líneas. Las dos</span>
+<span class="c">% tangentes que la unen con su sitio salen de sumar puntos y girarlos.</span>
+<span class="c">%</span>
+<span class="c">% NOTAS --------------------------------------------------------------------</span>
+<span class="c">% V(r) = l(l+1)/(2 r^2) - 1/r, en unidades atómicas: el mínimo cae en r = l(l+1).</span>
+<span class="c">%</span>
+<span class="c">% COBERTURA: es la única figura con `clip`, y usa sus dos formas: un trayecto escrito ahí</span>
+<span class="c">% mismo dentro de un `plot`, y uno con nombre fuera de él. También la única que guarda un</span>
+<span class="c">% `circle` en un `path`. Si sale del corpus, la invariante de recortes de la Capa 3 se</span>
+<span class="c">% queda sin nada que mirar.</span>
+<span class="c">%</span>
+<span class="c">% Verificador: la lupa repite el `plot` con la caja ampliada alrededor de `c`. Si la cuenta</span>
+<span class="c">% se rompe, las curvas de la lupa dejan de coincidir con las del círculo chico.</span>
+<span class="k">display_size</span> <span class="n">17</span> <span class="n">8</span>
+<span class="k">world_window</span> <span class="n">0</span> <span class="n">17</span> <span class="n">0</span> <span class="n">8</span>
+<span class="e">font_size</span> <span class="n">10</span>
+<span class="e">line_width</span> <span class="n">0.8</span>
+
+<span class="a">colores</span> = [<span class="s">&quot;black&quot;</span>, <span class="s">&quot;steelblue&quot;</span>, <span class="s">&quot;firebrick&quot;</span>, <span class="s">&quot;seagreen&quot;</span>]
+
+<span class="c">% La gráfica, en la caja que va de A a B: la misma para la figura y para la lupa.</span>
+<span class="k">struct</span> <span class="t">Curvas</span>(A, B) {
+    <span class="g">plot</span>(<span class="a">x</span>=(<span class="n">0</span>, <span class="n">16</span>), <span class="a">y</span>=(-<span class="n">0.6</span>, <span class="n">0.4</span>), <span class="a">box</span>=(A[<span class="n">0</span>], A[<span class="n">1</span>], B[<span class="n">0</span>], B[<span class="n">1</span>])) {
+        <span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>) { <span class="n">0</span> <span class="n">0</span>  <span class="n">16</span> <span class="n">0</span> }
+        <span class="k">for</span> <span class="a">l</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">3</span> {
+            <span class="k">path</span> <span class="a">v</span> = { }
+            <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> <span class="n">160</span> {
+                <span class="a">r</span> = i/<span class="n">10</span>
+                <span class="k">path</span> v += { r l*(l+<span class="n">1</span>)/(<span class="n">2</span>*r^<span class="n">2</span>)-<span class="n">1</span>/r }
+            }
+            <span class="p">polyline</span>(<span class="r">&amp;v</span>, <span class="a">color</span>=colores[l])
+        }
+    }
+}
+
+<span class="a">A</span> = (<span class="n">1.6</span>, <span class="n">1.2</span>)
+<span class="a">B</span> = (<span class="n">11.2</span>, <span class="n">7.4</span>)
+
+<span class="p">clip</span>(<span class="p">rectangle</span> { A B }) { <span class="t">Curvas</span>(A, B) }
+<span class="g">plot</span>(<span class="a">x</span>=(<span class="n">0</span>, <span class="n">16</span>), <span class="a">y</span>=(-<span class="n">0.6</span>, <span class="n">0.4</span>), <span class="a">box</span>=(A[<span class="n">0</span>], A[<span class="n">1</span>], B[<span class="n">0</span>], B[<span class="n">1</span>]), <span class="a">frame</span>=<span class="n">true</span>) {
+    <span class="g">xaxis</span>(<span class="a">step</span>=<span class="n">4</span>, <span class="a">label</span>=<span class="s">&quot;<span class="m">$r$</span>&quot;</span>)
+    <span class="g">yaxis</span>(<span class="a">step</span>=<span class="n">0.2</span>, <span class="a">decimals</span>=<span class="n">1</span>, <span class="a">label</span>=<span class="s">&quot;<span class="m">$V(r)$</span>&quot;</span>)
+}
+
+<span class="c">% --- la lupa ---</span>
+<span class="a">c</span> = (<span class="n">6.9</span>, <span class="n">4.55</span>)                    <span class="c">% lo que se mira, en la página</span>
+<span class="a">L</span> = (<span class="n">14.4</span>, <span class="n">4.55</span>)                   <span class="c">% dónde se ve</span>
+<span class="a">aumento</span> = <span class="n">4</span>
+<span class="a">R</span> = <span class="n">2.2</span>
+<span class="k">path</span> <span class="a">lente</span> = <span class="p">circle</span>(R) { L }
+
+<span class="p">clip</span>(<span class="r">&amp;lente</span>) { <span class="t">Curvas</span>(L + aumento*(A-c), L + aumento*(B-c)) }
+
+<span class="e">line_width</span> <span class="n">0.5</span>
+<span class="p">bezier</span>(<span class="r">&amp;lente</span>)
+<span class="p">circle</span>(R/aumento) { c }
+<span class="a">D</span> = <span class="f">length</span>(L-c)
+<span class="a">giro</span> = <span class="f">deg</span>(<span class="f">acos</span>((R/aumento - R)/D))
+<span class="k">for</span> <span class="a">s</span> = -<span class="n">1</span> <span class="k">to</span> <span class="n">1</span> <span class="k">step</span> <span class="n">2</span> {
+    <span class="a">n</span> = <span class="e">rotate</span>((L-c)/D, s*giro)
+    <span class="p">polyline</span> { c+R/aumento*n  L+R*n }
+}
+
+<span class="k">for</span> <span class="a">l</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">3</span> {
+    <span class="p">text</span>(<span class="s">&quot;<span class="m">$l = &quot;</span></span> + l + <span class="s">&quot;<span class="m">$&quot;</span></span>, <span class="a">color</span>=colores[l]) { <span class="n">6.2</span> <span class="n">3.1</span>-<span class="n">0.45</span>*l }
+}</pre></details>
+        </div>
+      </article>
+      <article class="tarjeta">
         <div class="lienzo"><img src="img/reflectancia_vegetacion.svg" alt="Reflectancia espectral: caducifolias contra coníferas" loading="lazy"></div>
         <div class="cuerpo">
           <h3>Reflectancia espectral: caducifolias contra coníferas</h3>
