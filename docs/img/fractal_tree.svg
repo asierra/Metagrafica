@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="399.685039pt" height="283.464567pt" viewBox="0 -283.464567 399.685039 283.464567" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="-283.464567" width="399.685039" height="283.464567" fill="#ffffff"/>
-<g transform="scale(1, -1)">
+<g transform="scale(1, -1)" stroke-miterlimit="10">
 <path d="M 103.418 6.97044 L 103.418 123.144 " fill="none" stroke-width="1" stroke="#000000" />
 <path d="M 103.418 123.144 L 67.1986 157.997 " fill="none" stroke-width="1" stroke="#000000" />
 <path d="M 67.1986 157.997 L 45.4669 137.085 " fill="none" stroke-width="1" stroke="#000000" />

@@ -88,6 +88,7 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - **Los exponentes bajan a la altura de TeX.** Estaban demasiado altos: casi tocaban la raya de una fracción. Al
   recompilar una figura con exponentes, estos se mueven; el ancho del texto no cambia.
 - **`cap` y `join`**: la forma de los extremos y de las esquinas de una línea. `join="round"` quita el pico de una esquina aguda.
+- **Las esquinas agudas salen en punta también en SVG**, como en EPS y PDF; antes las cortaba.
 - **`legend(fill="white")`**: un fondo para que la malla no cruce la leyenda.
 - **`min(a, b, …)` y `max(a, b, …)`.**
 - **Escapes en el texto**: `\{`, `\}`, `\$`, `\\` y `\/` dan el carácter tal cual. Hacían

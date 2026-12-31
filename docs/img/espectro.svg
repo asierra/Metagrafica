@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="453.543307pt" height="283.464567pt" viewBox="0 -283.464567 453.543307 283.464567" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="-283.464567" width="453.543307" height="283.464567" fill="#ffffff"/>
-<g transform="scale(1, -1)">
+<g transform="scale(1, -1)" stroke-miterlimit="10">
 <text x="54.425197" y="-272.125984" transform="scale(1, -1)" text-anchor="start" fill="#000000" font-size="9.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">Mayor energía</tspan></text>
 <text x="417.259843" y="-272.125984" transform="scale(1, -1)" text-anchor="end" fill="#000000" font-size="9.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">Menor energía</tspan></text>
 <text x="263.055118" y="-256.251969" transform="scale(1, -1)" text-anchor="end" fill="#000000" font-size="9.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">Longitud de onda (nm)</tspan></text>

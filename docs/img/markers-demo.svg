@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="340.157480pt" height="385.511811pt" viewBox="0 -385.511811 340.157480 385.511811" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="-385.511811" width="340.157480" height="385.511811" fill="#ffffff"/>
-<g transform="scale(1, -1)">
+<g transform="scale(1, -1)" stroke-miterlimit="10">
 <text x="170.078740" y="-368.503937" transform="scale(1, -1)" text-anchor="middle" fill="#000000" font-size="10.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="bold">Marcadores estándar y orientación tangente</tspan></text>
 <circle cx="34.015748" cy="328.818898" r="8.000000" fill="#000000" />
 <polygon points="74.2047,320.819 90.2047,320.819 90.2047,336.819 74.2047,336.819 74.2047,320.819 " fill="#000000" />
 <polygon points="130.394,320.819 138.394,328.819 130.394,336.819 122.394,328.819 130.394,320.819 " fill="#000000" />
-<polyline points="170.583,328.819 186.583,328.819 " fill="none" stroke="#000000" stroke-width="1.000000" />
-<polyline points="178.583,320.819 178.583,336.819 " fill="none" stroke="#000000" stroke-width="1.000000" />
-<polyline points="218.772,320.819 234.772,336.819 " fill="none" stroke="#000000" stroke-width="1.000000" />
-<polyline points="218.772,336.819 234.772,320.819 " fill="none" stroke="#000000" stroke-width="1.000000" />
+<polyline points="170.583,328.819 186.583,328.819 " fill="none" stroke="#000000" stroke-width="1.000000" stroke-miterlimit="5.5" />
+<polyline points="178.583,320.819 178.583,336.819 " fill="none" stroke="#000000" stroke-width="1.000000" stroke-miterlimit="5.5" />
+<polyline points="218.772,320.819 234.772,336.819 " fill="none" stroke="#000000" stroke-width="1.000000" stroke-miterlimit="5.5" />
+<polyline points="218.772,336.819 234.772,320.819 " fill="none" stroke="#000000" stroke-width="1.000000" stroke-miterlimit="5.5" />
 <polygon points="266.961,323.219 282.961,328.819 266.961,334.419 266.961,323.219 " fill="#000000" />
 <polygon points="323.15,328.819 317.816,329.885 312.483,331.485 307.15,334.152 312.483,328.819 307.15,323.485 312.483,326.152 317.816,327.752 323.15,328.819 " fill="none" stroke="#000000" stroke-width="1.000000" stroke-miterlimit="5.5" />
 <polygon points="104.813,281.134 99.2126,297.134 93.6126,281.134 104.813,281.134 " fill="#000000" />

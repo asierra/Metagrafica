@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="340.157480pt" height="453.543307pt" viewBox="0 -453.543307 340.157480 453.543307" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="-453.543307" width="340.157480" height="453.543307" fill="#ffffff"/>
-<g transform="scale(1, -1)">
+<g transform="scale(1, -1)" stroke-miterlimit="10">
 <path d="M 170.079 28.3465 L 170.079 99.2126 " fill="none" stroke-width="0.4" stroke="#808080" stroke-dasharray="4,2" />
 <text x="170.078740" y="-425.196850" transform="scale(1, -1)" text-anchor="middle" fill="#000000" font-size="10.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">N</tspan></text>
 <text x="170.078740" y="-14.173228" transform="scale(1, -1)" text-anchor="middle" fill="#000000" font-size="10.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">S</tspan></text>

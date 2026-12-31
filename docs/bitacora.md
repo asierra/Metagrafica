@@ -5749,3 +5749,12 @@ faltaba la gramática. Valen como atributo y como sentencia. Los pidió `hoppner
 
 **Los marcadores y las rayas del texto no los heredan.** En SVG ya era así, porque escriben sus atributos a mano; en EPS y PDF
 el estado del dispositivo se les habría colado (`plainStroke`). La cobertura está en `line_patterns`.
+
+## 2026-12-31 (quater) — Las esquinas agudas, iguales en SVG
+
+PostScript y PDF sacan una esquina en punta hasta 10 veces el grosor; SVG, hasta 4. Entre unos 11° y 29° la misma esquina salía en
+punta en dos formatos y cortada en el tercero. Se vio en `hoppner1`. Ahora el `<g>` raíz del SVG lleva `stroke-miterlimit="10"`;
+los marcadores conservan su 5.5, también los que no son un lazo, como en EPS y PDF.
+
+Todos los SVG cambian en esa línea, pero el dibujo solo en `path_transform`, `multietapa` y `fig4-1`, y apenas. Ninguna compuerta
+podía verlo: la paridad entre backends compara geometría, no cómo se remata el trazo.

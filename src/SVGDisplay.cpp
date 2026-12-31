@@ -269,7 +269,9 @@ void SVGDisplay::start() {
     // MetaGráfica y PostScript crecen hacia arriba. SVG crece hacia abajo.
     // Aplicamos una transformación global para que nuestras matemáticas (y el
     // texto) funcionen igual que en EPS.
-    fprintf(file, "<g transform=\"scale(1, -1)\">\n");
+    // El miterlimit es el default de PostScript y PDF; el de SVG es 4, y cortaba
+    // esquinas agudas (de unos 11° a 29°) que los otros dos sacan en punta.
+    fprintf(file, "<g transform=\"scale(1, -1)\" stroke-miterlimit=\"10\">\n");
 
     // Igual que EPSDisplay::start(): la semilla mundo→puntos (§3.1) se
     // inyecta como una matriz más, para que se componga automáticamente
@@ -620,10 +622,9 @@ void SVGDisplay::marker(double x, double y, const MarkerShape &shape, double siz
             // lengüetas piden 6.25 (1/sen(9.2°)). Con 4 se bisela todo —punta
             // chata—; con 10 se afila todo y a las lengüetas les salen PÚAS.
             // 5.5 cae entre ambas: punta en punta, lengüetas biseladas.
-            fprintf(file, "<%s points=\"%s\" fill=\"none\" stroke=\"%s\" stroke-width=\"%f\"%s />\n",
+            fprintf(file, "<%s points=\"%s\" fill=\"none\" stroke=\"%s\" stroke-width=\"%f\" stroke-miterlimit=\"5.5\" />\n",
                     markerSubpathIsLoop(sub) ? "polygon" : "polyline",
-                    pts.str().c_str(), colorBuf, dspstate.line_width_pt,
-                    markerSubpathIsLoop(sub) ? " stroke-miterlimit=\"5.5\"" : "");
+                    pts.str().c_str(), colorBuf, dspstate.line_width_pt);
         }
     }
 }

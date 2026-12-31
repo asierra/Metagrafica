@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="368.503937pt" height="255.118110pt" viewBox="0 -255.118110 368.503937 255.118110" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="-255.118110" width="368.503937" height="255.118110" fill="#ffffff"/>
-<g transform="scale(1, -1)">
+<g transform="scale(1, -1)" stroke-miterlimit="10">
 <defs><pattern id="mgpat_45000_3000_000000" patternUnits="userSpaceOnUse" width="3.000000" height="3.000000" patternTransform="rotate(45.000000)"><line x1="0" y1="0" x2="3.000000" y2="0" stroke="#000000" stroke-width="0.600000"/></pattern></defs>
 <path d="M 111.452 166.275 L 91.0427 154.184 L 91.0427 192.541 L 111.452 204.632 Z " fill="url(#mgpat_45000_3000_000000)" stroke-width="0.6" stroke="#000000" />
 <path d="M 46.0543 217.546 L 25.6448 205.455 L 78.6701 194.985 L 99.0796 207.075 Z " fill="#B2B2B2" stroke-width="0.6" stroke="#000000" />

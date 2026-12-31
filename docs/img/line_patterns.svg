@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="396.850394pt" height="255.118110pt" viewBox="0 -255.118110 396.850394 255.118110" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="-255.118110" width="396.850394" height="255.118110" fill="#ffffff"/>
-<g transform="scale(1, -1)">
+<g transform="scale(1, -1)" stroke-miterlimit="10">
 <path d="M 1.41732 1.41732 L 395.433 1.41732 L 395.433 253.701 L 1.41732 253.701 Z " fill="none" stroke-width="1" stroke="#000000" />
 <text x="56.692913" y="-240.944882" transform="scale(1, -1)" text-anchor="start" fill="#000000" font-size="8.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">Line Patterns with dash</tspan></text>
 <text x="216.291339" y="-240.944882" transform="scale(1, -1)" text-anchor="start" fill="#000000" font-size="8.000000"><tspan font-family="'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif" font-style="normal" font-weight="normal">Line Widths with </tspan></text>
