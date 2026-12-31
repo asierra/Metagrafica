@@ -16,6 +16,14 @@ control sobre lo que se publica. Tampoco se ofrece empujar como siguiente paso. 
 se preparan, pero se proponen y esperan su visto bueno antes de hacerse. Ojo con las etiquetas
 en particular: empujar una `v*` dispara `release.yml` y publica un release.
 
+## Cómo se trabaja con Alejandro
+
+- **Por pasos.** Antes de escribir código, decir qué toca el paso y cómo se verifica, y esperar su sí. Al terminar,
+  enseñar el resultado y proponer el siguiente sin empezarlo.
+- **Cambios del lenguaje: primero un ejemplo**, con la figura de antes y la de ahora. Dar una recomendación, no un menú.
+- **Nada se construye sin una figura que lo pida**, y la sintaxis nueva usa palabras ya conocidas.
+- **En los ejercicios del taller, pistas y no la solución.**
+
 ## Build and test
 
 ```bash
@@ -447,6 +455,10 @@ The engine is **isometric by construction**: `Display::pushWorldMatrix()` builds
 ### Adding a new primitive
 
 1. `GI_*` enum + subclass in `include/primitives.h`; 2. despacho por nombre en `parserv3.cpp` (`isPrim()` + `PrimStmt`, o un `Stmt`/`parse*` propio para sintaxis con bloque, p. ej. `axis`/`compound`/`plot`); 3. `draw(Display&)` calling `Display` virtuals; 4. implement those in the three backends. *(V3 despacha las primitivas por su nombre-cadena en `parseStatement`, no por token del lexer; solo hace falta tocar `src/lexer.l` para símbolos/operadores nuevos, no para comandos.)*
+
+⚠️ **Un nombre nuevo va también en su lista de reservados**, en `parserv3.cpp`: un comando en `shadowsStruct`, una función
+en `esFuncionDelLenguaje`. Si falta, una `struct` o una función propia del mismo nombre se acepta y la figura cambia sin aviso.
+Y en `editors/kate/mg.xml`, que da el color a la galería.
 
 ## Roadmap state (act. 2026-07-24)
 

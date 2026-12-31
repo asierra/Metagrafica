@@ -8,6 +8,14 @@
 >
 > **Regla del proyecto:** no se construye nada sin una figura que lo pida.
 
+## ⏩ Por dónde seguir (2026-12-31)
+
+- [ ] **Ejercicios del taller** que le faltan a Alejandro: onda, onda con ejes y árbol. Lo que encuentre entra en la 3.2.0 y se
+  añade a `docs/notas_release.md`.
+- [ ] **Corregir los años**, desde el 2027-01-01: `1988-2026` está en las cabeceras de `include/` y `src/`, los dos README y
+  `man/mg.1.md`. No se tocan las fechas históricas ni los copyrights ajenos (Latin Modern, URW, libharu).
+- [ ] Después, el release (abajo). No se etiqueta antes.
+
 ## 🎯 Para salir de beta
 
 La lista canónica y sus razones están en `especificacion_mg.md` §22.7. Los números son estables; el
