@@ -2,7 +2,7 @@
 
 ![C++ Standard](https://img.shields.io/badge/C%2B%2B-14-blue.svg)
 ![License](https://img.shields.io/badge/License-GPL%203.0-green.svg)
-![Version](https://img.shields.io/badge/version-3.1.0--beta-orange.svg)
+![Version](https://img.shields.io/badge/version-3.2.0--beta-orange.svg)
 
 **Español** · [English](README.md)
 
@@ -330,7 +330,7 @@ y las compuertas de prueba.
 
 ## Estado del proyecto
 
-**Esta versión es aún beta** (`MG_VERSION 3.1.0-beta`). Esto tiene dos implicaciones directas para los usuarios:
+**Esta versión es aún beta** (`MG_VERSION 3.2.0-beta`). Esto tiene dos implicaciones directas para los usuarios:
 
 1. **El lenguaje todavía puede cambiar.** Los nombres de los comandos y de sus argumentos no están congelados, así que una figura que compila hoy puede necesitar un ajuste menor más adelante; los nombres viejos fallan de forma ruidosa, nunca en silencio. Cada cambio pasa por una red de regresión sobre todo el corpus: «beta» no quiere decir que la salida se mueva sola, quiere decir que un nombre puede cambiar — y siempre avisando.
 

@@ -2,7 +2,7 @@
 
 ![C++ Standard](https://img.shields.io/badge/C%2B%2B-14-blue.svg)
 ![License](https://img.shields.io/badge/License-GPL%203.0-green.svg)
-![Version](https://img.shields.io/badge/version-3.1.0--beta-orange.svg)
+![Version](https://img.shields.io/badge/version-3.2.0--beta-orange.svg)
 
 **English** · [Español](README.es.md)
 
@@ -366,7 +366,7 @@ rules and the test gates.
 
 ## Project status
 
-**This version is still beta** (`MG_VERSION 3.1.0-beta`). Two things follow from that,
+**This version is still beta** (`MG_VERSION 3.2.0-beta`). Two things follow from that,
 and both matter to you directly:
 
 1. **The language can still change.** The names of commands and of their arguments are not

@@ -28,8 +28,9 @@ orden de ejecución es 2 → 5 (borrador) → 4 → 1 → 5 (final).
 
 ## 📰 Publicación
 
-- [ ] **Release 3.2.0-beta.** Las notas están escritas (`docs/notas_release.md`). Falta subir la
-  versión y etiquetar, que es decisión de Alejandro.
+- [ ] **Release 3.2.0-beta.** Espera a que Alejandro acabe los ejercicios. Las notas (`docs/notas_release.md`) y la versión del
+  código ya están. El día que se etiquete: repasar las notas, y poner versión y fecha en `CITATION.cff`, `codemeta.json` y
+  `plan_promocion.md` §1, que describen lo publicado.
 - [ ] **Artículo en TUGboat** (`plan_tugboat.md`): cierre el 2027-03-19.
 - [ ] **Artículo en JOSS** (`plan_joss.md`), después de TUGboat. Faltan uso externo, la prosa y la
   declaración de IA, que ya tiene borrador.
