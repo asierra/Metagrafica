@@ -5758,3 +5758,14 @@ los marcadores conservan su 5.5, también los que no son un lazo, como en EPS y 
 
 Todos los SVG cambian en esa línea, pero el dibujo solo en `path_transform`, `multietapa` y `fig4-1`, y apenas. Ninguna compuerta
 podía verlo: la paridad entre backends compara geometría, no cómo se remata el trazo.
+
+## 2026-12-31 (quinquies) — El muestreo, también en la página
+
+`sample`, `point_at` y `angle_at` repartían por la longitud en datos: el mismo defecto que `smooth`, y la misma cura (`PlotScale`).
+
+**El ángulo NO se pasa a la página en un plot lineal.** Parecía obvio que sí, y al probarlo un rótulo que ya salía alineado con su
+curva dejaba de estarlo: `rotate` y `marker_orient` pasan por la matriz del plot, que lo convierte. En un eje log no hay matriz,
+y ahí sí va el de la página (`angleFor`). Lo guarda `test/errors/muestreo_en_plot_legitimo.mg`.
+
+`reflectancia_vegetacion` deja de usar `sample`: el contorno de la banda es todo bézier, con el cierre recto escrito con los
+controles a 1/3 y 2/3. Desaparecen los quiebres de la meseta y el SVG baja de 73 a 59 KB.

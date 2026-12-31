@@ -1025,6 +1025,10 @@ El último renglón muestra las dos formas de usar el punto: en `at=` de una **s
 **directo en el bloque `{ }`** de una primitiva (§4: el bloque acepta un punto donde iría un
 par de escalares). Un marcador se orienta con `marker_orient=` (grados), no con `rotate=`.
 
+Dentro de un `plot`, las tres recorren la curva por su longitud **en la página**: `t = 0.5` es la mitad de lo que se ve,
+aunque x e y tengan unidades muy distintas. El ángulo de `angle_at` se usa tal cual en `rotate` y en `marker_orient`.
+Lo que calcules antes del `plot` se mide en datos.
+
 ---
 
 ## 11. Gráficas

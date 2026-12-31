@@ -946,6 +946,8 @@ Exacto cuando el path es monótono en x (los extremos son entonces los puntos in
 
 #### Muestreo: `sample` / `point_at` / `angle_at` (§9, modelo α+β)
 
+**Dentro de un `plot` (2026-12-31)** la longitud de arco se mide en la página, como en `smooth` (§9.2). `angle_at` devuelve el ángulo que esperan `rotate` y `marker_orient`: en datos si el plot es lineal, porque su matriz lo convierte, y el de la página si algún eje es logarítmico.
+
 Las operaciones que **leen geometría de un path** en un parámetro `t ∈ [0,1]`, recorrido por **longitud de arco** (así `t=0.5` es el medio *geométrico*, no la mitad de los segmentos):
 
 ```text

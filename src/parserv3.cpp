@@ -1369,7 +1369,8 @@ static void usaStruct(const StructDef &d) { g_usadas.insert(claveDe(d)); }
 // Escala datos → página del plot cuyo contenido se está ejecutando. La usa `smooth`
 // (§9.2), que dobla según la DISTANCIA entre nodos: medida en datos, con y de 0 a
 // 1000 y x de 0 a 6, la curva se salía del eje y cambiaba con las unidades. En un
-// eje log la página es el logaritmo, y así ningún control baja de cero.
+// eje log la página es el logaritmo, y así ningún control baja de cero. La usan
+// también sample, point_at y angle_at, que reparten por longitud de arco.
 struct PlotScale {
   bool on = false, xlog = false, ylog = false;
   double kx = 1, ky = 1;                       // cm de la caja por unidad (o por década)
@@ -1383,6 +1384,15 @@ struct PlotScale {
   }
   point toData(point p) const {
     return point(xlog ? std::pow(10, p.x/kx) : p.x/kx, ylog ? std::pow(10, p.y/ky) : p.y/ky);
+  }
+  Path toPage(Path p) const { for (point &q : p) q = toPage(q); return p; }
+  Path toData(Path p) const { for (point &q : p) q = toData(q); return p; }
+  // Ángulo de la página → el que esperan rotate y marker_orient. El plot lineal les
+  // aplica su matriz, así que va en datos; el log no los toca, y va el de la página.
+  double angleFor(double deg) const {
+    if (xlog || ylog) return deg;
+    const double a = deg*M_PI/180.0;
+    return std::atan2(std::sin(a)/ky, std::cos(a)/kx)*180.0/M_PI;
   }
 };
 static PlotScale g_plotScale;
@@ -1542,8 +1552,14 @@ struct PathPointExpr : Expr {
     double t = param->eval(s).numero();
     bool c = curve ? curve->eval(s).numero() != 0.0 : false;
     Path p = arg->evalPath(s);
-    if (wantAngle) return Value(path_angle(p, t, c));
+    const bool page = g_plotScale.covers(p);   // dentro de un plot, el arco se mide en la página
+    if (page) p = g_plotScale.toPage(p);
+    if (wantAngle) {
+      const double a = path_angle(p, t, c);
+      return Value(page ? g_plotScale.angleFor(a) : a);
+    }
     point q = path_point(p, t, c);
+    if (page) q = g_plotScale.toData(q);
     Value v; v.type = Value::LIST;
     v.items.push_back(Value(q.x));
     v.items.push_back(Value(q.y));
@@ -1793,7 +1809,9 @@ struct PathSample : PathExpr {
   Path evalPath(Scope &s) const override {
     int n = (int)count->eval(s).numero();
     bool c = curve ? curve->eval(s).numero() != 0.0 : false;
-    return path_sample(arg->evalPath(s), n, c);
+    const Path p = arg->evalPath(s);
+    if (!g_plotScale.covers(p)) return path_sample(p, n, c);
+    return g_plotScale.toData(path_sample(g_plotScale.toPage(p), n, c));
   }
 };
 
@@ -1807,11 +1825,7 @@ struct PathSample : PathExpr {
 static Path smoothPath(const Path &p, bool closed = false) {
   if (p.size() < 2) { evalError("smooth requiere al menos 2 puntos"); return Path(); }
   if (!g_plotScale.covers(p)) return smooth_to_bezier(p, closed);
-  Path q = p;
-  for (point &pt : q) pt = g_plotScale.toPage(pt);
-  q = smooth_to_bezier(q, closed);
-  for (point &pt : q) pt = g_plotScale.toData(pt);
-  return q;
+  return g_plotScale.toData(smooth_to_bezier(g_plotScale.toPage(p), closed));
 }
 
 struct PathSmooth : PathExpr {

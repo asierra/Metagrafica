@@ -1010,6 +1010,10 @@ The last line shows the two ways to use the point: in a **struct**'s `at=`, or *
 `{ }` block** (§4: the block accepts a point where a pair of scalars would go). A marker is oriented with
 `marker_orient=` (degrees), not with `rotate=`.
 
+Inside a `plot`, all three follow the curve by its length **on the page**: `t = 0.5` is the middle of what you see, even if x
+and y have very different units. Use the angle from `angle_at` as it is in `rotate` and `marker_orient`. Whatever you
+compute before the `plot` is measured in data units.
+
 ---
 
 ## 11. Charts
@@ -1547,4 +1551,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 027ba91665926a78d6cabe90781dd56725fe0d08 -->
+<!-- translated-from: referencia.md @ c6453f5259ef92238436994f6e27451031c746b0 -->

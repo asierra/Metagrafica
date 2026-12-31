@@ -66,6 +66,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
   S; ahora el primer tramo y el último son parábolas, y entre nodos ya no aparecen casi nunca eses que los datos no piden.
   Dentro de un `plot` mide en la página y no en las unidades de los datos. `smooth(closed=true)` cerraba con una recta y dejaba una esquina; ahora es suave en todo
   el contorno. La curva pasa por los mismos nodos, pero una figura que use `smooth` cambia un poco al recompilarla.
+- **Dentro de un `plot`, `sample`, `point_at` y `angle_at` recorren la curva por su longitud en la página**, no en las unidades
+  de los datos. Los puntos salen en otros sitios de la misma curva.
 - **En un `{ }` el espacio separa los valores, también junto a un `-`.** `{ a-1 b }` son ahora dos
   valores, `a-1` y `b`; antes eran tres, `a`, `-1` y `b`. `{ a -1 }` sigue siendo dos, y `{ a - 1 }`
   es un error que pide aclararlo. Los paréntesis valen como siempre. Lo mismo en sentencias como

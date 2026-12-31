@@ -89,8 +89,6 @@ que cambiaría curvas ya dibujadas.
   Rodeo exacto: una bézier con los controles a 1/3 y 2/3 es una recta.
 - [ ] `smooth`: quedan algunas inflexiones de más donde la tangente interior apunta al lado equivocado de la cuerda. Hobby **no**
   sirve para datos: se midió el 2026-12-31 y la curva retrocede en x (bitácora).
-- [ ] `sample` dentro de un `plot` reparte los puntos según la longitud en unidades de datos, y casi todos caen en lo empinado.
-  Rodeo: subir `n`.
 - [ ] `closed=` en la expresión: `path c = smooth(closed=true) { … }`. Hoy solo cierra la primitiva.
 - [ ] `transpose` (`plan_transpose.md`): falta un segundo ejemplo.
 - [ ] **`simplify(&p, error)`**: de muchos puntos a pocas béziers, para dibujar con `bezier`. Nombre y

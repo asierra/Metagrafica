@@ -28,13 +28,12 @@
 % tocan. Cambiar esos números en los `path` de abajo es todo lo que hace falta
 % para ajustar la figura si aparece una fuente con datos reales.
 %
-% LA BANDA DE CADUCIFOLIAS SE CONSTRUYE COMO UN POLÍGONO CERRADO (la de
+% LA BANDA DE CADUCIFOLIAS SE CONSTRUYE COMO UN CONTORNO CERRADO (la de
 % coníferas no, ver abajo): `smooth` interpola una curva por los nodos leídos,
 % pero lo que hace falta rellenar aquí no es una curva sino el ÁREA entre dos
-% curvas. La salida se pasa por `sample(..., curve=true)`, que sí devuelve
-% vértices literales; sin ese paso intermedio `polygon` habría leído los puntos
-% de control de Bézier como vértices y el relleno habría salido con esquinas
-% rectas. El cierre del trayecto lleva su propia trampa, documentada junto al
+% curvas. Se rellena con `bezier`, no con `polygon`, que leería los puntos de
+% control como vértices y sacaría esquinas rectas; por eso el tramo recto del
+% cierre se escribe también como bézier. El cierre del trayecto lleva su propia trampa, documentada junto al
 % `concat` de abajo: SUELDA, no yuxtapone.
 %
 % LA CAJA DE DATOS SE EXTIENDE POR DEBAJO DE 0%, hasta `ymin`, para tener
@@ -97,22 +96,20 @@ path Cb_s = smooth {
     0.82 22.5  0.84 23.5  0.86 24.5  0.88 25.5  0.90 24.5
 }
 
-n_muestra = 200
-path Dt = sample(&Dt_s, n_muestra, curve=true)
-path Db = sample(&Db_s, n_muestra, curve=true)
-path Ct = sample(&Ct_s, n_muestra, curve=true)
-path Cb = sample(&Cb_s, n_muestra, curve=true)
-
 % Banda de caducifolias, cerrada. El segmento de cierre del extremo derecho NO es
 % decorativo: `concat` SUELDA (§9), o sea traslada cada pieza para que arranque
-% donde acabó la anterior, así que `concat(&Dt, reverse(&Db))` a secas sube la
+% donde acabó la anterior, así que `concat(&Dt_s, reverse(&Db_s))` a secas sube la
 % curva inferior entera por la diferencia entre los dos extremos que une —aquí
 % 42.5 − 37.5 = 5 puntos porcentuales—. Compila limpio, no avisa nada y la banda
 % sale plausible pero falsa: gorda en el visible, que es justo donde esta figura
 % afirma que las dos especies se traslapan. Interponiendo el tramo vertical que ya
 % une los dos extremos, cada soldadura es la identidad y el trayecto queda absoluto.
-path Dcierre = { 0.90 42.5   0.90 37.5 }   % = último nodo de Dt_s → último de Db_s
-path Dring = concat(&Dt, &Dcierre, reverse(&Db))
+% Va como bézier, con los controles a 1/3 y 2/3: es una recta, y el contorno entero
+% queda en puntos de control, que es lo que dibuja `bezier`.
+yt = 42.5   % último nodo de Dt_s
+yb = 37.5   % último nodo de Db_s
+path Dcierre = { 0.90 yt   0.90 yt-(yt-yb)/3   0.90 yb+(yt-yb)/3   0.90 yb }
+path Dring = concat(&Dt_s, &Dcierre, reverse(&Db_s))
 
 % ── La caja de datos: y baja de 0 para dejar sitio a los rótulos de abajo ───
 lam0 = 0.40
@@ -145,8 +142,8 @@ plot(x=(lam0,lam1), y=(ymin,ymax), box=(bx0,by0, bx1,by1)) {
     % por sus extremos, la forma es `polyline(closed=true)`, no `polygon`.
     dash "dashed"
     line_width 0.5
-    polyline(&Ct)
-    polyline(&Cb)
+    bezier(&Ct_s)
+    bezier(&Cb_s)
     dash "solid"
 
     % El relleno va SIN contorno (sin `color=`) y las dos envolventes se trazan
@@ -155,10 +152,10 @@ plot(x=(lam0,lam1), y=(ymin,ymax), box=(bx0,by0, bx1,by1)) {
     % ve en el original —las dos curvas terminan sueltas, no cerradas por una
     % vertical que no significa nada—. El dato acaba en 0.90 µm porque ahí acaba la
     % medición, no porque la banda se cierre.
-    polygon(&Dring, fill=gray(0.87))
+    bezier(&Dring, fill=gray(0.87))
     line_width 0.6
-    polyline(&Dt)
-    polyline(&Db)
+    bezier(&Dt_s)
+    bezier(&Db_s)
 
     % Rótulos de las bandas, con flecha guía hacia dentro de cada banda ya en
     % la meseta del infrarrojo cercano (0.75-0.76), donde el trazo no es tan
