@@ -575,7 +575,7 @@ sine(half_cycles=3, amplitude=1.2) { 0 5  10 5 }   % 3 jorobas de seno sobre la 
 
 Internamente `sine` se aproxima con curvas bezier (las de `bzsinepaths`). Los desfases y extensiones **múltiplos de 90°** (cuarto de ciclo) caen en frontera de segmento, así que se arman con piezas enteras (el coseno, `phase=90`, no recorta nada); un `phase` o `half_cycles` **no alineado a 90°** recorta el spline con de Casteljau —se implementa cuando el corpus lo pida. El caso `squared` usa la aproximación de coseno levantado (el `&cos2pi` del V1). Todo invisible: el autor solo da jorobas, amplitud y, si acaso, fase.
 
-`sine` también puede usarse como **expresión de path** del álgebra §9 (`path p = sine(...) { base }`): la misma onda, como datos concatenables. Con `phase=90`/`270` cada llamada es un medio ciclo de coseno que baja/sube entre extremos con pendiente cero — la pieza natural para funciones de onda con envolvente por tramo (`concat` de piezas con `amplitude` distinta; caso guía: fig16-9).
+`sine` también puede usarse como **expresión de path** del álgebra §9 (`p = sine(...) { base }`): la misma onda, como datos concatenables. Con `phase=90`/`270` cada llamada es un medio ciclo de coseno que baja/sube entre extremos con pendiente cero — la pieza natural para funciones de onda con envolvente por tramo (`concat` de piezas con `amplitude` distinta; caso guía: fig16-9).
 
 *(V1: se ensamblaba a mano con `BZ &sinpi`/`&sin2pi`/`&cos2pi` + `RPPT` (tile) + la pila de matrices de path `IDPT`/`TLPT`/`SCPT`. `sine` colapsa todo eso. Caso guía: fig4-10, los niveles del pozo infinito.)*
 
@@ -986,17 +986,17 @@ Los paths son objetos nombrados que representan trayectorias geométricas. Se us
 
 ```text
 % Definición
-path sinpi = bezier { 0 0  0.41 1.335  0.59 1.335  1 0 }
+sinpi = bezier { 0 0  0.41 1.335  0.59 1.335  1 0 }
 
 % Operaciones de álgebra de paths
-path sin2pi  = tile(&sinpi, times=2)         % concatenar consigo mismo
-path rev     = reverse(&sinpi)               % invertir dirección
-path norm    = normalize(&sinpi)             % normalizar al rango [0,1]
-path fitted  = fitrect(&sinpi) { 1 1  9 7 }  % escalar al rectángulo dado
-path wave    = concat(&sinpi, &rev)          % unir dos paths
+sin2pi  = tile(&sinpi, times=2)              % concatenar consigo mismo
+rev     = reverse(&sinpi)                    % invertir dirección
+norm    = normalize(&sinpi)                  % normalizar al rango [0,1]
+fitted  = fitrect(&sinpi) { 1 1  9 7 }       % escalar al rectángulo dado
+wave    = concat(&sinpi, &rev)               % unir dos paths
 
 % Generadores como expresión de path: sine (§4.13) y smooth (§9.2)
-path fall    = sine(half_cycles=1, phase=90, amplitude=1) { 0 0  1 0 }
+fall    = sine(half_cycles=1, phase=90, amplitude=1) { 0 0  1 0 }
 
 % Dibujar un path nombrado
 bezier(&sinpi)
@@ -1022,16 +1022,17 @@ bezier(&sinpi)
 **Acumulación en un lazo (`path +=`).** `concat` es variádico pero de aridad fija en el fuente; para construir una curva cuyo **número de piezas depende de una variable** (un `for`), se acumula con `+=`:
 
 ```text
-path w = &plana                       % semilla (o el primer '+=' la crea)
+w = &plana                            % semilla (tiene que existir)          
 for k = 1 to n {
     amp = ...                          % cada pieza con su propio parámetro
-    path w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  1 0 }
+    w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  1 0 }
 }
-path w += &plana
+w += &plana
 ```
 
-- **`+=` evalúa YA** (al ejecutar la sentencia), a diferencia de `path w = <expr>`, que es **diferido** (guarda el árbol y lo evalúa al dibujar). Por eso `+=` puede leer variables del lazo: lee el path actual, le concatena la pieza en el ámbito vigente y **congela** el resultado. El empalme es el de `concat` (C0: traslada cada pieza al final de la anterior).
-- Si el nombre **no existe** aún, `+=` lo **crea** con la pieza (permite sembrar sin un `=` previo). Un `path w = <expr>` dentro del `for` **re-siembra** en cada vuelta (la declaración es re-ejecutable).
+- **`+=` evalúa YA** (al ejecutar la sentencia), a diferencia de `w = <expr>`, que es **diferido** (guarda el árbol y lo evalúa al dibujar). Por eso `+=` puede leer variables del lazo: lee el path actual, le concatena la pieza en el ámbito vigente y **congela** el resultado. El empalme es el de `concat` (C0: traslada cada pieza al final de la anterior).
+- Si el nombre **no existe** aún, `+=` es **error** (2026-12-31; antes lo creaba, y un nombre mal escrito pasaba en silencio).
+- 📌 Sin la palabra `path` desde el 2026-12-31: `w = { … }`. Un nombre es trayecto **o** variable. Un `w = <expr>` dentro del `for` **re-siembra** en cada vuelta (la declaración es re-ejecutable).
 - Es lo que permite curvas paramétricas pieza-a-pieza sin declarar N paths ni encadenar un `concat` de longitud fija: p. ej. las funciones de onda con **envolvente WKB** (amplitud por lóbulo) de `examples/franck_condon.mg`. *(Implementado 2026-07-19.)*
 
 *(V1: `CTPT`/`RPPT` con la matriz `PT` y `SCPT` entre appends. La traslación de empalme la hacía el motor —`concat_paths`— pero asumía que el frente de cada segmento estaba en x=0 (precondición no documentada, corregida 2026-07-06 para alinear en ambos ejes). La continuidad C1 en las uniones queda como posible extensión futura, p. ej. `join="smooth"`.)*
@@ -1071,7 +1072,7 @@ de control y no sobre la curva. Su lugar sería una operación `sample(&p, n)` d
 ### 9.2 smooth — Bézier suave a través de puntos
 
 ```text
-path s = smooth { 0 0  2 3  5 1  8 4 }
+s = smooth { 0 0  2 3  5 1  8 4 }
 ```
 
 Ajusta segmentos Bézier que pasan **exactamente** por los puntos dados, calculando las tangentes automáticamente: los puntos son *nodos* por los que la curva pasa, no puntos de control que la atraigan. Es la **única** forma de interpolación suave del lenguaje —`spline` se retiró por ser la misma curva con otro nombre (§9.1). La parametrización es **centrípeta** (Yuksel et al.), la que garantiza no formar cúspides ni autointersecciones. *(V1: `GNBZPATH name path`.)*
@@ -1097,7 +1098,7 @@ smooth(&nodos)                                     % suaviza un path del álgebr
 ### 9.3 trail — path por avance
 
 ```text
-path diagonal = trail(start=(0,0), count=8, translate=(1, 0.5))
+diagonal = trail(start=(0,0), count=8, translate=(1, 0.5))
 ```
 
 Genera un path repitiendo un punto inicial y aplicando una transformación en cada paso. Se documenta junto con los generadores en §13.4. *(V1: `GNPATH n x y name`.)*
@@ -1192,8 +1193,8 @@ Por default preserva la proporción de la struct: escala uniforme al mayor tama�
 | `ARCST sc r da ai [sh [n]] p` | `place(s, scale, r, from, to) { c }` | Struct a lo largo de arco (V1 `da`=barrido → `to = ai+da`) |
 | `DPST name` / `&name path` | `place(s, scale) { &path }` | Struct a lo largo de path |
 | `PWST p1 p2` / `PVPT name p1 p2` | `fit(s, stretch=true) { p1 p2 }` | Struct ajustada a rectángulo (V1 deformaba; el default V3 preserva proporción) |
-| `RPPT name n` | `path x = tile(&name, times=n)` | Repetir path (álgebra) |
-| `CTPT name` + ... `CLPT` | `path x = concat(...)` | Concatenar paths |
+| `RPPT name n` | `x = tile(&name, times=n)` | Repetir path (álgebra) |
+| `CTPT name` + ... `CLPT` | `x = concat(...)` | Concatenar paths |
 
 > **Resuelto:** el repetidor V1 `RPST n` se mapea a `repeat(...)` (§17), que avanza la posición con `advance=` y acumula una transformación sobre la struct. Cuando no hay acumulación, un `for` loop es equivalente.
 
@@ -1430,7 +1431,7 @@ numbers(from=0, by=2, count=6, decimals=0, at=(0, -0.7), advance=(2, 0))   % eti
 ### 13.4 trail — generar un path por avance
 
 ```text
-path diagonal = trail(start=(0,0), count=8, translate=(1, 0.5))
+diagonal = trail(start=(0,0), count=8, translate=(1, 0.5))
 ```
 
 Genera un path nombrado con `count` puntos, empezando en `start` y aplicando la transformación dada (`translate`, `rotate`, `scale`) en cada paso. *(V1: `GNPATH n x y name`, con la matriz `MTPT`.)* Útil para crear trayectorias regulares reutilizables en placements (§10).
@@ -2436,7 +2437,7 @@ Auditoría completa de cada palabra clave del léxico V1 (`keyword_map` en `MGLe
 
 | V1 | V3 | Estado | Sección |
 |---|---|---|---|
-| `&name path` | `path name = ...` | ✓ | §9 |
+| `&name path` | `name = ...` | ✓ | §9 |
 | `RPPT` | `tile()` | ✓ | §9 |
 | `CTPT` … `CLPT` | `concat()` | ✓ | §9 |
 | `INVPT` | `reverse()` | ✓ | §9 |

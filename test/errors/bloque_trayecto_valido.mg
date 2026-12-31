@@ -3,9 +3,9 @@
 % con números y con puntos. En `bezier` también entra una curva, que trae sus controles.
 display_size 5 5
 world_window 0 5 0 5
-path A = { 1 1 }
-path p = { 1 1  2 3  4 4 }
-path c = smooth { 0 0  1 1  2 0 }
+A = { 1 1 }
+p = { 1 1  2 3  4 4 }
+c = smooth { 0 0  1 1  2 0 }
 P = (3, 1)
 struct S(&q) { polyline { &A  &q  5 0 } }
 polyline { &A 2 2  P  &p ;  0 0  &A }

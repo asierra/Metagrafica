@@ -157,7 +157,7 @@ def panel_mg(name, s, bins, comment, decimals, view=None):
 
     # El path son pares (centro, conteo). Se parte en renglones de 4 pares para que
     # el .mg siga siendo legible y diffeable.
-    out.append("path %s_hist = {" % name)
+    out.append("%s_hist = {" % name)
     for i in range(0, len(vis), 4):
         trozo = "   ".join((f + " %d") % (centers[j], counts[j])
                            for j in vis[i:i + 4])

@@ -24,7 +24,7 @@ struct flecha() {
 }
 
 % una curva suave (bézier de control) — el objeto que se muestrea
-path c = smooth { 0.5 1  2.5 6  4.5 1.5  6.5 6  7.5 2 }
+c = smooth { 0.5 1  2.5 6  4.5 1.5  6.5 6  7.5 2 }
 line_width 1.2   color "black"   bezier(&c)
 
 % sample: 13 puntos por arco, en los dos modos — envolvente vs curva

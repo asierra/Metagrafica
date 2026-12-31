@@ -116,12 +116,12 @@ C = (nodos+0.5)*pi/Sq
 NV = 300
 hv = (xmax-xmin)/NV
 Vini = Vl - (Vl-Vm)*exp(0 - (((xm-xmin)/wl)^pl))
-path curvaV = { xmin Vini }
+curvaV = { xmin Vini }
 for i = 1 to NV {
     xv = xmin + i*hv
     Vv = Vr - (Vr-Vm)*exp(0 - ((abs(xv-xm)/wr)^qr))
     if xv < xm { Vv = Vl - (Vl-Vm)*exp(0 - (((xm-xv)/wl)^pl)) }
-    path curvaV += { xv Vv }
+    curvaV += { xv Vv }
 }
 
 % ── mobiliario: niveles, asíntotas y verticales de los retornos ──────────────
@@ -175,7 +175,7 @@ for onda = 0 to 2 {
     kk = 0                           % extremos ya detectados
     xpre = xa
     epre = 0
-    path w = { 0 0 }
+    w = { 0 0 }
     for i = 1 to N {
         x = xa + i*h
         xc = x - h/2
@@ -194,7 +194,7 @@ for onda = 0 to 2 {
                 amp = (ecur-epre)/2
                 ph = 270
                 if amp < 0 { amp = 0 - amp   ph = 90 }
-                path w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  (x-xpre) 0 }
+                w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  (x-xpre) 0 }
             }
             if kk == 0 { gx0 = x   gy0 = ecur }
             gx1 = x   gy1 = ecur

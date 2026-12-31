@@ -666,7 +666,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% Los puntos de retorno fijan el ancho de cada onda: la oscilación va entre r- y</span>
 <span class="c">% r+, y las colas asoman a la región prohibida con penetración asimétrica (efecto</span>
 <span class="c">% túnel; ver el lazo). Las ψ son CON SIGNO —cruzan la línea— con envolvente</span>
-<span class="c">% semiclásica WKB, armadas pieza a pieza con `path +=`; los dos pozos comparten un</span>
+<span class="c">% semiclásica WKB, armadas pieza a pieza con `+=`; los dos pozos comparten un</span>
 <span class="c">% solo lazo, con sus parámetros en listas. Necesita exp y ln: un Morse no es</span>
 <span class="c">% escribible sin ellas.</span>
 <span class="c">%</span>
@@ -837,10 +837,10 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
                 <span class="c">% cero en la unión → empalme liso); su altura es la amplitud semiclásica</span>
                 <span class="c">% |ψ| ∝ (E−V)^(−¼), máxima en los retornos. Al ser ψ CON SIGNO, el traslape</span>
                 <span class="c">% de Franck-Condon puede cancelarse — lo que |ψ|² no mostraría.</span>
-                <span class="c">% El `for` acumula los medios ciclos con `path +=`, cada uno con SU</span>
+                <span class="c">% El `for` acumula los medios ciclos con `+=`, cada uno con SU</span>
                 <span class="c">% amplitud (un concat no cubre la longitud variable en v).</span>
                 <span class="a">eprev</span> = <span class="n">0</span>                              <span class="c">% extremo previo (arranca en la cola)</span>
-                <span class="k">path</span> <span class="a">w</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=<span class="n">0</span>, <span class="a">amplitude</span>=<span class="n">0</span>) { <span class="n">0</span> <span class="n">0</span>  tL <span class="n">0</span> }
+                <span class="a">w</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=<span class="n">0</span>, <span class="a">amplitude</span>=<span class="n">0</span>) { <span class="n">0</span> <span class="n">0</span>  tL <span class="n">0</span> }
                 <span class="k">for</span> <span class="a">k</span> = <span class="n">1</span> <span class="k">to</span> v+<span class="n">1</span> {                     <span class="c">% un pico por lóbulo, en el JOIN</span>
                     <span class="a">rr</span>  = rm + (rp-rm)*k/(v+<span class="n">2</span>)          <span class="c">% posición del pico en r</span>
                     <span class="a">Vr</span>  = D*(<span class="n">1</span>-<span class="f">exp</span>(-a*(rr-re)))*(<span class="n">1</span>-<span class="f">exp</span>(-a*(rr-re)))
@@ -850,14 +850,14 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
                     <span class="a">amp</span> = (eprev-ek)/<span class="n">2</span>                  <span class="c">% swing eprev→ek; phase 270 = +A→−A</span>
                     <span class="a">ph</span>  = <span class="n">270</span>
                     <span class="k">if</span> amp &lt; <span class="n">0</span> { <span class="a">amp</span> = -amp   <span class="a">ph</span> = <span class="n">90</span> }
-                    <span class="k">path</span> w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=ph, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  <span class="n">1</span> <span class="n">0</span> }
+                    w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=ph, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  <span class="n">1</span> <span class="n">0</span> }
                     <span class="a">eprev</span> = ek
                 }
                 <span class="a">amp</span> = eprev/<span class="n">2</span>                          <span class="c">% último medio ciclo: de vuelta a 0</span>
                 <span class="a">ph</span>  = <span class="n">270</span>
                 <span class="k">if</span> amp &lt; <span class="n">0</span> { <span class="a">amp</span> = -amp   <span class="a">ph</span> = <span class="n">90</span> }
-                <span class="k">path</span> w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=ph, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  <span class="n">1</span> <span class="n">0</span> }
-                <span class="k">path</span> w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=<span class="n">0</span>, <span class="a">amplitude</span>=<span class="n">0</span>) { <span class="n">0</span> <span class="n">0</span>  tR <span class="n">0</span> }
+                w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=ph, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  <span class="n">1</span> <span class="n">0</span> }
+                w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=<span class="n">0</span>, <span class="a">amplitude</span>=<span class="n">0</span>) { <span class="n">0</span> <span class="n">0</span>  tR <span class="n">0</span> }
 
                 <span class="c">% El rect del fit: en x, los retornos ensanchados por los voladizos</span>
                 <span class="c">% ASIMÉTRICOS (gL interno, gR externo); en y, la energía ± una altura del</span>
@@ -1018,18 +1018,18 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">C</span> = (nodos+<span class="n">0.5</span>)*<span class="n">pi</span>/Sq
 
 <span class="c">% ── la curva del potencial ───────────────────────────────────────────────────</span>
-<span class="c">% Se acumula punto a punto con `path +=`. Es la vía para dibujar una función</span>
+<span class="c">% Se acumula punto a punto con `+=`. Es la vía para dibujar una función</span>
 <span class="c">% cuando el nº de puntos depende de una variable — un bloque de coordenadas no</span>
 <span class="c">% lleva `for`.</span>
 <span class="a">NV</span> = <span class="n">300</span>
 <span class="a">hv</span> = (xmax-xmin)/NV
 <span class="a">Vini</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xmin)/wl)^pl))
-<span class="k">path</span> <span class="a">curvaV</span> = { xmin Vini }
+<span class="a">curvaV</span> = { xmin Vini }
 <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> NV {
     <span class="a">xv</span> = xmin + i*hv
     <span class="a">Vv</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xv-xm)/wr)^qr))
     <span class="k">if</span> xv &lt; xm { <span class="a">Vv</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xv)/wl)^pl)) }
-    <span class="k">path</span> curvaV += { xv Vv }
+    curvaV += { xv Vv }
 }
 
 <span class="c">% ── mobiliario: niveles, asíntotas y verticales de los retornos ──────────────</span>
@@ -1056,7 +1056,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% Un solo lazo para las tres (listas), así la construcción WKB aparece UNA</span>
 <span class="c">% vez. Cada onda marcha en x acumulando la fase ∫k dx; cada vez que la fase</span>
 <span class="c">% avanza π hay un extremo, y entre extremos consecutivos se emite un medio ciclo</span>
-<span class="c">% de `sine` con `path +=` — pendiente cero en la unión, luego empalme liso.</span>
+<span class="c">% de `sine` con `+=` — pendiente cero en la unión, luego empalme liso.</span>
 <span class="c">% La amplitud de cada extremo es la semiclásica |ψ| ∝ (E−V)^(−¼): grande donde</span>
 <span class="c">% la partícula va lenta (cerca de los retornos), pequeña en el fondo del pozo.</span>
 <span class="a">EE</span>   = [ Ea, Eb, Ec ]
@@ -1083,7 +1083,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="a">kk</span> = <span class="n">0</span>                           <span class="c">% extremos ya detectados</span>
     <span class="a">xpre</span> = xa
     <span class="a">epre</span> = <span class="n">0</span>
-    <span class="k">path</span> <span class="a">w</span> = { <span class="n">0</span> <span class="n">0</span> }
+    <span class="a">w</span> = { <span class="n">0</span> <span class="n">0</span> }
     <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> N {
         <span class="a">x</span> = xa + i*h
         <span class="a">xc</span> = x - h/<span class="n">2</span>
@@ -1102,7 +1102,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
                 <span class="a">amp</span> = (ecur-epre)/<span class="n">2</span>
                 <span class="a">ph</span> = <span class="n">270</span>
                 <span class="k">if</span> amp &lt; <span class="n">0</span> { <span class="a">amp</span> = <span class="n">0</span> - amp   <span class="a">ph</span> = <span class="n">90</span> }
-                <span class="k">path</span> w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=ph, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  x-xpre <span class="n">0</span> }
+                w += <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=ph, <span class="a">amplitude</span>=amp) { <span class="n">0</span> <span class="n">0</span>  x-xpre <span class="n">0</span> }
             }
             <span class="k">if</span> kk == <span class="n">0</span> { <span class="a">gx0</span> = x   <span class="a">gy0</span> = ecur }
             <span class="a">gx1</span> = x   <span class="a">gy1</span> = ecur
@@ -1469,7 +1469,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> (<span class="n">2</span>*nl - <span class="n">1</span>) {
         <span class="a">a</span> = -ampb
         <span class="k">if</span> <span class="f">mod</span>(k, <span class="n">2</span>) == <span class="n">1</span> { <span class="a">a</span> = ampb }
-        <span class="k">path</span> <span class="a">b</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=a) { k*hc <span class="n">0</span>  k*hc+hc <span class="n">0</span> }
+        <span class="a">b</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=a) { k*hc <span class="n">0</span>  k*hc+hc <span class="n">0</span> }
         <span class="p">bezier</span>(<span class="r">&amp;b</span>, <span class="a">fill</span>=rosa)
     }
 }
@@ -1478,7 +1478,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> (<span class="n">2</span>*nl - <span class="n">1</span>) {
         <span class="a">a</span> = amp
         <span class="k">if</span> <span class="f">mod</span>(k, <span class="n">2</span>) == <span class="n">1</span> { <span class="a">a</span> = -amp }
-        <span class="k">path</span> <span class="a">e</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=a) { k*hc <span class="n">0</span>  k*hc+hc <span class="n">0</span> }
+        <span class="a">e</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=a) { k*hc <span class="n">0</span>  k*hc+hc <span class="n">0</span> }
         <span class="p">bezier</span>(<span class="r">&amp;e</span>, <span class="a">fill</span>=azul)
     }
 }
@@ -2757,7 +2757,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">%</span>
 <span class="c">% COBERTURA: es la única figura con `clip`, y usa sus dos formas: un trayecto escrito ahí</span>
 <span class="c">% mismo dentro de un `plot`, y uno con nombre fuera de él. También la única que guarda un</span>
-<span class="c">% `circle` en un `path`. Si sale del corpus, la invariante de recortes de la Capa 3 se</span>
+<span class="c">% `circle` con nombre. Si sale del corpus, la invariante de recortes de la Capa 3 se</span>
 <span class="c">% queda sin nada que mirar.</span>
 <span class="c">%</span>
 <span class="c">% Verificador: la lupa repite el `plot` con la caja ampliada alrededor de `c`. Si la cuenta</span>
@@ -2774,10 +2774,10 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="g">plot</span>(<span class="a">x</span>=(<span class="n">0</span>, <span class="n">16</span>), <span class="a">y</span>=(-<span class="n">0.6</span>, <span class="n">0.4</span>), <span class="a">box</span>=(A[<span class="n">0</span>], A[<span class="n">1</span>], B[<span class="n">0</span>], B[<span class="n">1</span>])) {
         <span class="p">polyline</span>(<span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>, <span class="a">line_width</span>=<span class="n">0.4</span>) { <span class="n">0</span> <span class="n">0</span>  <span class="n">16</span> <span class="n">0</span> }
         <span class="k">for</span> <span class="a">l</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">3</span> {
-            <span class="k">path</span> <span class="a">v</span> = { }
+            <span class="a">v</span> = { }
             <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> <span class="n">160</span> {
                 <span class="a">r</span> = i/<span class="n">10</span>
-                <span class="k">path</span> v += { r l*(l+<span class="n">1</span>)/(<span class="n">2</span>*r^<span class="n">2</span>)-<span class="n">1</span>/r }
+                v += { r l*(l+<span class="n">1</span>)/(<span class="n">2</span>*r^<span class="n">2</span>)-<span class="n">1</span>/r }
             }
             <span class="p">polyline</span>(<span class="r">&amp;v</span>, <span class="a">color</span>=colores[l])
         }
@@ -2798,7 +2798,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">L</span> = (<span class="n">14.4</span>, <span class="n">4.55</span>)                   <span class="c">% dónde se ve</span>
 <span class="a">aumento</span> = <span class="n">4</span>
 <span class="a">R</span> = <span class="n">2.2</span>
-<span class="k">path</span> <span class="a">lente</span> = <span class="p">circle</span>(R) { L }
+<span class="a">lente</span> = <span class="p">circle</span>(R) { L }
 
 <span class="p">clip</span>(<span class="r">&amp;lente</span>) { <span class="t">Curvas</span>(L + aumento*(A-c), L + aumento*(B-c)) }
 
@@ -2852,7 +2852,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% igual de bajo en las dos especies, valle rojo casi en cero hacia 0.68-0.70</span>
 <span class="c">% µm, y el borde rojo (red edge) subiendo en el mismo tramo 0.70-0.76 µm hasta</span>
 <span class="c">% mesetas separadas —caducifolias ~38-44%, coníferas ~24-30%— que ya no se</span>
-<span class="c">% tocan. Cambiar esos números en los `path` de abajo es todo lo que hace falta</span>
+<span class="c">% tocan. Cambiar esos números en los trayectos de abajo es todo lo que hace falta</span>
 <span class="c">% para ajustar la figura si aparece una fuente con datos reales.</span>
 <span class="c">%</span>
 <span class="c">% LA BANDA DE CADUCIFOLIAS SE CONSTRUYE COMO UN CONTORNO CERRADO (la de</span>
@@ -2898,25 +2898,25 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 
 <span class="c">% ── Curvas superior/inferior de cada banda, leídas sobre la Fig. 1.7 ────────</span>
 <span class="c">% (longitud de onda en µm, reflectancia en %)</span>
-<span class="k">path</span> <span class="a">Dt_s</span> = <span class="f">smooth</span> {
+<span class="a">Dt_s</span> = <span class="f">smooth</span> {
     <span class="n">0.40</span> <span class="n">1.0</span>   <span class="n">0.44</span> <span class="n">1.6</span>   <span class="n">0.48</span> <span class="n">2.6</span>   <span class="n">0.52</span> <span class="n">3.8</span>   <span class="n">0.55</span> <span class="n">4.4</span>   <span class="n">0.58</span> <span class="n">3.9</span>
     <span class="n">0.62</span> <span class="n">2.8</span>   <span class="n">0.66</span> <span class="n">1.8</span>   <span class="n">0.69</span> <span class="n">1.4</span>   <span class="n">0.70</span> <span class="n">1.6</span>   <span class="n">0.71</span> <span class="n">3.0</span>   <span class="n">0.72</span> <span class="n">8.0</span>
     <span class="n">0.73</span> <span class="n">16.0</span>  <span class="n">0.74</span> <span class="n">25.0</span>  <span class="n">0.75</span> <span class="n">32.0</span>  <span class="n">0.76</span> <span class="n">36.0</span>  <span class="n">0.78</span> <span class="n">38.5</span>  <span class="n">0.80</span> <span class="n">38.0</span>
     <span class="n">0.82</span> <span class="n">39.5</span>  <span class="n">0.84</span> <span class="n">41.5</span>  <span class="n">0.86</span> <span class="n">43.5</span>  <span class="n">0.88</span> <span class="n">44.0</span>  <span class="n">0.90</span> <span class="n">42.5</span>
 }
-<span class="k">path</span> <span class="a">Db_s</span> = <span class="f">smooth</span> {
+<span class="a">Db_s</span> = <span class="f">smooth</span> {
     <span class="n">0.40</span> <span class="n">0.4</span>   <span class="n">0.44</span> <span class="n">0.9</span>   <span class="n">0.48</span> <span class="n">1.7</span>   <span class="n">0.52</span> <span class="n">2.6</span>   <span class="n">0.55</span> <span class="n">3.0</span>   <span class="n">0.58</span> <span class="n">2.7</span>
     <span class="n">0.62</span> <span class="n">2.0</span>   <span class="n">0.66</span> <span class="n">1.3</span>   <span class="n">0.69</span> <span class="n">1.0</span>   <span class="n">0.70</span> <span class="n">1.1</span>   <span class="n">0.71</span> <span class="n">2.0</span>   <span class="n">0.72</span> <span class="n">5.5</span>
     <span class="n">0.73</span> <span class="n">11.0</span>  <span class="n">0.74</span> <span class="n">18.0</span>  <span class="n">0.75</span> <span class="n">25.0</span>  <span class="n">0.76</span> <span class="n">30.0</span>  <span class="n">0.78</span> <span class="n">34.0</span>  <span class="n">0.80</span> <span class="n">33.5</span>
     <span class="n">0.82</span> <span class="n">35.0</span>  <span class="n">0.84</span> <span class="n">37.0</span>  <span class="n">0.86</span> <span class="n">38.5</span>  <span class="n">0.88</span> <span class="n">39.0</span>  <span class="n">0.90</span> <span class="n">37.5</span>
 }
-<span class="k">path</span> <span class="a">Ct_s</span> = <span class="f">smooth</span> {
+<span class="a">Ct_s</span> = <span class="f">smooth</span> {
     <span class="n">0.40</span> <span class="n">0.8</span>   <span class="n">0.44</span> <span class="n">1.3</span>   <span class="n">0.48</span> <span class="n">2.2</span>   <span class="n">0.52</span> <span class="n">3.2</span>   <span class="n">0.55</span> <span class="n">3.8</span>   <span class="n">0.58</span> <span class="n">3.3</span>
     <span class="n">0.62</span> <span class="n">2.3</span>   <span class="n">0.66</span> <span class="n">1.5</span>   <span class="n">0.69</span> <span class="n">1.2</span>   <span class="n">0.70</span> <span class="n">1.4</span>   <span class="n">0.71</span> <span class="n">2.4</span>   <span class="n">0.72</span> <span class="n">5.5</span>
     <span class="n">0.73</span> <span class="n">10.5</span>  <span class="n">0.74</span> <span class="n">15.5</span>  <span class="n">0.75</span> <span class="n">19.5</span>  <span class="n">0.76</span> <span class="n">22.0</span>  <span class="n">0.78</span> <span class="n">23.8</span>  <span class="n">0.80</span> <span class="n">25.2</span>
     <span class="n">0.82</span> <span class="n">26.0</span>  <span class="n">0.84</span> <span class="n">27.5</span>  <span class="n">0.86</span> <span class="n">29.0</span>  <span class="n">0.88</span> <span class="n">30.0</span>  <span class="n">0.90</span> <span class="n">28.5</span>
 }
-<span class="k">path</span> <span class="a">Cb_s</span> = <span class="f">smooth</span> {
+<span class="a">Cb_s</span> = <span class="f">smooth</span> {
     <span class="n">0.40</span> <span class="n">0.3</span>   <span class="n">0.44</span> <span class="n">0.7</span>   <span class="n">0.48</span> <span class="n">1.5</span>   <span class="n">0.52</span> <span class="n">2.2</span>   <span class="n">0.55</span> <span class="n">2.5</span>   <span class="n">0.58</span> <span class="n">2.2</span>
     <span class="n">0.62</span> <span class="n">1.6</span>   <span class="n">0.66</span> <span class="n">1.0</span>   <span class="n">0.69</span> <span class="n">0.8</span>   <span class="n">0.70</span> <span class="n">0.9</span>   <span class="n">0.71</span> <span class="n">1.6</span>   <span class="n">0.72</span> <span class="n">3.8</span>
     <span class="n">0.73</span> <span class="n">7.5</span>   <span class="n">0.74</span> <span class="n">11.0</span>  <span class="n">0.75</span> <span class="n">14.5</span>  <span class="n">0.76</span> <span class="n">17.0</span>  <span class="n">0.78</span> <span class="n">20.5</span>  <span class="n">0.80</span> <span class="n">21.0</span>
@@ -2935,8 +2935,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% queda en puntos de control, que es lo que dibuja `bezier`.</span>
 <span class="a">yt</span> = <span class="n">42.5</span>   <span class="c">% último nodo de Dt_s</span>
 <span class="a">yb</span> = <span class="n">37.5</span>   <span class="c">% último nodo de Db_s</span>
-<span class="k">path</span> <span class="a">Dcierre</span> = { <span class="n">0.90</span> yt   <span class="n">0.90</span> yt-(yt-yb)/<span class="n">3</span>   <span class="n">0.90</span> yb+(yt-yb)/<span class="n">3</span>   <span class="n">0.90</span> yb }
-<span class="k">path</span> <span class="a">Dring</span> = <span class="f">concat</span>(<span class="r">&amp;Dt_s</span>, <span class="r">&amp;Dcierre</span>, <span class="f">reverse</span>(<span class="r">&amp;Db_s</span>))
+<span class="a">Dcierre</span> = { <span class="n">0.90</span> yt   <span class="n">0.90</span> yt-(yt-yb)/<span class="n">3</span>   <span class="n">0.90</span> yb+(yt-yb)/<span class="n">3</span>   <span class="n">0.90</span> yb }
+<span class="a">Dring</span> = <span class="f">concat</span>(<span class="r">&amp;Dt_s</span>, <span class="r">&amp;Dcierre</span>, <span class="f">reverse</span>(<span class="r">&amp;Db_s</span>))
 
 <span class="c">% ── La caja de datos: y baja de 0 para dejar sitio a los rótulos de abajo ───</span>
 <span class="a">lam0</span> = <span class="n">0.40</span>
@@ -3208,14 +3208,14 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
         <div class="lienzo"><img src="img/tiro_parabolico.svg" alt="Tiro parabólico — una trayectoria muestreada punto a punto." loading="lazy"></div>
         <div class="cuerpo">
           <h3>Tiro parabólico — una trayectoria muestreada punto a punto.</h3>
-          <p>El origen está en la boca del cañón y la parábola se escribe tal cual, y = −k·x². Un <code>for</code> calcula cada punto y con <code>path +=</code> arma la curva y sus proyecciones a los dos ejes; en el mismo lazo se dibuja la malla, que no es regular ni logarítmica, sino que cae donde la física pone los puntos. El cañón es una struct con la boca en su origen local, así que se coloca en (0, 0), y con <code>scale=</code> se ajusta su tamaño a la escala de la trayectoria.</p>
+          <p>El origen está en la boca del cañón y la parábola se escribe tal cual, y = −k·x². Un <code>for</code> calcula cada punto y con <code>+=</code> arma la curva y sus proyecciones a los dos ejes; en el mismo lazo se dibuja la malla, que no es regular ni logarítmica, sino que cae donde la física pone los puntos. El cañón es una struct con la boca en su origen local, así que se coloca en (0, 0), y con <code>scale=</code> se ajusta su tamaño a la escala de la trayectoria.</p>
           <div class="pie"><code>tiro_parabolico.mg</code>
             <a href="https://github.com/asierra/Metagrafica/blob/main/examples/tiro_parabolico.mg">ver en GitHub</a></div>
           <details><summary>Ver el código que la dibuja</summary>
             <pre class="mg"><span class="c">% Tiro parabólico — una trayectoria muestreada punto a punto.</span>
 <span class="c">%</span>
 <span class="c">% El origen está en la boca del cañón y la parábola se escribe tal cual,</span>
-<span class="c">% y = −k·x². Un `for` calcula cada punto y con `path +=` arma la curva y sus</span>
+<span class="c">% y = −k·x². Un `for` calcula cada punto y con `+=` arma la curva y sus</span>
 <span class="c">% proyecciones a los dos ejes; en el mismo lazo se dibuja la malla, que no es</span>
 <span class="c">% regular ni logarítmica, sino que cae donde la física pone los puntos. El cañón</span>
 <span class="c">% es una struct con la boca en su origen local, así que se coloca en (0, 0), y</span>
@@ -3247,18 +3247,18 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">k</span> = <span class="n">1</span>/<span class="n">10</span>       <span class="c">% la parábola: y = −k·x²</span>
 <span class="a">piso</span> = -k*n*n  <span class="c">% donde cae el último punto</span>
 
-<span class="k">path</span> <span class="a">tray</span>  = { <span class="n">0</span> <span class="n">0</span> }
-<span class="k">path</span> <span class="a">proyx</span> = { <span class="n">0</span> <span class="n">0</span> }     <span class="c">% proyección al eje izquierdo (misma y)</span>
-<span class="k">path</span> <span class="a">proyy</span> = { <span class="n">0</span> <span class="n">0</span> }     <span class="c">% proyección al borde superior (misma x)</span>
+<span class="a">tray</span>  = { <span class="n">0</span> <span class="n">0</span> }
+<span class="a">proyx</span> = { <span class="n">0</span> <span class="n">0</span> }          <span class="c">% proyección al eje izquierdo (misma y)</span>
+<span class="a">proyy</span> = { <span class="n">0</span> <span class="n">0</span> }          <span class="c">% proyección al borde superior (misma x)</span>
 
 <span class="c">% malla ajustada a los datos + acumulación de puntos, todo en el mismo lazo</span>
 <span class="e">line_width</span> <span class="n">0.3</span>   <span class="e">color</span> <span class="s">&quot;gray&quot;</span>   <span class="e">dash</span> <span class="s">&quot;dotted&quot;</span>
 <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> n {
     <span class="a">x</span> = i
     <span class="a">y</span> = -k*x*x
-    <span class="k">path</span> tray  += { x y }
-    <span class="k">path</span> proyx += { <span class="n">0</span> y }
-    <span class="k">path</span> proyy += { x <span class="n">0</span> }
+    tray  += { x y }
+    proyx += { <span class="n">0</span> y }
+    proyy += { x <span class="n">0</span> }
     <span class="p">polyline</span> { x piso  x <span class="n">0</span> }       <span class="c">% vertical: piso → borde superior</span>
     <span class="p">polyline</span> { <span class="n">0</span> y  n y }          <span class="c">% horizontal: eje y → borde derecho</span>
 }
@@ -3934,9 +3934,9 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">pcx</span> = -<span class="n">0.5</span>   <span class="c">% centro</span>
 <span class="a">pcy</span> = -<span class="n">0.5</span>
 <span class="a">pr</span>  = <span class="n">0.3</span>    <span class="c">% radio (el vértice k=0 cae en -0.2 -0.5)</span>
-<span class="k">path</span> <span class="a">pentagon</span> = { }
+<span class="a">pentagon</span> = { }
 <span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">4</span> {
-    <span class="k">path</span> pentagon += { (pcx + pr*<span class="f">cos</span>(k*<span class="n">72</span>*<span class="n">pi</span>/<span class="n">180</span>))  (pcy + pr*<span class="f">sin</span>(k*<span class="n">72</span>*<span class="n">pi</span>/<span class="n">180</span>)) }
+    pentagon += { (pcx + pr*<span class="f">cos</span>(k*<span class="n">72</span>*<span class="n">pi</span>/<span class="n">180</span>))  (pcy + pr*<span class="f">sin</span>(k*<span class="n">72</span>*<span class="n">pi</span>/<span class="n">180</span>)) }
 }
 
 {                              <span class="c">% acota font_size/line_width de la sección</span>
@@ -4591,7 +4591,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 }
 
 <span class="c">% una curva suave (bézier de control) — el objeto que se muestrea</span>
-<span class="k">path</span> <span class="a">c</span> = <span class="f">smooth</span> { <span class="n">0.5</span> <span class="n">1</span>  <span class="n">2.5</span> <span class="n">6</span>  <span class="n">4.5</span> <span class="n">1.5</span>  <span class="n">6.5</span> <span class="n">6</span>  <span class="n">7.5</span> <span class="n">2</span> }
+<span class="a">c</span> = <span class="f">smooth</span> { <span class="n">0.5</span> <span class="n">1</span>  <span class="n">2.5</span> <span class="n">6</span>  <span class="n">4.5</span> <span class="n">1.5</span>  <span class="n">6.5</span> <span class="n">6</span>  <span class="n">7.5</span> <span class="n">2</span> }
 <span class="e">line_width</span> <span class="n">1.2</span>   <span class="e">color</span> <span class="s">&quot;black&quot;</span>   <span class="p">bezier</span>(<span class="r">&amp;c</span>)
 
 <span class="c">% sample: 13 puntos por arco, en los dos modos — envolvente vs curva</span>
@@ -4645,33 +4645,33 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="k">display_size</span> <span class="n">14</span> <span class="n">9</span>
 <span class="k">world_window</span> <span class="n">0</span> <span class="n">14</span> <span class="n">0</span> <span class="n">9</span>
 
-<span class="k">path</span> <span class="a">lobulo</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=<span class="n">1</span>) { <span class="n">0</span> <span class="n">0</span>  <span class="n">1</span> <span class="n">0</span> }
+<span class="a">lobulo</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">amplitude</span>=<span class="n">1</span>) { <span class="n">0</span> <span class="n">0</span>  <span class="n">1</span> <span class="n">0</span> }
 
 <span class="c">% scale: cada lóbulo es el mismo, más bajo y volteado</span>
-<span class="k">path</span> <span class="a">onda</span> = { <span class="n">0</span> <span class="n">0</span> }
+<span class="a">onda</span> = { <span class="n">0</span> <span class="n">0</span> }
 <span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">5</span> {
-    <span class="k">path</span> onda += <span class="e">scale</span>(<span class="r">&amp;lobulo</span>, <span class="n">1</span>, <span class="n">1.5</span>*(-<span class="n">0.7</span>)^k)
+    onda += <span class="e">scale</span>(<span class="r">&amp;lobulo</span>, <span class="n">1</span>, <span class="n">1.5</span>*(-<span class="n">0.7</span>)^k)
 }
 { <span class="e">translate</span> <span class="n">0.5</span> <span class="n">6.6</span>
   <span class="p">polyline</span>(<span class="a">color</span>=<span class="s">&quot;gray&quot;</span>) { <span class="n">0</span> <span class="n">0</span>  <span class="n">6</span> <span class="n">0</span> }
   <span class="p">bezier</span>(<span class="r">&amp;onda</span>, <span class="a">color</span>=<span class="s">&quot;blue&quot;</span>, <span class="a">line_width</span>=<span class="n">1.2</span>) }
 
 <span class="c">% rotate: seis pétalos en un solo trayecto, que se rellena de una vez</span>
-<span class="k">path</span> <span class="a">petalo</span> = <span class="f">smooth</span> { <span class="n">0</span> <span class="n">0</span>  <span class="n">0.9</span> <span class="n">0.45</span>  <span class="n">1.7</span> <span class="n">0</span>  <span class="n">0.9</span> -<span class="n">0.45</span>  <span class="n">0</span> <span class="n">0</span> }
-<span class="k">path</span> <span class="a">flor</span> = { <span class="n">0</span> <span class="n">0</span> }
+<span class="a">petalo</span> = <span class="f">smooth</span> { <span class="n">0</span> <span class="n">0</span>  <span class="n">0.9</span> <span class="n">0.45</span>  <span class="n">1.7</span> <span class="n">0</span>  <span class="n">0.9</span> -<span class="n">0.45</span>  <span class="n">0</span> <span class="n">0</span> }
+<span class="a">flor</span> = { <span class="n">0</span> <span class="n">0</span> }
 <span class="k">for</span> <span class="a">k</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">5</span> {
-    <span class="k">path</span> flor += <span class="e">rotate</span>(<span class="r">&amp;petalo</span>, <span class="n">60</span>*k)
+    flor += <span class="e">rotate</span>(<span class="r">&amp;petalo</span>, <span class="n">60</span>*k)
 }
 { <span class="e">translate</span> <span class="n">10.7</span> <span class="n">6.6</span>
   <span class="p">bezier</span>(<span class="r">&amp;flor</span>, <span class="a">fill</span>=<span class="s">&quot;gold&quot;</span>, <span class="a">color</span>=<span class="s">&quot;brown&quot;</span>) }
 
 <span class="c">% translate: la banda va por la curva y regresa por su copia</span>
-<span class="k">path</span> <span class="a">borde</span> = <span class="f">sample</span>(<span class="r">&amp;onda</span>, <span class="n">90</span>, <span class="a">curve</span>=<span class="n">true</span>)
+<span class="a">borde</span> = <span class="f">sample</span>(<span class="r">&amp;onda</span>, <span class="n">90</span>, <span class="a">curve</span>=<span class="n">true</span>)
 { <span class="e">translate</span> <span class="n">0.5</span> <span class="n">1.9</span>
   <span class="p">polygon</span>(<span class="a">fill</span>=<span class="s">&quot;lightblue&quot;</span>, <span class="a">color</span>=<span class="s">&quot;blue&quot;</span>) { <span class="r">&amp;borde</span>  <span class="f">reverse</span>(<span class="e">translate</span>(<span class="r">&amp;borde</span>, <span class="n">0</span>, <span class="n">0.8</span>)) } }
 
 <span class="c">% shear: la celda cuadrada y la oblicua</span>
-<span class="k">path</span> <span class="a">celda</span> = { <span class="n">0</span> <span class="n">0</span>  <span class="n">1.6</span> <span class="n">0</span>  <span class="n">1.6</span> <span class="n">1.6</span>  <span class="n">0</span> <span class="n">1.6</span> }
+<span class="a">celda</span> = { <span class="n">0</span> <span class="n">0</span>  <span class="n">1.6</span> <span class="n">0</span>  <span class="n">1.6</span> <span class="n">1.6</span>  <span class="n">0</span> <span class="n">1.6</span> }
 { <span class="e">translate</span> <span class="n">8.9</span> <span class="n">1.1</span>
   <span class="p">polyline</span>(<span class="r">&amp;celda</span>, <span class="a">closed</span>=<span class="n">true</span>, <span class="a">color</span>=<span class="s">&quot;gray&quot;</span>, <span class="a">dash</span>=<span class="s">&quot;dashed&quot;</span>)
   <span class="p">polyline</span>(<span class="e">shear</span>(<span class="r">&amp;celda</span>, <span class="n">0.6</span>, <span class="n">0</span>), <span class="a">closed</span>=<span class="n">true</span>, <span class="a">color</span>=<span class="s">&quot;red&quot;</span>) }

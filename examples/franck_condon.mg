@@ -14,7 +14,7 @@
 % Los puntos de retorno fijan el ancho de cada onda: la oscilación va entre r- y
 % r+, y las colas asoman a la región prohibida con penetración asimétrica (efecto
 % túnel; ver el lazo). Las ψ son CON SIGNO —cruzan la línea— con envolvente
-% semiclásica WKB, armadas pieza a pieza con `path +=`; los dos pozos comparten un
+% semiclásica WKB, armadas pieza a pieza con `+=`; los dos pozos comparten un
 % solo lazo, con sus parámetros en listas. Necesita exp y ln: un Morse no es
 % escribible sin ellas.
 %
@@ -185,10 +185,10 @@ plot(x=(0.66, rfin), y=(-0.4, ytop), box=(1.5, 1.0, 8.6, 10.4)) {
                 % cero en la unión → empalme liso); su altura es la amplitud semiclásica
                 % |ψ| ∝ (E−V)^(−¼), máxima en los retornos. Al ser ψ CON SIGNO, el traslape
                 % de Franck-Condon puede cancelarse — lo que |ψ|² no mostraría.
-                % El `for` acumula los medios ciclos con `path +=`, cada uno con SU
+                % El `for` acumula los medios ciclos con `+=`, cada uno con SU
                 % amplitud (un concat no cubre la longitud variable en v).
                 eprev = 0                              % extremo previo (arranca en la cola)
-                path w = sine(half_cycles=1, phase=0, amplitude=0) { 0 0  tL 0 }
+                w = sine(half_cycles=1, phase=0, amplitude=0) { 0 0  tL 0 }
                 for k = 1 to v+1 {                     % un pico por lóbulo, en el JOIN
                     rr  = rm + (rp-rm)*k/(v+2)          % posición del pico en r
                     Vr  = D*(1-exp(-a*(rr-re)))*(1-exp(-a*(rr-re)))
@@ -198,14 +198,14 @@ plot(x=(0.66, rfin), y=(-0.4, ytop), box=(1.5, 1.0, 8.6, 10.4)) {
                     amp = (eprev-ek)/2                  % swing eprev→ek; phase 270 = +A→−A
                     ph  = 270
                     if amp < 0 { amp = -amp   ph = 90 }
-                    path w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  1 0 }
+                    w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  1 0 }
                     eprev = ek
                 }
                 amp = eprev/2                          % último medio ciclo: de vuelta a 0
                 ph  = 270
                 if amp < 0 { amp = -amp   ph = 90 }
-                path w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  1 0 }
-                path w += sine(half_cycles=1, phase=0, amplitude=0) { 0 0  tR 0 }
+                w += sine(half_cycles=1, phase=ph, amplitude=amp) { 0 0  1 0 }
+                w += sine(half_cycles=1, phase=0, amplitude=0) { 0 0  tR 0 }
 
                 % El rect del fit: en x, los retornos ensanchados por los voladizos
                 % ASIMÉTRICOS (gL interno, gR externo); en y, la energía ± una altura del

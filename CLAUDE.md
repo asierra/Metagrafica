@@ -340,7 +340,7 @@ Su verificador es que las seis cajas se lean cerradas.
 **`path_transform.mg` ENTRÓ el 2026-12-29**: es el único con `rotate`/`scale`/`translate`/`shear` como
 operaciones de trayecto (`rotate(&p, 30)`) y con una operación dentro de las llaves.
 **`lupa.mg` ENTRÓ el 2026-12-31**: es el único con `clip`, y por tanto el único sujeto de la invariante (f) de la
-Capa 3; también el único que guarda un `circle` en un `path`.
+Capa 3; también el único que guarda un `circle` con nombre.
 **`mosaico_penrose.mg` ENTRÓ el 2026-12-15** (rombos de Penrose por la descomposición de
 Robinson, cap. 3 de D'Andrea, *A Guide to Penrose Tilings*, Springer 2023): es la única
 recursión que pasa **GEOMETRÍA por parámetros** —la struct recibe los vértices y se llama con

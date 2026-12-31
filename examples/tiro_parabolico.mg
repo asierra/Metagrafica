@@ -1,7 +1,7 @@
 % Tiro parabólico — una trayectoria muestreada punto a punto.
 %
 % El origen está en la boca del cañón y la parábola se escribe tal cual,
-% y = −k·x². Un `for` calcula cada punto y con `path +=` arma la curva y sus
+% y = −k·x². Un `for` calcula cada punto y con `+=` arma la curva y sus
 % proyecciones a los dos ejes; en el mismo lazo se dibuja la malla, que no es
 % regular ni logarítmica, sino que cae donde la física pone los puntos. El cañón
 % es una struct con la boca en su origen local, así que se coloca en (0, 0), y
@@ -33,18 +33,18 @@ n = 6          % puntos de la trayectoria
 k = 1/10       % la parábola: y = −k·x²
 piso = -k*n*n  % donde cae el último punto
 
-path tray  = { 0 0 }
-path proyx = { 0 0 }     % proyección al eje izquierdo (misma y)
-path proyy = { 0 0 }     % proyección al borde superior (misma x)
+tray  = { 0 0 }
+proyx = { 0 0 }          % proyección al eje izquierdo (misma y)
+proyy = { 0 0 }          % proyección al borde superior (misma x)
 
 % malla ajustada a los datos + acumulación de puntos, todo en el mismo lazo
 line_width 0.3   color "gray"   dash "dotted"
 for i = 1 to n {
     x = i
     y = -k*x*x
-    path tray  += { x y }
-    path proyx += { 0 y }
-    path proyy += { x 0 }
+    tray  += { x y }
+    proyx += { 0 y }
+    proyy += { x 0 }
     polyline { x piso  x 0 }       % vertical: piso → borde superior
     polyline { 0 y  n y }          % horizontal: eje y → borde derecho
 }

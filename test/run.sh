@@ -155,10 +155,10 @@ FORMATS="eps svg pdf"
 # path_transform es el unico con rotate/scale/translate/shear como operaciones de
 # trayecto y con una operación dentro de las llaves.
 # tiro_parabolico ejercita la combinación que nada más cubre: cañón como STRUCT
-# colocado con at= (§8), `path +=` construyendo la curva punto a punto (§9) con las
+# colocado con at= (§8), `+=` construyendo la curva punto a punto (§9) con las
 # proyecciones a cada eje del mismo lazo, y MALLA AJUSTADA A DATOS (ni grid regular ni
 # log — el paso en y es irregular, la trayectoria llega a y<0). Único sin texto.
-# turning_points ejercita `smooth` (§9.2, único del corpus), `path +=` usado como
+# turning_points ejercita `smooth` (§9.2, único del corpus), `+=` usado como
 # graficador de funciones, y exp/ln/potencia fraccionaria; es el más pesado en
 # cómputo (~4200 iteraciones de cuadratura) y el 2º ejemplo enteramente paramétrico.
 # gravitacion_orbita es el único que ejercita `\frac` (fracción math 2-D, inline y con

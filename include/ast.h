@@ -199,9 +199,19 @@ struct Scope {
     return nullptr;
   }
 
+  // El trayecto que `name = …` alcanzaría a cambiar: como findAssignable, no cruza una struct.
+  const PathValue *pathAssignable(const std::string &name) {
+    for (Scope *s = this; s; s = s->parent) {
+      auto it = s->paths.find(name);
+      if (it != s->paths.end()) return &it->second;
+      if (s->barrier) break;
+    }
+    return nullptr;
+  }
+
   // Guarda un trayecto en el cuerpo de struct vigente, o en el documento si no hay
   // ninguna. Como una variable, no alcanza al llamador; a diferencia de ella, no se queda
-  // en el for/if donde se creó: `path p += …` puede sembrar el trayecto dentro del lazo.
+  // en el for/if donde se creó: un `if … else` puede elegir el trayecto.
   void setPath(const std::string &name, PathValue v) {
     Scope *s = this;
     while (s->parent && !s->barrier) s = s->parent;
@@ -270,8 +280,11 @@ struct IdentExpr : Expr {
     if (name == "true")  return Value(1.0);      // booleanos como número (§6.1)
     if (name == "false") return Value(0.0);
     if (Value *v = sc.find(name)) return *v;
-    if (sc.findPath(name))
-      return evalError(("`" + name + "` es un trayecto, y se escribe con &: &").c_str(), name);
+    if (const PathValue *p = sc.findPath(name))
+      return p->pts.size() == 1
+        ? evalError(("`" + name + "` es un trayecto de un solo punto; para usarlo como punto va entre "
+                     "paréntesis: ").c_str(), name + " = (x, y)")
+        : evalError(("`" + name + "` es un trayecto, y se escribe con &: &").c_str(), name);
     return evalError("variable no definida: ", name);
   }
 };

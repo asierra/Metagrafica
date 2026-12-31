@@ -6,10 +6,10 @@ display_size 5 5
 world_window 0 5 0 5
 a = 3
 b = 4
-path resta = { a-1 b-1  a+1 b-1 }            % ancho 2: (2,3) y (4,3)
-path signo = { a -1  b -1 }                  % ancho 1: (3,-1) y (4,-1)
-path mezcla = { a-b -1  a*2-b/2+1 b }        % ancho 6: (-1,-1) y (5,4)
-path llamadas = { sqrt(b)-1 0  (a)-(b) 0  len([1,2])+a 0 }   % ancho 6: 1, -1, 5
+resta = { a-1 b-1  a+1 b-1 }                 % ancho 2: (2,3) y (4,3)
+signo = { a -1  b -1 }                       % ancho 1: (3,-1) y (4,-1)
+mezcla = { a-b -1  a*2-b/2+1 b }             % ancho 6: (-1,-1) y (5,4)
+llamadas = { sqrt(b)-1 0  (a)-(b) 0  len([1,2])+a 0 }        % ancho 6: 1, -1, 5
 r1 = sqrt(-abs(path_width(&resta) - 2))
 r2 = sqrt(-abs(path_width(&signo) - 1))
 r3 = sqrt(-abs(path_width(&mezcla) - 6))

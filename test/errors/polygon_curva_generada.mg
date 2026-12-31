@@ -6,7 +6,7 @@
 display_size 8 6
 world_window 0 4 -2 2
 struct Relleno(&p) { polygon(&p, fill="gray") }
-path onda = { 0 0 }
-path onda += sine(half_cycles=2, amplitude=1) { 0 0  4 0 }
-path espejo = concat(flip_y(&onda), { 0 0 })
+onda = { 0 0 }
+onda += sine(half_cycles=2, amplitude=1) { 0 0  4 0 }
+espejo = concat(flip_y(&onda), { 0 0 })
 Relleno(&espejo)

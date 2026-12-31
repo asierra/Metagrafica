@@ -5,7 +5,7 @@
 % debe tocarlas: si las alcanzara, un .mg correcto dejaría de compilar.
 display_size 4 4
 world_window -5 5  -5 5
-path p = { -4 -4  4 4 }
+p = { -4 -4  4 4 }
 rectangle(w=2, h=1, at=(1, 1))
 rectangle(w=3)
 polyline(&p)

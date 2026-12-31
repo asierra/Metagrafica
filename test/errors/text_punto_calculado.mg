@@ -19,7 +19,7 @@ view3d(azimuth=35, elevation=25)
 text("CIV") { xyz(1, 2, 1) }
 
 % y desde un trayecto
-path p = { 0.5 0.5  3 1.5  5 4 }
+p = { 0.5 0.5  3 1.5  5 4 }
 polyline(&p)
 text("A") { point_at(&p, 0.5) }
 

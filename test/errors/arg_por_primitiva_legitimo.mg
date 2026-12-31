@@ -3,7 +3,7 @@
 % puede dejar fuera ninguno. Si se añade un argumento a una primitiva, va también aquí.
 display_size 5 5
 world_window 0 5 0 5
-path nodos = { 1 1  2 2  3 1  4 2 }
+nodos = { 1 1  2 2  3 1  4 2 }
 polyline(closed=true, marker="circle", marker_start="arrow", marker_mid="x", marker_end="arrow",
          marker_size=3, marker_color="red", marker_fill="none", marker_orient="auto",
          marker_start_orient="reverse", marker_end_orient=30,

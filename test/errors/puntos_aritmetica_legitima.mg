@@ -16,7 +16,7 @@ if length(P - (2, 5)) > 0.0001 { x = devueltos_mal }
 xs = [1, 2]
 if len(xs) != 2 { x = len_mal }
 dot(1) { A  (A+B)/2  A+B/2  1 2  xs }      % en un bloque, el espacio separa
-path p = { A -A  2*B }
+p = { A -A  2*B }
 q = point_at(&p, 0)
 if length(q - A) > 0.0001 { x = bloque_mal }
 polyline(&p)

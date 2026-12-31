@@ -244,7 +244,14 @@ static std::set<std::string> g_leidas;             // todo nombre usado como val
 struct AsignaEstado { SrcPos pos; std::string name, valor; };
 static std::vector<AsignaEstado> g_asignaEstado;   // `<sentencia> = …`
 
+static int g_conPath = 0;              // cuántos `path p = …`, la forma anterior a 3.2
+static SrcPos g_conPathPos;
+
 static void avisaEstadoAsignado() {
+  if (g_conPath)
+    std::fprintf(stderr, "Aviso: %s: `path` ya no hace falta y dejará de aceptarse: escribe p = { … } y "
+                 "p += { … }%s\n", lugar(g_conPathPos).c_str(),
+                 g_conPath > 1 ? (" (sale " + std::to_string(g_conPath) + " veces)").c_str() : "");
   for (const AsignaEstado &a : g_asignaEstado) {
     if (g_leidas.count(a.name)) continue;
     std::fprintf(stderr, "Aviso: %s: `%s = …` crea una variable que nadie usa; no es la "
@@ -402,8 +409,8 @@ static ExprPtr parseAtom(Lexer &lx) {
       // Lo natural al dibujar una curva calculada es meter el lazo en las coordenadas.
       const char *que = t.type == T_FOR ? "for" : "if";
       std::fprintf(stderr, "Error de sintaxis en %s: un `%s` no va dentro de las coordenadas ni de "
-                   "una expresión; arma antes el trayecto —path p = { }, y dentro del `%s` "
-                   "path p += { x y }— y dibújalo después con polyline(&p)\n",
+                   "una expresión; arma antes el trayecto —p = { }, y dentro del `%s` "
+                   "p += { x y }— y dibújalo después con polyline(&p)\n",
                    lugar(t.line, t.col).c_str(), que, que);
       std::exit(1);
     }
@@ -1206,6 +1213,20 @@ struct TransformStmt : Stmt {
   }
 };
 
+// Un nombre es un número (o un punto, o una lista) o un trayecto, no las dos cosas: sin
+// `path` delante, `p = 3` tras `p = { … }` parecería cambiar el trayecto y no lo haría. El
+// cuerpo de una struct tiene sus nombres aparte, como siempre.
+static void exigeNoTrayecto(Scope &s, const std::string &name) {
+  if (s.pathAssignable(name))
+    evalError(("`" + name + "` ya es un trayecto y no puede ser también una variable; usa otro nombre "
+               "para ").c_str(), "una de las dos cosas");
+}
+static void exigeNoVariable(Scope &s, const std::string &name) {
+  if (s.findAssignable(name))
+    evalError(("`" + name + "` ya es una variable y no puede ser también un trayecto; usa otro nombre "
+               "para ").c_str(), "una de las dos cosas");
+}
+
 struct AssignStmt : Stmt {
   std::string name;
   ExprPtr val;
@@ -1225,6 +1246,7 @@ struct AssignStmt : Stmt {
     // además engañosa: leías la firma y concluías, razonablemente, que el interior
     // no te tocaba nada.
     Value v = val->eval(s);
+    exigeNoTrayecto(s, name);
     if (Value *p = s.findAssignable(name)) *p = std::move(v);
     else                                   s.vars[name] = std::move(v);
   }
@@ -1667,7 +1689,7 @@ static void bindStructParams(Scope &local, Scope &caller, StructDef *def,
 // puntos, así que `polyline { (1,1) (2,2) }` valía y `path p = { (1,1) (2,2) }` no.
 //
 // Un trayecto, `&p` o `reverse(&p)`, pone ahí sus puntos, sea uno o veinte. Entre llaves nada se traslada: quien
-// suelda es concat y `path q += &p`.
+// suelda es concat y `q += &p`.
 static const PathValue *trayectoDe(Scope &s, const std::string &name) {
   const PathValue *p = s.findPath(name);
   if (!p) {
@@ -1848,30 +1870,37 @@ struct PathDeclStmt : Stmt {
   std::string name;
   PathExprPtr expr;
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &) override {
-    s.setPath(name, evalPathValue(*expr, s));
-    anotaDefinida(pos, "&" + name, "el path `" + name + "`");
+    PathValue v = evalPathValue(*expr, s);
+    exigeNoVariable(s, name);
+    s.setPath(name, std::move(v));
+    anotaDefinida(pos, "&" + name, "el trayecto `" + name + "`");
   }
 };
 
-// path ID += <PathExpr>: acumulación (§9). Un `for` construye así una curva pieza a pieza
+// ID += <PathExpr>: acumulación (§9). Un `for` construye así una curva pieza a pieza
 // (envolvente WKB, amplitud por lóbulo…). Decide el TIPO de pieza: un bloque { … } son
 // puntos de la figura y se añaden tal cual, sean uno o veinte; una curva (sine, smooth,
 // &otra…) se suelda con concat_paths (join C0: se traslada al final de la anterior). Hasta
 // el 2026-12-22 lo decidía el NÚMERO de puntos, y escribir un segundo punto en el bloque
-// cambiaba el significado del primero. Si el nombre no existe aún, `+=` lo CREA con la
-// pieza (permite sembrar sin un `=` previo).
+// cambiaba el significado del primero. El trayecto tiene que existir: crearlo aquí convertía
+// un nombre mal escrito en otro trayecto, sin aviso.
 struct PathAppendStmt : Stmt {
   std::string name;
+  bool siembra = false;          // `path p += …`, la forma vieja, sí lo creaba
   PathExprPtr expr;
   void exec(Scope &s, MetaGrafica &, GraphicsItemList &) override {
+    exigeNoVariable(s, name);
     PathValue acc;
     if (const PathValue *p = s.findPath(name)) acc = *p;
+    else if (!siembra)
+      evalError(("`" + name + " +=` añade a un trayecto que ya existe; créalo antes: ").c_str(),
+                name + " = { }");
     const PathValue add = evalPathValue(*expr, s);
     acc.bezier = acc.bezier || add.bezier;
     if (expr->esBloque()) acc.pts.insert(acc.pts.end(), add.pts.begin(), add.pts.end());
     else                  acc.pts = concat_paths(acc.pts, add.pts);
     s.setPath(name, std::move(acc));
-    anotaDefinida(pos, "&" + name, "el path `" + name + "`");
+    anotaDefinida(pos, "&" + name, "el trayecto `" + name + "`");
   }
 };
 
@@ -1962,6 +1991,7 @@ struct ForStmt : Stmt {
     double b = end->eval(parent).numero();
     double s = step ? step->eval(parent).numero() : 1.0;
     if (s == 0.0) { evalError("step 0 en for (bucle infinito)"); return; }
+    exigeNoTrayecto(parent, var);
     Scope loop(&parent);         // aloja la variable del for; se descarta al salir
     const double eps = 1e-9;
     for (double v = a; s > 0 ? v <= b + eps : v >= b - eps; v += s) {
@@ -4525,6 +4555,7 @@ static StmtPtr parsePlot(Lexer &);
 static std::unique_ptr<TableStmt> parseTableBody(Lexer &);   // §13.10 (también suelta)
 static StmtPtr parseInclude(Lexer &);
 static StmtPtr parseInvoke(Lexer &, const std::string &);
+static StmtPtr parsePathDecl(Lexer &, const std::string &, bool suma);   // p = …, p += …
 static PathExprPtr parsePathExpr(Lexer &);   // álgebra de paths (§9)
 static void parseSineArgs(Lexer &, std::map<std::string, ExprPtr> &,
                           std::vector<ExprPtr> &);   // `(args) { base }` de sine
@@ -4694,26 +4725,31 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   std::string name = t.str;
   const int nameLine = t.line, nameCol = t.col;   // para señalar AL NOMBRE, no a lo que le sigue
 
-  if (lx.peek(1).type == T_ASSIGN) {          // asignación: ID = Expr
+  if (lx.peek(1).type == T_PLUSASSIGN) {      // ID += <PathExpr>: acumular (§9)
+    rejectConstantName(nameLine, nameCol, name, "trayecto");
+    lx.next(); lx.next();
+    if (lx.peek().type != T_LBRACE && !startsPathExpr(lx)) {
+      std::fprintf(stderr, "Error de sintaxis en %s: `+=` añade puntos a un trayecto, %s += { x y }; "
+                   "un número se suma con %s = %s + …\n", lugar(nameLine, nameCol).c_str(),
+                   name.c_str(), name.c_str(), name.c_str());
+      std::exit(1);
+    }
+    return parsePathDecl(lx, name, true);
+  }
+  if (lx.peek(1).type == T_ASSIGN) {          // asignación: ID = Expr, o ID = <PathExpr>
     rejectConstantName(nameLine, nameCol, name, "variable");
     lx.next(); lx.next();
-    if (lx.peek().type == T_AMP || (startsPathExpr(lx) && lx.peek(1).type == T_LPAREN)) {
-      // `q = &p` o `q = flip_x(&p)`: una asignación simple guarda un NÚMERO o una lista;
-      // un trayecto se nombra con `path`. Sin esto caía en la pista de parseAtom, que
-      // habla de argumentos y aquí no hay ninguno.
-      const Tok &a = lx.peek();
-      std::fprintf(stderr, "Error de sintaxis en %s: un trayecto se nombra con 'path': "
-                   "path %s = …\n", lugar(a.line, a.col).c_str(), name.c_str());
-      std::exit(1);
-    }
-    if (lx.peek().type == T_LBRACE) {         // `A = { 1 1 }`
-      const Tok &a = lx.peek();
-      std::fprintf(stderr, "Error de sintaxis en %s: entre llaves va un trayecto, que se nombra con "
-                   "'path': path %s = { … }, y se usa como &%s; un punto solo va entre paréntesis: "
-                   "%s = (x, y)\n", lugar(a.line, a.col).c_str(), name.c_str(), name.c_str(),
-                   name.c_str());
-      std::exit(1);
-    }
+    bool alReves = false;                       // rotate(30, &p): que lo diga parsePathExpr
+    if (lx.peek().type == T_IDENTIFIER && transformOp(lx.peek().str) >= 0 && lx.peek(1).type == T_LPAREN)
+      for (int k = 2, hondo = 1; hondo > 0 && lx.peek(k).type != T_EOF; k++) {
+        const int tt = lx.peek(k).type;
+        if (tt == T_LPAREN) hondo++;
+        else if (tt == T_RPAREN) hondo--;
+        else if (tt == T_AMP && hondo == 1) alReves = true;
+      }
+    if (alReves || lx.peek().type == T_AMP || lx.peek().type == T_LBRACE ||
+        (startsPathExpr(lx) && (lx.peek(1).type == T_LPAREN || lx.peek(1).type == T_LBRACE)))
+      return parsePathDecl(lx, name, false);    // el lado derecho dice que es un trayecto
     if (isSetting(name)) {
       // El arreglo se muestra entero si el valor es un literal suelto; si no, «…».
       const Tok &v = lx.peek();
@@ -4735,19 +4771,17 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   }
   lx.next();                                   // consume el nombre del comando
 
-  if (name == "path") {                        // path ID = <PathExpr>  (§9)
-    if (lx.peek().type != T_IDENTIFIER) parseError(lx, "el nombre del path");
-    std::string pname = lx.next().str;
-    if (lx.accept(T_PLUSASSIGN)) {             // path ID += <PathExpr>: acumular (§9)
-      auto st = std::make_unique<PathAppendStmt>();
-      st->name = pname;
-      st->expr = parsePathExpr(lx);
-      return st;
-    }
-    if (!lx.accept(T_ASSIGN)) parseError(lx, "'=' o '+=' en la declaración de path");
-    auto st = std::make_unique<PathDeclStmt>();
-    st->name = pname;
-    st->expr = parsePathExpr(lx);
+  if (name == "path") {                        // `path p = …`, la forma anterior a 3.2: avisa
+    if (lx.peek().type != T_IDENTIFIER) parseError(lx, "el nombre del trayecto");
+    if (!g_conPath++) g_conPathPos = SrcPos{yyarchivo, nameLine, nameCol};
+    const std::string pname = lx.peek().str;
+    rejectConstantName(lx.peek().line, lx.peek().col, pname, "trayecto");
+    lx.next();
+    const bool suma = lx.accept(T_PLUSASSIGN);
+    if (!suma && !lx.accept(T_ASSIGN)) parseError(lx, "'=' o '+=' tras el nombre del trayecto");
+    if (!suma) return parsePathDecl(lx, pname, false);
+    auto st = parsePathDecl(lx, pname, true);
+    static_cast<PathAppendStmt *>(st.get())->siembra = true;
     return st;
   }
   if (isConfig(name)) {
@@ -4922,7 +4956,7 @@ static StmtPtr parseStatementBody(Lexer &lx) {
   if (daTrayecto || (top >= 0 && lx.peek().type == T_LPAREN)) {
     std::fprintf(stderr, daTrayecto
                    ? "Error de sintaxis en %s: `%s(…)` da un trayecto nuevo, que hay que guardar o dibujar: "
-                     "path q = %s(…), o polyline(%s(…))\n"
+                     "q = %s(…), o polyline(%s(…))\n"
                    : "Error de sintaxis en %s: la sentencia `%s` va sin paréntesis ni comas: %s 2; con "
                      "paréntesis es el valor de transform=, transform=%s(2)\n",
                  lugar(nameLine, nameCol).c_str(), name.c_str(), name.c_str(), name.c_str());
@@ -5045,6 +5079,19 @@ static StmtPtr parseStatementBody(Lexer &lx) {
 
 // bodyOf: null = bloque de ámbito suelto (§7.1); "for"/"if" = cuerpo de ese
 // constructo. Solo cambia el diagnóstico de abajo, que en un cuerpo tiene otra causa.
+static StmtPtr parsePathDecl(Lexer &lx, const std::string &name, bool suma) {
+  if (suma) {
+    auto st = std::make_unique<PathAppendStmt>();
+    st->name = name;
+    st->expr = parsePathExpr(lx);
+    return st;
+  }
+  auto st = std::make_unique<PathDeclStmt>();
+  st->name = name;
+  st->expr = parsePathExpr(lx);
+  return st;
+}
+
 static StmtPtr parseBlock(Lexer &lx, const char *bodyOf) {
   const Tok &brace = lx.peek();              // el '{', para señalarlo si resulta ser el error
   lx.next();                                 // consume '{'
@@ -5086,7 +5133,7 @@ static StmtPtr parseBlock(Lexer &lx, const char *bodyOf) {
     if (bodyOf)
       std::fprintf(stderr,
           "        El cuerpo de un '%s' lleva sentencias, no coordenadas. Para generar "
-          "puntos con un lazo, acumúlalos en un `path` con '+='.\n", bodyOf);
+          "puntos con un lazo, acumúlalos en un trayecto con '+='.\n", bodyOf);
     else if (prevLine > 0)
       std::fprintf(stderr,
           "        Si son las coordenadas de la sentencia de la línea %d, tienen que "
@@ -5442,7 +5489,7 @@ static PathExprPtr parsePathExpr(Lexer &lx) {
       const int linea = t.line, col = t.col;
       auto mal = [&]() {
         std::fprintf(stderr, "Error de sintaxis en %s: %s de un trayecto lleva primero el trayecto y "
-                     "luego sus valores: %s; un punto va sin `path`, B = %s(A, …)\n", lugar(linea, col).c_str(), n.c_str(), forma, n.c_str());
+                     "luego sus valores: %s; para un punto, B = %s(A, …)\n", lugar(linea, col).c_str(), n.c_str(), forma, n.c_str());
         std::exit(1);
       };
       lx.next();

@@ -10,7 +10,7 @@
 %
 % COBERTURA: es la única figura con `clip`, y usa sus dos formas: un trayecto escrito ahí
 % mismo dentro de un `plot`, y uno con nombre fuera de él. También la única que guarda un
-% `circle` en un `path`. Si sale del corpus, la invariante de recortes de la Capa 3 se
+% `circle` con nombre. Si sale del corpus, la invariante de recortes de la Capa 3 se
 % queda sin nada que mirar.
 %
 % Verificador: la lupa repite el `plot` con la caja ampliada alrededor de `c`. Si la cuenta
@@ -27,10 +27,10 @@ struct Curvas(A, B) {
     plot(x=(0, 16), y=(-0.6, 0.4), box=(A[0], A[1], B[0], B[1])) {
         polyline(dash="dashed", line_width=0.4) { 0 0  16 0 }
         for l = 0 to 3 {
-            path v = { }
+            v = { }
             for i = 1 to 160 {
                 r = i/10
-                path v += { r l*(l+1)/(2*r^2)-1/r }
+                v += { r l*(l+1)/(2*r^2)-1/r }
             }
             polyline(&v, color=colores[l])
         }
@@ -51,7 +51,7 @@ c = (6.9, 4.55)                    % lo que se mira, en la página
 L = (14.4, 4.55)                   % dónde se ve
 aumento = 4
 R = 2.2
-path lente = circle(R) { L }
+lente = circle(R) { L }
 
 clip(&lente) { Curvas(L + aumento*(A-c), L + aumento*(B-c)) }
 

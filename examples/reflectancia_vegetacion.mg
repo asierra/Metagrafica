@@ -25,7 +25,7 @@
 % igual de bajo en las dos especies, valle rojo casi en cero hacia 0.68-0.70
 % µm, y el borde rojo (red edge) subiendo en el mismo tramo 0.70-0.76 µm hasta
 % mesetas separadas —caducifolias ~38-44%, coníferas ~24-30%— que ya no se
-% tocan. Cambiar esos números en los `path` de abajo es todo lo que hace falta
+% tocan. Cambiar esos números en los trayectos de abajo es todo lo que hace falta
 % para ajustar la figura si aparece una fuente con datos reales.
 %
 % LA BANDA DE CADUCIFOLIAS SE CONSTRUYE COMO UN CONTORNO CERRADO (la de
@@ -71,25 +71,25 @@ font "roman"
 
 % ── Curvas superior/inferior de cada banda, leídas sobre la Fig. 1.7 ────────
 % (longitud de onda en µm, reflectancia en %)
-path Dt_s = smooth {
+Dt_s = smooth {
     0.40 1.0   0.44 1.6   0.48 2.6   0.52 3.8   0.55 4.4   0.58 3.9
     0.62 2.8   0.66 1.8   0.69 1.4   0.70 1.6   0.71 3.0   0.72 8.0
     0.73 16.0  0.74 25.0  0.75 32.0  0.76 36.0  0.78 38.5  0.80 38.0
     0.82 39.5  0.84 41.5  0.86 43.5  0.88 44.0  0.90 42.5
 }
-path Db_s = smooth {
+Db_s = smooth {
     0.40 0.4   0.44 0.9   0.48 1.7   0.52 2.6   0.55 3.0   0.58 2.7
     0.62 2.0   0.66 1.3   0.69 1.0   0.70 1.1   0.71 2.0   0.72 5.5
     0.73 11.0  0.74 18.0  0.75 25.0  0.76 30.0  0.78 34.0  0.80 33.5
     0.82 35.0  0.84 37.0  0.86 38.5  0.88 39.0  0.90 37.5
 }
-path Ct_s = smooth {
+Ct_s = smooth {
     0.40 0.8   0.44 1.3   0.48 2.2   0.52 3.2   0.55 3.8   0.58 3.3
     0.62 2.3   0.66 1.5   0.69 1.2   0.70 1.4   0.71 2.4   0.72 5.5
     0.73 10.5  0.74 15.5  0.75 19.5  0.76 22.0  0.78 23.8  0.80 25.2
     0.82 26.0  0.84 27.5  0.86 29.0  0.88 30.0  0.90 28.5
 }
-path Cb_s = smooth {
+Cb_s = smooth {
     0.40 0.3   0.44 0.7   0.48 1.5   0.52 2.2   0.55 2.5   0.58 2.2
     0.62 1.6   0.66 1.0   0.69 0.8   0.70 0.9   0.71 1.6   0.72 3.8
     0.73 7.5   0.74 11.0  0.75 14.5  0.76 17.0  0.78 20.5  0.80 21.0
@@ -108,8 +108,8 @@ path Cb_s = smooth {
 % queda en puntos de control, que es lo que dibuja `bezier`.
 yt = 42.5   % último nodo de Dt_s
 yb = 37.5   % último nodo de Db_s
-path Dcierre = { 0.90 yt   0.90 yt-(yt-yb)/3   0.90 yb+(yt-yb)/3   0.90 yb }
-path Dring = concat(&Dt_s, &Dcierre, reverse(&Db_s))
+Dcierre = { 0.90 yt   0.90 yt-(yt-yb)/3   0.90 yb+(yt-yb)/3   0.90 yb }
+Dring = concat(&Dt_s, &Dcierre, reverse(&Db_s))
 
 % ── La caja de datos: y baja de 0 para dejar sitio a los rótulos de abajo ───
 lam0 = 0.40

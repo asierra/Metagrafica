@@ -4,11 +4,11 @@
 display_size 5 5
 world_window 0 5 0 5
 struct C() { circle(0.2) { 0 0 } }
-path a = { (1,1) (2,3)  3 1 }
-path a += { (4, 2) }
-path c = { point_at(&a, 0.25)  point_at(&a, 0.75) }
-path d = { xyz(0,0,0)  xyz(1,0,0)  xyz(1,1,0) }
-path e = smooth { (1,1) (2,2) (3,1) }
+a = { (1,1) (2,3)  3 1 }
+a += { (4, 2) }
+c = { point_at(&a, 0.25)  point_at(&a, 0.75) }
+d = { xyz(0,0,0)  xyz(1,0,0)  xyz(1,1,0) }
+e = smooth { (1,1) (2,2) (3,1) }
 polyline(&a)
 polyline(&c)
 polyline(&d)

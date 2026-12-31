@@ -3,5 +3,5 @@
 % EXPECT: un &trayecto va como PRIMER argumento
 % EXPECT_AT: 7:8
 display_size 5 5
-path p = { 1 1  4 4 }
+p = { 1 1  4 4 }
 dot(2, &p)

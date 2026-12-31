@@ -4,14 +4,14 @@
 % curva, así que rellenarlos con polygon es correcto; y `bezier` es la forma buena.
 display_size 8 6
 world_window 0 4 -2 2
-path cuatro = { 0 0  1 1  2 1  3 0 }
+cuatro = { 0 0  1 1  2 1  3 0 }
 polygon(&cuatro)
 polygon(reverse(&cuatro), fill="gray")
-path curva = smooth(&cuatro)
+curva = smooth(&cuatro)
 polygon(sample(&curva, 30, curve=true), fill="red")
 bezier(&curva, fill="blue")
-path acum = { 0 0 }
-for k = 1 to 4 { path acum += { (k) (sin(k)) } }
+acum = { 0 0 }
+for k = 1 to 4 { acum += { (k) (sin(k)) } }
 polygon(&acum)
 polyline(&acum)
 polyline(sample(&curva, 30, curve=true))

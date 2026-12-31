@@ -107,11 +107,11 @@ La forma corriente es el **bloque literal** que lleva cada primitiva:
 polyline { 0 0  1 2  3 1 }
 ```
 
-Pero un trayecto también es un **valor** con nombre propio, que se declara con `path` y se
-pasa a una primitiva anteponiéndole `&`:
+Pero un trayecto también es un **valor** con nombre propio, que se pone
+con `=`, como a una variable, y se pasa a una primitiva anteponiéndole `&`:
 
 ```octave
-path perfil = { 0 0  1 2  3 1  4 0 }
+perfil = { 0 0  1 2  3 1  4 0 }
 polyline(&perfil)                          % dibujarlo…
 polygon(&perfil)                           % …o rellenarlo, es el mismo trayecto
 ```
@@ -119,6 +119,10 @@ polygon(&perfil)                           % …o rellenarlo, es el mismo trayec
 **Un trayecto es la misma lista de puntos, la interprete quien la interprete.** Por eso
 `&perfil` sirve igual a `polyline` (lo traza), `polygon` (lo rellena) o `polybar` (lee cada
 punto como el tope de una barra) — cada primitiva lo lee a su manera.
+
+Un nombre es un trayecto **o** una variable, no las dos cosas: `perfil = 3` después de lo de arriba da error.
+
+> Hasta la versión 3.1 se escribía `path perfil = { … }`. Todavía se acepta, con un aviso.
 
 Con eso basta para dibujar. Un trayecto además se puede **operar** —encadenar, espejar,
 suavizar, muestrear— y eso vive aparte, en §10: no hace falta para empezar.
@@ -172,7 +176,7 @@ marker(shape="x") { point_at(&curva, 0.5) }   % un punto directo
 polyline { 0 0  (p)  5 5 }                     % escalares y un punto p mezclados
 ```
 
-Vale igual en todos los bloques de coordenadas: `path p = { … }`, `path p += { … }`, `smooth { … }`,
+Vale igual en todos los bloques de coordenadas: `p = { … }`, `p += { … }`, `smooth { … }`,
 `sine`, `text`, `place`, `fit`, `grid` y `axis`. Para números escritos a mano basta `x y`; los puntos
 son para los calculados y los que tienen nombre. La excepción es `bezier`, que no admite puntos.
 
@@ -180,15 +184,15 @@ También cabe un **trayecto con nombre**, de uno o más puntos. `&p` pone ahí l
 
 ```octave
 A = (0, 0)
-path orilla = { 1 1  2 3  4 4 }
+orilla = { 1 1  2 3  4 4 }
 polygon(fill="lightyellow") { A  &orilla  4 0 }   % A, los tres de orilla, y 4 0
 ```
 
 Un punto se escribe sin `&` y un trayecto con `&`, aunque tenga un solo punto.
 
 ```octave
-path base = { 1 1  3 3  5 1 }
-path corte = { point_at(&base, 0.25)  point_at(&base, 0.75) }   % une dos puntos calculados
+base = { 1 1  3 3  5 1 }
+corte = { point_at(&base, 0.25)  point_at(&base, 0.75) }        % une dos puntos calculados
 polyline(&corte, dash="dashed")
 ```
 
@@ -234,7 +238,7 @@ Los ajustes necesitan un marcador que ajustar: `marker_size=` sin ninguno es err
 llevan marcadores: se ponen en una polilínea fina sobre la misma curva, que además la dibuja.
 
 ```octave
-path curva = smooth { 1 1  2 2  3 1  4 2 }
+curva = smooth { 1 1  2 2  3 1  4 2 }
 polyline(sample(&curva, 60, curve=true), marker_end="arrow")
 ```
 
@@ -321,7 +325,7 @@ compound(fill="orange") { circle(2) { 0 0 }   circle(1) { 0 0 } }
 La forma va entre paréntesis, y lo que se recorta, entre llaves:
 
 ```octave
-path disco = circle(2) { 0 0 }
+disco = circle(2) { 0 0 }
 clip(&disco) {
     for x = -4 to 4 step 0.5 { polyline { x -3  x+2 3 } }
 }
@@ -336,8 +340,8 @@ Dentro de un `plot` la forma va en datos. Es como se corta en el marco una curva
 
 ```octave
 plot(x=(0,10), y=(0,5), box=(1,1, 9,6), frame=true) {
-    path v = { }
-    for i = 1 to 100 { path v += { i/10 10/i } }
+    v = { }
+    for i = 1 to 100 { v += { i/10 10/i } }
     clip(rectangle { 0 0  10 5 }) { polyline(&v) }
 }
 ```
@@ -863,7 +867,7 @@ Para transformar un trayecto y no el dibujo, están las operaciones de §10: `ro
 
 ```octave
 struct Diente() { polygon { -1 0  1 0  0 1.4 } }
-path frente = { 1 1  4 1 }
+frente = { 1 1  4 1 }
 marker(sample(&frente, 5), size=6, shape="Diente", marker_orient="auto")
 { scale 1 -1
   marker(reverse(sample(&frente, 5)), size=6, shape="Diente", marker_orient="auto") }
@@ -913,8 +917,8 @@ en vez de teclear sus puntos.
 | `shear(p, 0.4, 0)` | inclina |
 
 ```octave
-path media    = { 0 0  1 2  2 2  3 0 }
-path completa = concat(reverse(flip_x(&media)), &media)   % un perfil simétrico
+media    = { 0 0  1 2  2 2  3 0 }
+completa = concat(reverse(flip_x(&media)), &media)        % un perfil simétrico
 bezier(&completa)
 ```
 
@@ -923,8 +927,8 @@ trayecto** y no sobre lo que se dibuja después. Una curva sigue siendo curva. C
 figura a partir de una sola pieza:
 
 ```octave
-path lobulo = sine(half_cycles=1, amplitude=1) { 0 0  1 0 }
-path onda = concat(&lobulo, scale(&lobulo, 1, -0.7), scale(&lobulo, 1, 0.5))
+lobulo = sine(half_cycles=1, amplitude=1) { 0 0  1 0 }
+onda = concat(&lobulo, scale(&lobulo, 1, -0.7), scale(&lobulo, 1, 0.5))
 bezier(&onda)
 ```
 
@@ -941,7 +945,7 @@ polyline(closed=true) { 0 0  B C }
 Las operaciones también valen dentro de las llaves. Así se rellena la banda entre dos trayectos:
 
 ```octave
-path borde = { 0 0  1 2  2 1  3 2 }
+borde = { 0 0  1 2  2 1  3 2 }
 polygon(fill="lightblue") { &borde  reverse(translate(&borde, 0, 0.5)) }
 ```
 
@@ -950,11 +954,11 @@ El ejemplo [`path_transform.mg`](../examples/path_transform.mg) muestra las cuat
 **Generadores** — construyen un trayecto a partir de parámetros, no de puntos escritos:
 
 ```octave
-path onda = sine(half_cycles=2, amplitude=1) { 0 0  4 0 }   % media entre dos extremos
-path suave = smooth { 0 0  1 2  3 1  4 3 }                   % pasa por esos NODOS
-path disco = circle(2) { 5 5 }                               % el contorno de un círculo
-path huevo = ellipse(2, 1) { 5 5 }
-path marco = rectangle { 0 0  4 3 }                          % o rectangle(w=4, h=3, at=(2, 1.5))
+onda = sine(half_cycles=2, amplitude=1) { 0 0  4 0 }        % media entre dos extremos
+suave = smooth { 0 0  1 2  3 1  4 3 }                        % pasa por esos NODOS
+disco = circle(2) { 5 5 }                                    % el contorno de un círculo
+huevo = ellipse(2, 1) { 5 5 }
+marco = rectangle { 0 0  4 3 }                               % o rectangle(w=4, h=3, at=(2, 1.5))
 ```
 
 Los contornos de `circle`, `ellipse` y `rectangle` se guardan **sin dibujarse**, uno por trayecto, y vuelven a
@@ -963,7 +967,7 @@ el del rectángulo son sus vértices, `polygon(&marco)` o `polyline(&marco, clos
 trayecto vale para ellos:
 
 ```octave
-path orbita = ellipse(3, 1.5) { 0 0 }
+orbita = ellipse(3, 1.5) { 0 0 }
 bezier(rotate(&orbita, 30))
 dot(sample(&orbita, 13, curve=true), size=2)    % repartidos por longitud, no por ángulo
 ```
@@ -972,20 +976,20 @@ Si los nodos ya están en un trayecto —calculados en un lazo, por ejemplo—, 
 paréntesis, tanto para guardar la curva como para dibujarla:
 
 ```octave
-path nodos = { 0 0 }
-for k = 1 to 6 { path nodos += { k sin(k) } }
-path curva = smooth(&nodos)          % la guarda, para combinarla o rellenarla
+nodos = { 0 0 }
+for k = 1 to 6 { nodos += { k sin(k) } }
+curva = smooth(&nodos)               % la guarda, para combinarla o rellenarla
 smooth(&nodos, color="blue")         % o la dibuja directamente
 ```
 
 `smooth` conserva tus nodos y mete **dos puntos de control** entre cada par: *n* nodos dan
 3(*n*−1)+1 puntos. Por eso lo que devuelve se dibuja con `bezier(&curva)`; volver a pasarlo por
 `smooth` trataría los controles como nodos. Si no necesitas los nodos, la curva puede quedarse con el
-mismo nombre: `path n = smooth(&n)`.
+mismo nombre: `n = smooth(&n)`.
 
 El primer tramo y el último son parábolas, así que tres nodos ya dan un arco limpio. Para un contorno sin esquinas,
 `smooth(closed=true) { … }`: la suavidad da la vuelta y no hace falta repetir el primer nodo. Vale
-igual al guardarla: `path c = smooth(closed=true) { … }` o `path c = smooth(&nodos, closed=true)`.
+igual al guardarla: `c = smooth(closed=true) { … }` o `c = smooth(&nodos, closed=true)`.
 
 `smooth` decide cuánto dobla según la distancia entre los nodos. Escrito **dentro de un `plot`**, la mide en la página,
 así que la curva no cambia con las unidades de los datos; si la calculas antes del `plot`, la mide en datos. Pon nodos
@@ -1007,9 +1011,9 @@ en las crestas y donde la curva dobla: en un tramo casi recto no ayudan.
 que `concat` no cubre, porque sus piezas hay que escribirlas una por una:
 
 ```octave
-path w = { 0 0 }
+w = { 0 0 }
 for k = 0 to n {
-    path w += sine(half_cycles=1, phase=90, amplitude=amp) { k 0  k+1 0 }
+    w += sine(half_cycles=1, phase=90, amplitude=amp) { k 0  k+1 0 }
 }
 ```
 
@@ -1023,10 +1027,10 @@ de una fórmula, no de coordenadas medidas— y tiene su propia forma, porque un
 ```octave
 A = 1   tau = 4   T = 1.5   n = 200
 
-path onda = { 0 A }                       % semilla: el primer punto
+onda = { 0 A }                            % semilla: el primer punto
 for i = 1 to n {
     t = i * 10 / n
-    path onda += { t A*exp(-t/tau)*cos(2*pi*t/T) }
+    onda += { t A*exp(-t/tau)*cos(2*pi*t/T) }
 }
 polyline(&onda)
 ```
@@ -1035,22 +1039,25 @@ Cada vuelta calcula su punto y lo añade; al final el trayecto se dibuja **una v
 primitiva que quieras (`polyline` para quebrada, `bezier` o `smooth` para curva). Es lo que
 hace [`examples/tiro_parabolico.mg`](../examples/tiro_parabolico.mg).
 
+El trayecto tiene que **existir antes**: `onda += …` sin un `onda = { }` previo da error, y así un nombre mal
+escrito no crea otro trayecto. `+=` es solo para trayectos; un número se suma con `n = n + 1`.
+
 > 🔑 **Qué hace `+=` lo decide el tipo de pieza:**
 > - Un **bloque de puntos** `{ … }` se añade **tal cual**, sean uno o veinte: `+= { 3 4  5 6 }` pasa
 >   por (3, 4) y por (5, 6).
 > - Una **curva** —`sine`, `smooth`, `&otra`, cualquier operación del álgebra— se **suelda**: se
 >   traslada hasta el final de lo acumulado y el punto de unión no se repite.
 >
-> Y así eliges con `&otra`: `path p += &otra` la suelda, y `path p += { &otra }` la deja donde está.
+> Y así eliges con `&otra`: `p += &otra` la suelda, y `p += { &otra }` la deja donde está.
 >
 > `concat` suelda siempre, también los bloques. Para soldar un bloque con `+=`, dale nombre:
-> `path tramo = { 0 0  1 1 }` y luego `path p += &tramo`.
+> `tramo = { 0 0  1 1 }` y luego `p += &tramo`.
 
 > ⚠️ **Un `for` NO puede ir dentro de un bloque de coordenadas.** `polyline { for i = … }`
 > es error de sintaxis: el bloque `{ }` lleva coordenadas, no es un cuerpo de
-> sentencias. Para generar puntos con un lazo, se acumulan en un `path` como arriba.
+> sentencias. Para generar puntos con un lazo, se acumulan en un trayecto como arriba.
 
-> 🔑 **Un `path` se evalúa donde se escribe**, como una variable: cambiar después `A` o `n` no lo
+> 🔑 **Un trayecto se evalúa donde se escribe**, como una variable: cambiar después `A` o `n` no lo
 > mueve. Y lo que declara el cuerpo de una `struct` es suyo: puede usar los trayectos del documento,
 > pero no los cambia, y los que cree no se ven fuera.
 
@@ -1453,7 +1460,7 @@ le diste en la línea de órdenes (`fig.mg:4:8`), y uno incluido con su ruta (`l
 Es la forma que un editor sabe seguir hasta la línea. En los errores de **evaluación** —una variable sin
 definir, una raíz de un negativo— la posición es la del **inicio de la sentencia** que se
 estaba ejecutando, no la del término culpable. Si ocurre dentro de una `struct` o de un
-`path`, se añade desde dónde se llamó o se usó:
+trayecto, se añade desde dónde se llamó o se usó:
 
 ```
 Error de evaluación en lib/mia.mg:3:3: variable no definida: radio
@@ -1505,7 +1512,7 @@ datos quepa en la ventana. Le pasa hasta a quien conoce el lenguaje.
 > quedó el dibujo y dónde el lienzo. Si se sale solo en parte, se calla: salirse por un borde
 > es a menudo deliberado.
 >
-> También avisa si **nada** dibujó (`la figura sale VACÍA`), y nombra las `struct` y los `path` que
+> También avisa si **nada** dibujó (`la figura sale VACÍA`), y nombra las `struct` y los trayectos que
 > definiste sin usar: definir una `struct` no la dibuja, hay que invocarla.
 
 Y el caso hermano, que no es un recorte sino una **proporción**: los datos caben en la
@@ -1555,10 +1562,10 @@ contorno sobre un relleno se pide dando `color=` junto a `fill=`, que ya implica
 `&otra` se trasladan para continuar donde acabó lo anterior. Un bloque de puntos `{ … }` no se
 traslada: se añade en las coordenadas que escribiste. Si calculas los puntos tú, usa el bloque.
 
-**Dentro de un lazo, el trayecto se queda solo con la última pieza.** `path x = …` lo empieza de
-nuevo en cada vuelta: la semilla va **antes** del `for`, y dentro, `path x += …`.
+**Dentro de un lazo, el trayecto se queda solo con la última pieza.** `x = …` lo empieza de
+nuevo en cada vuelta: la semilla va **antes** del `for`, y dentro, `x += …`.
 
-**«variable no definida» en un `path` que usa una `struct`.** El `path` se evalúa donde se escribe, y
+**«variable no definida» en un trayecto que usa una `struct`.** El trayecto se evalúa donde se escribe, y
 ahí los parámetros de la `struct` no existen. Decláralo dentro de ella, o pásalo como argumento
 (`struct S(&p)`).
 
@@ -1602,7 +1609,7 @@ de ámbito de [§9](#9-transformaciones), el de `{ translate 3 2  Cuadro() }`—
 primitiva rota: ve una primitiva sin coordenadas y, a continuación, un bloque de ámbito lleno de
 números donde esperaba sentencias. El error nombra esa causa y te da **la línea que hay que
 juntar**. Dentro del cuerpo de un `for` o un `if` el mismo `{ 0 0 }` da la otra mitad del
-diagnóstico: ahí no hay nada que juntar, y lo que se quiere es acumular los puntos en un `path`
+diagnóstico: ahí no hay nada que juntar, y lo que se quiere es acumular los puntos en un trayecto
 con `+=` ([§10](#10-álgebra-de-trayectos)).
 
 **Puse `exit` y sigue fallando más abajo.** `exit` calla los errores de **sintaxis**
@@ -1640,7 +1647,7 @@ foreshorten=)` · `plane3d(at=, u=, v=)` · función `xyz(x, y, z)`
 
 **Colocación** · `place` `fit` `repeat` · invocación `Nombre(at=, scale=, rotate=)`
 
-**Trayectos** · `path x = …` · `path x += …` · `&nombre` · `concat` `reverse` `flip_x`
+**Trayectos** · `x = …` · `x += …` · `&nombre` · `concat` `reverse` `flip_x`
 `flip_y` `transpose` `rotate` `scale` `translate` `shear` · generadores `sine` `smooth` · reducciones `path_width`
 `path_x_min_at_y` `path_x_max_at_y` · muestreo `sample` `point_at` `angle_at` (argumento `curve=`)
 

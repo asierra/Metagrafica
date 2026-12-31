@@ -5804,3 +5804,15 @@ estado gráfico a mitad de un trazo.
 `clip`. Sin eso, una curva que se va a infinito y se corta en el marco contaría como tinta fuera de la página.
 
 La cobertura es `lupa` y la invariante (f) de la Capa 3: si un formato omitiera un recorte, el golden lo bendeciría.
+
+## 2026-12-31 (nonies) — Fuera la palabra `path`
+
+`v = { }`, `v += { x y }`, `c = circle(2) { 0 0 }`. El lado derecho ya decía que era un trayecto —el compilador lo usaba para pedir
+la palabra que faltaba— y el `&` lo dice en cada uso. Figuras idénticas.
+
+- **Un nombre es variable o trayecto.** Antes convivían `n = 3` y `path n = …`; sin la palabra, `p = 3` parecería cambiar el
+  trayecto. Dentro de una struct los nombres siguen aparte. Ningún archivo lo usaba.
+- **`v += …` exige que `v` exista.** Crearlo ahí convertía un nombre mal escrito en otro trayecto y la curva salía incompleta.
+- `path v = …` se acepta con **un** aviso por compilación, y ahí `+=` sí crea, como antes.
+- Sigue igual que un trayecto creado dentro de un `for` o un `if` se ve fuera, cosa que una variable no hace.
+- `n += 1` no se añadió: ninguna figura lo pide. El error dice cómo se escribe.

@@ -109,11 +109,11 @@ The common form is the **literal block** each primitive carries:
 polyline { 0 0  1 2  3 1 }
 ```
 
-But a path is also a **value** with its own name, declared with `path` and passed to a primitive by
+But a path is also a **value** with its own name, given with `=` like a variable and passed to a primitive by
 prefixing `&`:
 
 ```octave
-path profile = { 0 0  1 2  3 1  4 0 }
+profile = { 0 0  1 2  3 1  4 0 }
 polyline(&profile)                         % draw it…
 polygon(&profile)                          % …or fill it, it's the same path
 ```
@@ -121,6 +121,10 @@ polygon(&profile)                          % …or fill it, it's the same path
 **A path is the same list of points, whoever interprets it.** So `&profile` serves `polyline` (traces it),
 `polygon` (fills it) or `polybar` (reads each point as the top of a bar) alike — each primitive reads it its
 own way.
+
+A name is a path **or** a variable, never both: `profile = 3` after the above is an error.
+
+> Up to version 3.1 this was written `path profile = { … }`. It is still accepted, with a warning.
 
 That is enough to draw. A path can also be **operated on** —chained, mirrored, smoothed, sampled— and that
 lives apart, in §10: it is not needed to start.
@@ -174,7 +178,7 @@ marker(shape="x") { point_at(&curve, 0.5) }   % a direct point
 polyline { 0 0  (p)  5 5 }                     % scalars and a point p mixed
 ```
 
-This holds in every coordinate block: `path p = { … }`, `path p += { … }`, `smooth { … }`, `sine`, `text`,
+This holds in every coordinate block: `p = { … }`, `p += { … }`, `smooth { … }`, `sine`, `text`,
 `place`, `fit`, `grid` and `axis`. For numbers typed by hand, `x y` is enough; points are for computed
 and named ones. The exception is `bezier`, which takes no points.
 
@@ -182,15 +186,15 @@ A **named path** fits too, with one point or more. `&p` puts its points there, a
 
 ```octave
 A = (0, 0)
-path edge = { 1 1  2 3  4 4 }
+edge = { 1 1  2 3  4 4 }
 polygon(fill="lightyellow") { A  &edge  4 0 }     % A, the three of edge, and 4 0
 ```
 
 A point is written without `&` and a path with `&`, even if it has a single point.
 
 ```octave
-path base = { 1 1  3 3  5 1 }
-path cut = { point_at(&base, 0.25)  point_at(&base, 0.75) }   % joins two computed points
+base = { 1 1  3 3  5 1 }
+cut = { point_at(&base, 0.25)  point_at(&base, 0.75) }        % joins two computed points
 polyline(&cut, dash="dashed")
 ```
 
@@ -235,7 +239,7 @@ The adjustments need a marker to adjust: `marker_size=` without one is an error,
 no markers: put them on a fine polyline over the same curve, which also draws it.
 
 ```octave
-path curve1 = smooth { 1 1  2 2  3 1  4 2 }
+curve1 = smooth { 1 1  2 2  3 1  4 2 }
 polyline(sample(&curve1, 60, curve=true), marker_end="arrow")
 ```
 
@@ -322,7 +326,7 @@ compound(fill="orange") { circle(2) { 0 0 }   circle(1) { 0 0 } }
 The shape goes in parentheses, and what gets clipped, in braces:
 
 ```octave
-path disc = circle(2) { 0 0 }
+disc = circle(2) { 0 0 }
 clip(&disc) {
     for x = -4 to 4 step 0.5 { polyline { x -3  x+2 3 } }
 }
@@ -337,8 +341,8 @@ Inside a `plot` the shape is given in data. This is how to cut at the frame a cu
 
 ```octave
 plot(x=(0,10), y=(0,5), box=(1,1, 9,6), frame=true) {
-    path v = { }
-    for i = 1 to 100 { path v += { i/10 10/i } }
+    v = { }
+    for i = 1 to 100 { v += { i/10 10/i } }
     clip(rectangle { 0 0  10 5 }) { polyline(&v) }
 }
 ```
@@ -853,7 +857,7 @@ A struct is also placed with `at=`, `scale=` and `rotate=` (§8), and `repeat` a
 
 ```octave
 struct Tooth() { polygon { -1 0  1 0  0 1.4 } }
-path front = { 1 1  4 1 }
+front = { 1 1  4 1 }
 marker(sample(&front, 5), size=6, shape="Tooth", marker_orient="auto")
 { scale 1 -1
   marker(reverse(sample(&front, 5)), size=6, shape="Tooth", marker_orient="auto") }
@@ -901,8 +905,8 @@ but it is what lets you build a curve from others instead of typing its points.
 | `shear(p, 0.4, 0)` | shears |
 
 ```octave
-path half = { 0 0  1 2  2 2  3 0 }
-path full = concat(reverse(flip_x(&half)), &half)   % a symmetric profile
+half = { 0 0  1 2  2 2  3 0 }
+full = concat(reverse(flip_x(&half)), &half)        % a symmetric profile
 bezier(&full)
 ```
 
@@ -910,8 +914,8 @@ bezier(&full)
 to what is drawn next. A curve is still a curve. With them you build a figure out of a single piece:
 
 ```octave
-path lobe = sine(half_cycles=1, amplitude=1) { 0 0  1 0 }
-path wave = concat(&lobe, scale(&lobe, 1, -0.7), scale(&lobe, 1, 0.5))
+lobe = sine(half_cycles=1, amplitude=1) { 0 0  1 0 }
+wave = concat(&lobe, scale(&lobe, 1, -0.7), scale(&lobe, 1, 0.5))
 bezier(&wave)
 ```
 
@@ -928,7 +932,7 @@ polyline(closed=true) { 0 0  B C }
 Operations work inside the braces too. This fills the band between two paths:
 
 ```octave
-path edge = { 0 0  1 2  2 1  3 2 }
+edge = { 0 0  1 2  2 1  3 2 }
 polygon(fill="lightblue") { &edge  reverse(translate(&edge, 0, 0.5)) }
 ```
 
@@ -937,11 +941,11 @@ The example [`path_transform.mg`](../examples/path_transform.mg) shows all four.
 **Generators** — build a path from parameters, not from written points:
 
 ```octave
-path wave  = sine(half_cycles=2, amplitude=1) { 0 0  4 0 }   % half-cycle between two ends
-path curve  = smooth { 0 0  1 2  3 1  4 3 }                   % passes through those NODES
-path disc  = circle(2) { 5 5 }                               % the outline of a circle
-path egg   = ellipse(2, 1) { 5 5 }
-path frame = rectangle { 0 0  4 3 }                          % or rectangle(w=4, h=3, at=(2, 1.5))
+wave  = sine(half_cycles=2, amplitude=1) { 0 0  4 0 }        % half-cycle between two ends
+curve  = smooth { 0 0  1 2  3 1  4 3 }                        % passes through those NODES
+disc  = circle(2) { 5 5 }                                    % the outline of a circle
+egg   = ellipse(2, 1) { 5 5 }
+frame = rectangle { 0 0  4 3 }                               % or rectangle(w=4, h=3, at=(2, 1.5))
 ```
 
 The outlines of `circle`, `ellipse` and `rectangle` are stored **without being drawn**, one per path, and return to
@@ -950,7 +954,7 @@ their first point. The style is given when drawing them. Those of the circle and
 Everything you can do with a path works on them:
 
 ```octave
-path orbit = ellipse(3, 1.5) { 0 0 }
+orbit = ellipse(3, 1.5) { 0 0 }
 bezier(rotate(&orbit, 30))
 dot(sample(&orbit, 13, curve=true), size=2)     % spaced by length, not by angle
 ```
@@ -959,20 +963,20 @@ If the nodes are already in a path —computed in a loop, for instance—, `smoo
 parentheses, both to store the curve and to draw it:
 
 ```octave
-path nodes = { 0 0 }
-for k = 1 to 6 { path nodes += { k sin(k) } }
-path curve = smooth(&nodes)          % stores it, to combine it or fill it
+nodes = { 0 0 }
+for k = 1 to 6 { nodes += { k sin(k) } }
+curve = smooth(&nodes)               % stores it, to combine it or fill it
 smooth(&nodes, color="blue")         % or draws it directly
 ```
 
 `smooth` keeps your nodes and inserts **two control points** between each pair: *n* nodes give
 3(*n*−1)+1 points. That is why its result is drawn with `bezier(&curve)`; passing it through
 `smooth` again would treat the control points as nodes. If you don't need the nodes, the curve can keep
-the same name: `path n = smooth(&n)`.
+the same name: `n = smooth(&n)`.
 
 The first and last stretches are parabolas, so three nodes already give a clean arc. For an outline with no corners,
 `smooth(closed=true) { … }`: the smoothness goes all the way round, and the first node need not be repeated. It works
-when storing it too: `path c = smooth(closed=true) { … }` or `path c = smooth(&nodes, closed=true)`.
+when storing it too: `c = smooth(closed=true) { … }` or `c = smooth(&nodes, closed=true)`.
 
 `smooth` decides how much to bend from the distance between nodes. Written **inside a `plot`**, it measures that distance on
 the page, so the curve does not change with the units of the data; computed before the `plot`, it measures in data units. Put
@@ -994,9 +998,9 @@ nodes at the crests and where the curve bends: on a nearly straight stretch they
 doesn't cover, because its pieces must be written one by one:
 
 ```octave
-path w = { 0 0 }
+w = { 0 0 }
 for k = 0 to n {
-    path w += sine(half_cycles=1, phase=90, amplitude=amp) { k 0  k+1 0 }
+    w += sine(half_cycles=1, phase=90, amplitude=amp) { k 0  k+1 0 }
 }
 ```
 
@@ -1010,10 +1014,10 @@ as-is**, in the figure's coordinates:
 ```octave
 A = 1   tau = 4   T = 1.5   n = 200
 
-path wave = { 0 A }                       % seed: the first point
+wave = { 0 A }                            % seed: the first point
 for i = 1 to n {
     t = i * 10 / n
-    path wave += { t A*exp(-t/tau)*cos(2*pi*t/T) }
+    wave += { t A*exp(-t/tau)*cos(2*pi*t/T) }
 }
 polyline(&wave)
 ```
@@ -1022,22 +1026,25 @@ Each turn computes its point and adds it; at the end the path is drawn **once**,
 want (`polyline` for a polygonal line, `bezier` or `smooth` for a curve). It's what
 [`examples/tiro_parabolico.mg`](../examples/tiro_parabolico.mg) does.
 
+The path must **already exist**: `wave += …` without an earlier `wave = { }` is an error, so a misspelt name
+does not create another path. `+=` is only for paths; a number is added to with `n = n + 1`.
+
 > 🔑 **What `+=` does depends on the kind of piece:**
 > - A **block of points** `{ … }` is added **as-is**, whether one or twenty: `+= { 3 4  5 6 }` goes through
 >   (3, 4) and (5, 6).
 > - A **curve** —`sine`, `smooth`, `&other`, any operation of the algebra— is **welded**: it is translated to
 >   the end of what's accumulated and the joining point is not repeated.
 >
-> So with `&other` you choose: `path p += &other` welds it, and `path p += { &other }` leaves it where it is.
+> So with `&other` you choose: `p += &other` welds it, and `p += { &other }` leaves it where it is.
 >
-> `concat` always welds, blocks included. To weld a block with `+=`, name it: `path leg = { 0 0  1 1 }` and
-> then `path p += &leg`.
+> `concat` always welds, blocks included. To weld a block with `+=`, name it: `leg = { 0 0  1 1 }` and
+> then `p += &leg`.
 
 > ⚠️ **A `for` CANNOT go inside a coordinate block.** `polyline { for i = … }` is a syntax error: the `{ }`
 > block holds coordinates, it is not a body of statements. To generate points with a loop, accumulate them
-> in a `path` as above.
+> in a path as above.
 
-> 🔑 **A `path` is evaluated where it is written**, like a variable: changing `A` or `n` afterwards does not
+> 🔑 **A path is evaluated where it is written**, like a variable: changing `A` or `n` afterwards does not
 > move it. And what a `struct` body declares is its own: it can use the document's paths but not change them,
 > and those it creates are not visible outside.
 
@@ -1421,7 +1428,7 @@ Errors say where, as `file:line:column`: the main file under the name you gave i
 line (`fig.mg:4:8`), and an included one with its path (`lib/mine.mg:2:9`). That is the form an
 editor knows how to follow to the line. For **evaluation** errors —an undefined variable, the square root of a
 negative number— the position is where the **statement** being executed **starts**, not the
-offending term. Inside a `struct` or a `path`, the message adds where it was called or used from
+offending term. Inside a `struct` or a path, the message adds where it was called or used from
 (the compiler's messages are in Spanish):
 
 ```
@@ -1472,7 +1479,7 @@ engine, check that your data range fits in the window. It happens even to those 
 > the drawing ended up and where the canvas is. If it only sticks out in part, it stays quiet: running off
 > one edge is often deliberate.
 >
-> It also warns if **nothing** drew (`la figura sale VACÍA`), and names the `struct`s and `path`s you defined
+> It also warns if **nothing** drew (`la figura sale VACÍA`), and names the `struct`s and paths you defined
 > without using: defining a `struct` does not draw it, you have to invoke it.
 
 And the sibling case, which is not a crop but a **proportion**: the data fits in the window and the figure
@@ -1521,10 +1528,10 @@ alongside `fill=`, which already implies outlining.
 translated to continue where the previous piece ended. A block of points `{ … }` is not translated: it is
 added at the coordinates you wrote. If you compute the points yourself, use the block.
 
-**Inside a loop, the path ends up with only the last piece.** `path x = …` starts it over on every turn: the
-seed goes **before** the `for`, and inside, `path x += …`.
+**Inside a loop, the path ends up with only the last piece.** `x = …` starts it over on every turn: the
+seed goes **before** the `for`, and inside, `x += …`.
 
-**"variable no definida" (undefined variable) in a `path` used by a `struct`.** The `path` is evaluated where
+**"variable no definida" (undefined variable) in a path used by a `struct`.** The path is evaluated where
 it is written, and the `struct`'s parameters don't exist there. Declare it inside, or pass it as an argument
 (`struct S(&p)`).
 
@@ -1567,7 +1574,7 @@ polyline { 0 0
 primitive: it sees a primitive with no coordinates followed by a scope block full of numbers
 where it expected statements. The error names that cause and gives you **the line to join up**.
 Inside the body of a `for` or an `if` the same `{ 0 0 }` gets the other half of the diagnostic:
-there is nothing to join there, and what you want is to accumulate the points into a `path` with
+there is nothing to join there, and what you want is to accumulate the points into a path with
 `+=` ([§10](#10-path-algebra)).
 
 **I put `exit` and it still fails further down.** `exit` silences the later **syntax** errors —unclosed
@@ -1603,7 +1610,7 @@ below the `exit` goes in a `%` comment.
 
 **Placement** · `place` `fit` `repeat` · invocation `Name(at=, scale=, rotate=)`
 
-**Paths** · `path x = …` · `path x += …` · `&name` · `concat` `reverse` `flip_x` `flip_y` `transpose`
+**Paths** · `x = …` · `x += …` · `&name` · `concat` `reverse` `flip_x` `flip_y` `transpose`
 `rotate` `scale` `translate` `shear` · generators `sine` `smooth` · reductions `path_width` `path_x_min_at_y` `path_x_max_at_y` · sampling
 `sample` `point_at` `angle_at` (`curve=` argument)
 
@@ -1613,4 +1620,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `length` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 3b64b3d5bcfaac3dc9be4b041c9536f8aa6ce37b -->
+<!-- translated-from: referencia.md @ f8175ee9174787704cb7cbe87bbf64e5b8993ab9 -->

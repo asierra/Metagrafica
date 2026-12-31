@@ -303,7 +303,7 @@ TRAD = {
     "tiro_parabolico": (
         "Projectile motion — a trajectory sampled point by point",
         "The origin is at the cannon's muzzle and the parabola is written as is, "
-        "y = −k·x². A `for` computes each point and `path +=` builds the curve and its "
+        "y = −k·x². A `for` computes each point and `+=` builds the curve and its "
         "projections onto both axes; the same loop draws the grid, which is neither "
         "regular nor logarithmic but falls where the physics puts the points. The cannon "
         "is a struct with its muzzle at its local origin, so it is placed at (0, 0), and "

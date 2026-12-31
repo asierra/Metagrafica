@@ -53,13 +53,16 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
     dejaba `nan` en la salida. Aborta aunque el valor se reemplace después;
   - `grid`, `axis`, `fit` y `sine` con un número de puntos distinto de dos: `grid` y `axis` no
     dibujaban nada, y los puntos de más se perdían.
-- **⚠️ `path p += { … }` añade los puntos tal cual, sean uno o varios.** Antes, con dos o más, el
+- **⚠️ Los trayectos se nombran sin la palabra `path`**: `v = { }`, `v += { x y }`, `c = circle(2) { 0 0 }`. `path v = …`
+  todavía compila, con un aviso, y dejará de aceptarse. Un mismo nombre no puede ser variable y trayecto, y sin
+  `path` delante, `v += …` exige que `v` exista.
+- **⚠️ `p += { … }` añade los puntos tal cual, sean uno o varios.** Antes, con dos o más, el
   primero se descartaba y los demás eran desplazamientos desde el final de `p`. **No da error:** un
   `+= { 0 0  dx dy }` escrito con la regla anterior dibuja ahora otra cosa. Las curvas (`sine`,
   `smooth`, `&otra`) se siguen soldando; para soldar un bloque, dale nombre y usa `+= &tramo`.
-- **`path p = …` se evalúa donde se escribe**, como una variable; antes, al dibujar. Cambia el dibujo
-  si reasignas una variable entre el `path` y su uso, y un `path` del documento ya no puede usar los
-  parámetros de una `struct` (da error). A cambio, `path n = smooth(&n)` funciona.
+- **`p = …` se evalúa donde se escribe**, como una variable; antes, al dibujar. Cambia el dibujo
+  si reasignas una variable entre el trayecto y su uso, y un trayecto del documento ya no puede usar los
+  parámetros de una `struct` (da error). A cambio, `n = smooth(&n)` funciona.
 - **Los trayectos que declara una `struct` son suyos**, como sus variables. Antes, uno con el mismo
   nombre que otro del documento lo reemplazaba sin aviso.
 - **`smooth` dobla de otro modo en los extremos y al cerrarse.** Salía recta hacia el segundo nodo y hacía una
@@ -82,7 +85,7 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - **El texto de un PDF se copia y se busca completo**: se perdían las letras de las fórmulas.
 - **Un trayecto con nombre vale dentro de las llaves**: `polyline { 0 0  &p  5 5 }`, y también
   `place(S) { &p }`. Pone sus puntos tal cual, sin soldarlos. También una operación: `{ &a  reverse(&b) }`.
-- **`rotate`, `scale`, `translate` y `shear` sobre un trayecto o un punto**: `path q = rotate(&p, 30)`, `C = rotate((2.7, 0), 40)`.
+- **`rotate`, `scale`, `translate` y `shear` sobre un trayecto o un punto**: `q = rotate(&p, 30)`, `C = rotate((2.7, 0), 40)`.
 - ⚠️ **Sin `world_window`, se dibuja en centímetros.** Antes la ventana iba de 0 a 1. Una figura que declare
   `display_size` y no `world_window` saldrá diminuta: añádele `world_window 0 1 0 1` y queda como estaba.
 - **Con `world_window` y sin `display_size`**, el lienzo toma la proporción de la ventana (lado mayor, 10 cm) y no deja
@@ -92,7 +95,7 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - **`cap` y `join`**: la forma de los extremos y de las esquinas de una línea. `join="round"` quita el pico de una esquina aguda.
 - **Las esquinas agudas salen en punta también en SVG**, como en EPS y PDF; antes las cortaba.
 - **`clip(&p) { … }`** dibuja solo dentro de una forma. Corta en el marco una curva que se sale de él.
-- **`circle`, `ellipse` y `rectangle` se guardan como trayectos**: `path c = circle(2) { 0 0 }`. También `smooth(closed=true)`.
+- **`circle`, `ellipse` y `rectangle` se guardan como trayectos**: `c = circle(2) { 0 0 }`. También `smooth(closed=true)`.
 - **Los puntos se suman**: `(A+B)/2`, `A + 0.5*(B-A)`, y `length(B-A)` da la distancia.
 - **`legend(fill="white")`**: un fondo para que la malla no cruce la leyenda.
 - **`min(a, b, …)` y `max(a, b, …)`.**
@@ -114,11 +117,11 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 ### Mensajes de error
 
 - **Dicen dónde**: `archivo:línea:columna`, también en los errores de evaluación y dentro de un
-  `include`. Si el fallo está en una `struct` o en un `path`, añaden desde dónde se usó.
+  `include`. Si el fallo está en una `struct` o en un trayecto, añaden desde dónde se usó.
 - **Sugieren el arreglo** en los tropiezos frecuentes: comentarios de otro lenguaje (`#`, `//`),
   un `&trayecto` fuera de lugar, los índices sobre una lista literal.
 - **Avisos nuevos**, que no detienen la compilación: una figura que no dibuja nada, con la `struct`
-  o el `path` que se definió y no se usó, una `world_window` que deja casi todo el
+  o el trayecto que se definió y no se usó, una `world_window` que deja casi todo el
   lienzo en blanco, un `polygon` o `polyline` que recibe una curva de `sine` o `smooth` (la
   curva se dibuja con `bezier`), un `color = "red"` que crea una variable en vez de fijar el
   color (la sentencia va sin el signo igual) y un `exit` que corta la figura.
@@ -146,7 +149,7 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - **Un índice dentro de otro salía mal colocado** (en `$x_{n^2}$` el 2 caía a la línea base), y una fracción,
   `\hat` o `\vec` dentro de un índice salían a tamaño completo y sin subir ni bajar.
 - Los índices matemáticos sin llaves perdían en silencio los escapes y las funciones como `\sin`.
-- El compilador se cerraba sin mensaje con `path n = reverse(&n)`, que ahora funciona, y cuando no
+- El compilador se cerraba sin mensaje con `n = reverse(&n)`, que ahora funciona, y cuando no
   podía escribir el SVG, que ahora es un error normal.
 
 ### Ejemplos y herramientas

@@ -9,10 +9,10 @@ k  = 0.0684
 y1 = y0 - k*(x1-x0)*(x1-x0)
 
 % parábola, por puntos (calculada de y = y0 - k(x-x0)²)
-path par = { (x0) (y0) }
+par = { (x0) (y0) }
 for i = 1 to 18 {
   x = x0 + i*(x1-x0)/18
-  path par += { (x) (y0 - k*(x-x0)*(x-x0)) }
+  par += { (x) (y0 - k*(x-x0)*(x-x0)) }
 }
 
 % círculo tangente a la horizontal en el lanzamiento, por los dos extremos:

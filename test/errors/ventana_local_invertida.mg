@@ -12,7 +12,7 @@ struct Espejo() {
     polyline { 0 0  1 0  1 0.5 }
 }
 struct Trazo(&pi) { polyline(&pi) }
-path q = { 1 9  3 9 }
+q = { 1 9  3 9 }
 fit(Espejo, stretch=true) { 2 2  8 8 }
 Trazo(&q)
 x = 2*pi

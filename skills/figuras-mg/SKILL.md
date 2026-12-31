@@ -154,8 +154,8 @@ Las tres primeras son las caras.
     ```octave
     display_size 8 5
     world_window 0 8 0 5
-    path arriba = { 1 3  3 4  6 4 }
-    path abajo  = { 1 2  3 2  6 1 }
+    arriba = { 1 3  3 4  6 4 }
+    abajo  = { 1 2  3 2  6 1 }
     polygon(fill=gray(0.85), color="black") { &arriba  reverse(&abajo) }
     ```
 
@@ -163,18 +163,18 @@ Las tres primeras son las caras.
     `translate(&p, 1, 0)`, `shear(&p, 0.4, 0)`. Con un punto dan un punto: `C = rotate((2.7, 0), 40)`. Una curva de `sine` o `smooth` entra en las llaves
     de `polygon` como `sample(&c, 60, curve=true)`.
 
-14. **Una curva calculada se arma en un `path`, y se dibuja después.** Un `for` dentro de las
-    coordenadas es error. El `path` vacío va **antes** del lazo (dentro, `path p = …` lo empieza
-    de nuevo en cada vuelta), y `path p += { x y }` añade cada punto:
+14. **Una curva calculada se arma en un trayecto, y se dibuja después.** Un `for` dentro de las
+    coordenadas es error. El trayecto vacío va **antes** del lazo (sin él, `+=` da error; dentro, `p = …` lo empieza
+    de nuevo en cada vuelta), y `p += { x y }` añade cada punto:
 
     ```octave
     display_size 10 5
     world_window 0 10 0 5
     n = 100
-    path onda = {}
+    onda = {}
     for i = 0 to n {
         x = 10*i/n
-        path onda += { x 2.5+2*exp(-x/4)*cos(2*pi*x/2) }
+        onda += { x 2.5+2*exp(-x/4)*cos(2*pi*x/2) }
     }
     polyline(&onda, color="blue")
     ```

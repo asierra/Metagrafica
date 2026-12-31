@@ -5,7 +5,7 @@
 % Compilarlo por sí solo produce una página en blanco, y eso es correcto.
 
 % Media curva y(t) = (sin(pi*t)/t)^2  — patrón de UNA rendija, 0 <= t <= 2.
-path SenDeriv2 = {
+SenDeriv2 = {
     0 9.87   0.05 9.7886967   0.10 9.5491503   0.15 9.1603277
     0.20 8.6372876   0.25 8.000   0.30 7.2723166   0.35 6.4807561
     0.40 5.6531781   0.45 4.8174235   0.50 4.000   0.55 3.2248868
@@ -20,7 +20,7 @@ path SenDeriv2 = {
 }
 
 % Media curva y(t) = (sin(pi*t)/t)^2 * (cos(pi*5*t))^2  — patrón de DOBLE rendija.
-path SenCosDeriv2 = {
+SenCosDeriv2 = {
     0 9.87   0.025 9.3125713   0.050 7.7711742   0.075 5.6019472
     0.100 3.2991503   0.125 1.3725830   0.150 0.22416918   0.175 0.054875780
     0.200 0.82478757   0.225 2.2745422   0.250 4.0000000   0.275 5.5584950
@@ -48,6 +48,6 @@ path SenCosDeriv2 = {
 % que TERMINE en el pico) + la media curva, soldados por el pico central con
 % concat (cada operando pega su INICIO al final del anterior, sin
 % auto-reversión).
-path SenDeriv2Sym    = concat(reverse(flip_x(&SenDeriv2)),    &SenDeriv2)
-path SenCosDeriv2Sym = concat(reverse(flip_x(&SenCosDeriv2)), &SenCosDeriv2)
+SenDeriv2Sym    = concat(reverse(flip_x(&SenDeriv2)),    &SenDeriv2)
+SenCosDeriv2Sym = concat(reverse(flip_x(&SenCosDeriv2)), &SenCosDeriv2)
 

@@ -60,9 +60,9 @@ text("Primitivos gráficos") { 0 1 }
 pcx = -0.5   % centro
 pcy = -0.5
 pr  = 0.3    % radio (el vértice k=0 cae en -0.2 -0.5)
-path pentagon = { }
+pentagon = { }
 for k = 0 to 4 {
-    path pentagon += { (pcx + pr*cos(k*72*pi/180))  (pcy + pr*sin(k*72*pi/180)) }
+    pentagon += { (pcx + pr*cos(k*72*pi/180))  (pcy + pr*sin(k*72*pi/180)) }
 }
 
 {                              % acota font_size/line_width de la sección

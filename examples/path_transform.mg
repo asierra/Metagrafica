@@ -18,33 +18,33 @@
 display_size 14 9
 world_window 0 14 0 9
 
-path lobulo = sine(half_cycles=1, amplitude=1) { 0 0  1 0 }
+lobulo = sine(half_cycles=1, amplitude=1) { 0 0  1 0 }
 
 % scale: cada lóbulo es el mismo, más bajo y volteado
-path onda = { 0 0 }
+onda = { 0 0 }
 for k = 0 to 5 {
-    path onda += scale(&lobulo, 1, 1.5*(-0.7)^k)
+    onda += scale(&lobulo, 1, 1.5*(-0.7)^k)
 }
 { translate 0.5 6.6
   polyline(color="gray") { 0 0  6 0 }
   bezier(&onda, color="blue", line_width=1.2) }
 
 % rotate: seis pétalos en un solo trayecto, que se rellena de una vez
-path petalo = smooth { 0 0  0.9 0.45  1.7 0  0.9 -0.45  0 0 }
-path flor = { 0 0 }
+petalo = smooth { 0 0  0.9 0.45  1.7 0  0.9 -0.45  0 0 }
+flor = { 0 0 }
 for k = 0 to 5 {
-    path flor += rotate(&petalo, 60*k)
+    flor += rotate(&petalo, 60*k)
 }
 { translate 10.7 6.6
   bezier(&flor, fill="gold", color="brown") }
 
 % translate: la banda va por la curva y regresa por su copia
-path borde = sample(&onda, 90, curve=true)
+borde = sample(&onda, 90, curve=true)
 { translate 0.5 1.9
   polygon(fill="lightblue", color="blue") { &borde  reverse(translate(&borde, 0, 0.8)) } }
 
 % shear: la celda cuadrada y la oblicua
-path celda = { 0 0  1.6 0  1.6 1.6  0 1.6 }
+celda = { 0 0  1.6 0  1.6 1.6  0 1.6 }
 { translate 8.9 1.1
   polyline(&celda, closed=true, color="gray", dash="dashed")
   polyline(shear(&celda, 0.6, 0), closed=true, color="red") }

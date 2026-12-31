@@ -1200,7 +1200,7 @@ def handle_path_literal_decl(name, sc, state, out):
     pts = block[1] if block[0] == 'pts' else []
     consume_trailing_punct(sc)
     state.raw_paths[name] = pts
-    state.out_line(out, f'path {name} = {{ {fmt_pts(pts)} }}')
+    state.out_line(out, f'{name} = {{ {fmt_pts(pts)} }}')
 
 
 def handle_PWPT(sc, state, out):

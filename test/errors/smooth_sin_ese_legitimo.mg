@@ -4,7 +4,7 @@
 % Si sube, la prueba usa una variable que no existe y aborta.
 display_size 6 6
 world_window 0 6 0 6
-path c = smooth { 1.5 1  2.4167 4.6  3.3333 4.825  4.25 4.96  5.1667 5.05 }
+c = smooth { 1.5 1  2.4167 4.6  3.3333 4.825  4.25 4.96  5.1667 5.05 }
 bezier(&c)
 antes = angle_at(&c, 0.005, curve=true)
 for i = 2 to 99 {

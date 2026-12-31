@@ -78,7 +78,7 @@ rosa = "#ffcdcd"
     for k = 0 to (2*nl - 1) {
         a = -ampb
         if mod(k, 2) == 1 { a = ampb }
-        path b = sine(half_cycles=1, amplitude=a) { k*hc 0  k*hc+hc 0 }
+        b = sine(half_cycles=1, amplitude=a) { k*hc 0  k*hc+hc 0 }
         bezier(&b, fill=rosa)
     }
 }
@@ -87,7 +87,7 @@ rosa = "#ffcdcd"
     for k = 0 to (2*nl - 1) {
         a = amp
         if mod(k, 2) == 1 { a = -amp }
-        path e = sine(half_cycles=1, amplitude=a) { k*hc 0  k*hc+hc 0 }
+        e = sine(half_cycles=1, amplitude=a) { k*hc 0  k*hc+hc 0 }
         bezier(&e, fill=azul)
     }
 }

@@ -939,7 +939,7 @@ YY_RULE_SETUP
 case 17:
 YY_RULE_SETUP
 #line 80 "src/lexer.l"
-{ return T_PLUSASSIGN; }  /* solo `path w += pieza` (§9) */
+{ return T_PLUSASSIGN; }  /* solo `w += pieza` (§9) */
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
