@@ -100,11 +100,13 @@ D1  = we1/(4*xe1)    % profundidad — se deduce de los dos anteriores
 ```
 
 Un nivel vibracional se traza entonces entre sus propios puntos de retorno, y esos dos
-puntos se calculan en el mismo renglón a partir de su energía:
+puntos se calculan a partir de su energía:
 
 <!-- mg-cita: examples/franck_condon.mg -->
 ```octave
-E  = we*(v+0.5) - we*xe*(v+0.5)*(v+0.5)
+Ev(v, we, xe) = we*(v+0.5) - we*xe*(v+0.5)*(v+0.5)    % energía del nivel v
+
+E  = Ev(v, we, xe)
 s  = sqrt(E/D)
 rm = re - ln(1+s)/a
 rp = re - ln(1-s)/a

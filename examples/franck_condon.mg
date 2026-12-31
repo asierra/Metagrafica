@@ -45,6 +45,10 @@ we2 = 0.40
 xe2 = 0.0385
 D2  = we2/(4*xe2)
 
+% Potencial de Morse y energía del nivel v
+Morse(r, D, a, re) = D*(1-exp(-a*(r-re)))*(1-exp(-a*(r-re)))
+Ev(v, we, xe) = we*(v+0.5) - we*xe*(v+0.5)*(v+0.5)
+
 ytop = 8.9
 nseg = 90                                  % segmentos por curva
 rfin = 3.10                                % donde terminan las dos curvas
@@ -81,15 +85,13 @@ plot(x=(0.66, rfin), y=(-0.4, ytop), box=(1.5, 1.0, 8.6, 10.4)) {
     for i = 0 to nseg-1 {
         p = rini + i*((rfin-rini)/nseg)
         q = rini + (i+1)*((rfin-rini)/nseg)
-        polyline { p  (D1*(1-exp(-a1*(p-re1)))*(1-exp(-a1*(p-re1))))
-            q  (D1*(1-exp(-a1*(q-re1)))*(1-exp(-a1*(q-re1)))) }
+        polyline { p Morse(p, D1, a1, re1)  q Morse(q, D1, a1, re1) }
     }
     rini = re2 - ln(1 + sqrt((ytop-Te-0.1)/D2))/a2
     for i = 0 to nseg-1 {
         p = rini + i*((rfin-rini)/nseg)
         q = rini + (i+1)*((rfin-rini)/nseg)
-        polyline { p  (Te + D2*(1-exp(-a2*(p-re2)))*(1-exp(-a2*(p-re2))))
-            q  (Te + D2*(1-exp(-a2*(q-re2)))*(1-exp(-a2*(q-re2)))) }
+        polyline { p Te+Morse(p, D2, a2, re2)  q Te+Morse(q, D2, a2, re2) }
     }
 
     % ---- niveles no resueltos, hacia la disociación -----------------------
@@ -114,7 +116,7 @@ plot(x=(0.66, rfin), y=(-0.4, ytop), box=(1.5, 1.0, 8.6, 10.4)) {
     vmax1 = 1/(2*xe1) - 0.5      smax1 = 1 - exp(-a1*(rfin-re1))
     for v = 7 to 12 {
         if v < vmax1 {
-            E = we1*(v+0.5) - we1*xe1*(v+0.5)*(v+0.5)
+            E = Ev(v, we1, xe1)
             s = sqrt(E/D1)
             rext = rfin
             if s < smax1 { rext = re1 - ln(1-s)/a1 }
@@ -124,7 +126,7 @@ plot(x=(0.66, rfin), y=(-0.4, ytop), box=(1.5, 1.0, 8.6, 10.4)) {
     vmax2 = 1/(2*xe2) - 0.5      smax2 = 1 - exp(-a2*(rfin-re2))
     for v = 7 to 8 {
         if v < vmax2 {
-            E = we2*(v+0.5) - we2*xe2*(v+0.5)*(v+0.5)
+            E = Ev(v, we2, xe2)
             s = sqrt(E/D2)
             rext = rfin
             if s < smax2 { rext = re2 - ln(1-s)/a2 }
@@ -158,8 +160,8 @@ plot(x=(0.66, rfin), y=(-0.4, ytop), box=(1.5, 1.0, 8.6, 10.4)) {
         vmaxp = 1/(2*xe) - 0.5
         for v = 0 to 6 {
             if v < vmaxp {
-                E  = we*(v+0.5) - we*xe*(v+0.5)*(v+0.5)
-                Es = we*(v+1.5) - we*xe*(v+1.5)*(v+1.5)
+                E  = Ev(v, we, xe)
+                Es = Ev(v+1, we, xe)
                 s  = sqrt(E/D)
                 rm = re - ln(1+s)/a
                 rp = re - ln(1-s)/a
@@ -191,7 +193,7 @@ plot(x=(0.66, rfin), y=(-0.4, ytop), box=(1.5, 1.0, 8.6, 10.4)) {
                 w = sine(half_cycles=1, phase=0, amplitude=0) { 0 0  tL 0 }
                 for k = 1 to v+1 {                     % un pico por lóbulo, en el JOIN
                     rr  = rm + (rp-rm)*k/(v+2)          % posición del pico en r
-                    Vr  = D*(1-exp(-a*(rr-re)))*(1-exp(-a*(rr-re)))
+                    Vr  = Morse(rr, D, a, re)
                     mag = exp(-0.25*ln(E-Vr))          % (E−V)^(−¼), envolvente WKB
                     ek  = mag                          % signo alterno: par hacia abajo
                     if mod(k,2) == 0 { ek = -mag }

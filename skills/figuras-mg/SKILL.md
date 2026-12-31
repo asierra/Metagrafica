@@ -84,7 +84,8 @@ Las tres primeras son las caras.
    espacios es UN valor: `{ x-1 y+h/2 }` son dos coordenadas. Con espacios dentro, va entre
    paréntesis: `{ (x - 1) y }`. `{ x -1 }` son dos valores (`x` y `-1`), y `{ x - 1 }` es error.
    Un nombre suelto no se parentiza. Las llamadas a función van pegadas al paréntesis:
-   `sqrt(x)`, nunca `sqrt (x)`.
+   `sqrt(x)`, nunca `sqrt (x)`. Una fórmula que se repite se define una vez, fuera de lazos y
+   structs, y en una sola expresión: `V(x) = a*x^2 - 1`.
 
 6. **El bloque de coordenadas abre en la MISMA línea** en que acabó la cabeza de la primitiva.
    `rectangle(fill="red") { 0 0  4 3 }` ✅; bajar la `{` al renglón siguiente es un error.

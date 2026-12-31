@@ -72,6 +72,11 @@ wl = (xm-x0) / ((0-AL)^(1/pl))
 % Lado derecho: el ancho sale de V(x2)=Ec
 wr = (x2-xm) / ((0-ln((Vr-Ec)/(Vr-Vm)))^(1/qr))
 
+% El potencial, distinto a cada lado del mínimo
+Vizq(x) = Vl - (Vl-Vm)*exp(-((abs(x-xm)/wl)^pl))
+Vder(x) = Vr - (Vr-Vm)*exp(-((abs(x-xm)/wr)^qr))
+V(x) = (x < xm)*Vizq(x) + (x >= xm)*Vder(x)
+
 % ── encuadre ─────────────────────────────────────────────────────────────────
 % La ventana tiene aspecto 3.9:9.5 y el lienzo es cuadrado. V3 es isométrico
 %, así que sin corregir letterboxearía a un buzón angosto. Se ensancha la
@@ -94,9 +99,7 @@ hq = (x2-x1)/NQ
 Sq = 0
 for i = 1 to NQ {
     xq = x1 + (i-0.5)*hq
-    Vq = Vr - (Vr-Vm)*exp(0 - ((abs(xq-xm)/wr)^qr))
-    if xq < xm { Vq = Vl - (Vl-Vm)*exp(0 - (((xm-xq)/wl)^pl)) }
-    dq = Ec - Vq
+    dq = Ec - V(xq)
     if dq > 0 { Sq = Sq + sqrt(dq)*hq }
 }
 C = (nodos+0.5)*pi/Sq
@@ -107,13 +110,10 @@ C = (nodos+0.5)*pi/Sq
 % lleva `for`.
 NV = 300
 hv = (xmax-xmin)/NV
-Vini = Vl - (Vl-Vm)*exp(0 - (((xm-xmin)/wl)^pl))
-curvaV = { xmin Vini }
+curvaV = { xmin V(xmin) }
 for i = 1 to NV {
     xv = xmin + i*hv
-    Vv = Vr - (Vr-Vm)*exp(0 - ((abs(xv-xm)/wr)^qr))
-    if xv < xm { Vv = Vl - (Vl-Vm)*exp(0 - (((xm-xv)/wl)^pl)) }
-    curvaV += { xv Vv }
+    curvaV += { xv V(xv) }
 }
 
 % ── mobiliario: niveles, asíntotas y verticales de los retornos ──────────────
@@ -171,15 +171,11 @@ for onda = 0 to 2 {
     for i = 1 to N {
         x = xa + i*h
         xc = x - h/2
-        Vc = Vr - (Vr-Vm)*exp(0 - ((abs(xc-xm)/wr)^qr))
-        if xc < xm { Vc = Vl - (Vl-Vm)*exp(0 - (((xm-xc)/wl)^pl)) }
-        dd = E - Vc
+        dd = E - V(xc)
         if dd > 0 { fase = fase + C*sqrt(dd)*h }
         % Los extremos de ψ ~ cos(φ−π/4)/√k caen cada π de fase
         if fase > pi/4 + kk*pi {
-            Vx = Vr - (Vr-Vm)*exp(0 - ((abs(x-xm)/wr)^qr))
-            if x < xm { Vx = Vl - (Vl-Vm)*exp(0 - (((xm-x)/wl)^pl)) }
-            mag = S*((E-Vx)^(0-0.25))
+            mag = S*((E-V(x))^(0-0.25))
             ecur = mag
             if mod(kk,2) == 1 { ecur = 0 - mag }
             if kk > 0 {
@@ -209,11 +205,7 @@ for onda = 0 to 2 {
         if hay == 1 {
             xp = xr + ee
             xn = xr - ee
-            Vp = Vr - (Vr-Vm)*exp(0 - ((abs(xp-xm)/wr)^qr))
-            if xp < xm { Vp = Vl - (Vl-Vm)*exp(0 - (((xm-xp)/wl)^pl)) }
-            Vn = Vr - (Vr-Vm)*exp(0 - ((abs(xn-xm)/wr)^qr))
-            if xn < xm { Vn = Vl - (Vl-Vm)*exp(0 - (((xm-xn)/wl)^pl)) }
-            pend = abs((Vp-Vn)/(2*ee))
+            pend = abs((V(xp)-V(xn))/(2*ee))
             dd = KAIRY*(pend^(0-1/3))
             % 7 muestras de yb + yg·exp(−|x−xg|/dd), del extremo hacia afuera
             L = 3.2*dd

@@ -111,11 +111,13 @@ D1  = we1/(4*xe1)    % depth — follows from the two above
 ```
 
 A vibrational level is then drawn between its own turning points, and those two points are
-worked out on the same line from its energy:
+worked out from its energy:
 
 <!-- mg-cita: examples/franck_condon.mg -->
 ```octave
-E  = we*(v+0.5) - we*xe*(v+0.5)*(v+0.5)
+Ev(v, we, xe) = we*(v+0.5) - we*xe*(v+0.5)*(v+0.5)    % energy of level v
+
+E  = Ev(v, we, xe)
 s  = sqrt(E/D)
 rm = re - ln(1+s)/a
 rp = re - ln(1-s)/a

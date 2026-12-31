@@ -272,6 +272,18 @@ struct StrExpr : Expr {
   Value eval(Scope &) const override { return Value(v); }
 };
 
+// --- Funciones del usuario: `V(x) = …` ---------------------------------------
+// Una expresión con nombre. Se registra al ejecutar la definición, como una struct.
+struct FuncDef {
+  std::string name;
+  std::vector<std::string> params;
+  ExprPtr cuerpo;
+  SrcPos pos;
+};
+extern std::map<std::string, const FuncDef *> g_funcs;
+bool esFuncionDelLenguaje(const std::string &);            // parserv3.cpp
+Value llamaFuncion(const FuncDef &, std::vector<Value> &args, Scope &);
+
 struct IdentExpr : Expr {
   std::string name;
   explicit IdentExpr(std::string n) : name(std::move(n)) {}
@@ -285,6 +297,10 @@ struct IdentExpr : Expr {
         ? evalError(("`" + name + "` es un trayecto de un solo punto; para usarlo como punto va entre "
                      "paréntesis: ").c_str(), name + " = (x, y)")
         : evalError(("`" + name + "` es un trayecto, y se escribe con &: &").c_str(), name);
+    auto f = g_funcs.find(name);
+    if (f != g_funcs.end())
+      return evalError(("`" + name + "` es una función; se llama con sus argumentos y el paréntesis "
+                        "pegado: ").c_str(), name + "(" + f->second->params[0] + ")");
     return evalError("variable no definida: ", name);
   }
 };
@@ -460,6 +476,8 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
   Value eval(Scope &sc) const override {
     std::vector<Value> a;
     for (auto &e : args) a.push_back(e->eval(sc));
+    auto fu = g_funcs.find(fn);
+    if (fu != g_funcs.end()) return llamaFuncion(*fu->second, a, sc);
     auto need = [&](size_t n) { return a.size() == n; };
     if (fn == "sin"   && need(1)) return Value(std::sin(a[0].numero()));
     if (fn == "cos"   && need(1)) return Value(std::cos(a[0].numero()));
@@ -579,6 +597,9 @@ struct CallExpr : Expr {         // función builtin: sin(x), mod(a,b), len(l)�
       int c = (int)(g * 255 + 1e-9);   // trunca (como el motor); eps absorbe el error fp (0.2→51, no 50)
       return Value((double)((c << 16) | (c << 8) | c));
     }
+    if (!esFuncionDelLenguaje(fn))
+      return evalError(("no existe la función `" + fn + "`; se define antes de usarla: ").c_str(),
+                       fn + "(x) = …");
     return evalError("llamada inválida a función ", fn);
   }
 };

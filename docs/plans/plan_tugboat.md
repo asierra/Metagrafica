@@ -53,7 +53,7 @@ porque lo dicen todos:
   curve».
 
 **El precio, dicho por nosotros:** no resuelve ecuaciones, no calcula intersecciones de curvas, no
-tiene funciones del usuario (una curva se junta punto a punto con un `for`), su 3D es solo una
+dibuja una función directamente (la curva se junta punto a punto con un `for`), su 3D es solo una
 proyección y no compone cualquier fórmula de TeX. Enlaza con la §1: la fórmula de una intersección
 la escribe el autor, que a veces es una limitación y a veces es lo que se quiere enseñar.
 

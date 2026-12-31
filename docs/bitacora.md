@@ -5840,3 +5840,14 @@ La lámina `marcas_geometria` es su único usuario. `images` solo regenera los S
 Las notas de julio de 2024 pedían reducir los puntos de estas curvas. Alejandro aclaró el origen: no había `for` ni fórmulas, así que
 de la Peña tecleaba listas larguísimas. Los datos de la Fig. 1.3 (`F1-3DATA.MG`) son hipérbolas exactas, comprobadas por ajuste, y la
 figura se calcula ahora entera. `simplify` queda en `PENDIENTES.md` solo para datos medidos.
+
+## 2026-12-31 (terdecies) — Funciones propias
+
+`V(x) = …`: una expresión con nombre, que recibe y da números y puntos. Reglas y choques en `plan_funciones.md`.
+
+- **Ve las variables del documento, no las del llamador**, como el cuerpo de una struct. Dentro de una struct hay que pasarle los parámetros.
+- **Trayectos no.** Construir uno pide `for`, variables propias y `return`: otra clase de función.
+- **No comparte nombre con una struct ni con nada del lenguaje.** Repetirla es error, salvo que sea la misma de un archivo incluido dos veces.
+- `franck_condon` sale byte-idéntico. `turning_points`, idéntico en SVG; EPS y PDF pierden las parejas vacías de estado de los `if` que
+  elegían la rama.
+- No acorta figuras pequeñas: el triángulo de TUGboat pasaría de 213 a 240 caracteres.

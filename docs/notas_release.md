@@ -97,6 +97,8 @@ extensible (`brace`), y los errores dicen dónde están y, muchas veces, cómo a
 - **`text("$A$", side="top-right") { A }`** pone el rótulo a un lado del punto, a 3 puntos o a los que diga `side_gap`.
 - **`clip(&p) { … }`** dibuja solo dentro de una forma. Corta en el marco una curva que se sale de él.
 - **`circle`, `ellipse` y `rectangle` se guardan como trayectos**: `c = circle(2) { 0 0 }`. También `smooth(closed=true)`.
+- **Funciones propias**: `V(x) = a*x^2 - 1`, y también con puntos, `medio(A, B) = (A+B)/2`. Una sola expresión, definida
+  fuera de structs y lazos. `turning_points` y `franck_condon` escriben así su potencial una sola vez.
 - **Los puntos se suman**: `(A+B)/2`, `A + 0.5*(B-A)`, y `length(B-A)` da la distancia.
 - **`legend(fill="white")`**: un fondo para que la malla no cruce la leyenda.
 - **`min(a, b, …)` y `max(a, b, …)`.**

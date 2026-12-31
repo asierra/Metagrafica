@@ -766,6 +766,10 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">xe2</span> = <span class="n">0.0385</span>
 <span class="a">D2</span>  = we2/(<span class="n">4</span>*xe2)
 
+<span class="c">% Potencial de Morse y energía del nivel v</span>
+<span class="t">Morse</span>(r, D, a, re) = D*(<span class="n">1</span>-<span class="f">exp</span>(-a*(r-re)))*(<span class="n">1</span>-<span class="f">exp</span>(-a*(r-re)))
+<span class="t">Ev</span>(v, we, xe) = we*(v+<span class="n">0.5</span>) - we*xe*(v+<span class="n">0.5</span>)*(v+<span class="n">0.5</span>)
+
 <span class="a">ytop</span> = <span class="n">8.9</span>
 <span class="a">nseg</span> = <span class="n">90</span>                                  <span class="c">% segmentos por curva</span>
 <span class="a">rfin</span> = <span class="n">3.10</span>                                <span class="c">% donde terminan las dos curvas</span>
@@ -802,15 +806,13 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> nseg-<span class="n">1</span> {
         <span class="a">p</span> = rini + i*((rfin-rini)/nseg)
         <span class="a">q</span> = rini + (i+<span class="n">1</span>)*((rfin-rini)/nseg)
-        <span class="p">polyline</span> { p  (D1*(<span class="n">1</span>-<span class="f">exp</span>(-a1*(p-re1)))*(<span class="n">1</span>-<span class="f">exp</span>(-a1*(p-re1))))
-            q  (D1*(<span class="n">1</span>-<span class="f">exp</span>(-a1*(q-re1)))*(<span class="n">1</span>-<span class="f">exp</span>(-a1*(q-re1)))) }
+        <span class="p">polyline</span> { p <span class="t">Morse</span>(p, D1, a1, re1)  q <span class="t">Morse</span>(q, D1, a1, re1) }
     }
     <span class="a">rini</span> = re2 - <span class="f">ln</span>(<span class="n">1</span> + <span class="f">sqrt</span>((ytop-Te-<span class="n">0.1</span>)/D2))/a2
     <span class="k">for</span> <span class="a">i</span> = <span class="n">0</span> <span class="k">to</span> nseg-<span class="n">1</span> {
         <span class="a">p</span> = rini + i*((rfin-rini)/nseg)
         <span class="a">q</span> = rini + (i+<span class="n">1</span>)*((rfin-rini)/nseg)
-        <span class="p">polyline</span> { p  (Te + D2*(<span class="n">1</span>-<span class="f">exp</span>(-a2*(p-re2)))*(<span class="n">1</span>-<span class="f">exp</span>(-a2*(p-re2))))
-            q  (Te + D2*(<span class="n">1</span>-<span class="f">exp</span>(-a2*(q-re2)))*(<span class="n">1</span>-<span class="f">exp</span>(-a2*(q-re2)))) }
+        <span class="p">polyline</span> { p Te+<span class="t">Morse</span>(p, D2, a2, re2)  q Te+<span class="t">Morse</span>(q, D2, a2, re2) }
     }
 
     <span class="c">% ---- niveles no resueltos, hacia la disociación -----------------------</span>
@@ -835,7 +837,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="a">vmax1</span> = <span class="n">1</span>/(<span class="n">2</span>*xe1) - <span class="n">0.5</span>      <span class="a">smax1</span> = <span class="n">1</span> - <span class="f">exp</span>(-a1*(rfin-re1))
     <span class="k">for</span> <span class="a">v</span> = <span class="n">7</span> <span class="k">to</span> <span class="n">12</span> {
         <span class="k">if</span> v &lt; vmax1 {
-            <span class="a">E</span> = we1*(v+<span class="n">0.5</span>) - we1*xe1*(v+<span class="n">0.5</span>)*(v+<span class="n">0.5</span>)
+            <span class="a">E</span> = <span class="t">Ev</span>(v, we1, xe1)
             <span class="a">s</span> = <span class="f">sqrt</span>(E/D1)
             <span class="a">rext</span> = rfin
             <span class="k">if</span> s &lt; smax1 { <span class="a">rext</span> = re1 - <span class="f">ln</span>(<span class="n">1</span>-s)/a1 }
@@ -845,7 +847,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="a">vmax2</span> = <span class="n">1</span>/(<span class="n">2</span>*xe2) - <span class="n">0.5</span>      <span class="a">smax2</span> = <span class="n">1</span> - <span class="f">exp</span>(-a2*(rfin-re2))
     <span class="k">for</span> <span class="a">v</span> = <span class="n">7</span> <span class="k">to</span> <span class="n">8</span> {
         <span class="k">if</span> v &lt; vmax2 {
-            <span class="a">E</span> = we2*(v+<span class="n">0.5</span>) - we2*xe2*(v+<span class="n">0.5</span>)*(v+<span class="n">0.5</span>)
+            <span class="a">E</span> = <span class="t">Ev</span>(v, we2, xe2)
             <span class="a">s</span> = <span class="f">sqrt</span>(E/D2)
             <span class="a">rext</span> = rfin
             <span class="k">if</span> s &lt; smax2 { <span class="a">rext</span> = re2 - <span class="f">ln</span>(<span class="n">1</span>-s)/a2 }
@@ -879,8 +881,8 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
         <span class="a">vmaxp</span> = <span class="n">1</span>/(<span class="n">2</span>*xe) - <span class="n">0.5</span>
         <span class="k">for</span> <span class="a">v</span> = <span class="n">0</span> <span class="k">to</span> <span class="n">6</span> {
             <span class="k">if</span> v &lt; vmaxp {
-                <span class="a">E</span>  = we*(v+<span class="n">0.5</span>) - we*xe*(v+<span class="n">0.5</span>)*(v+<span class="n">0.5</span>)
-                <span class="a">Es</span> = we*(v+<span class="n">1.5</span>) - we*xe*(v+<span class="n">1.5</span>)*(v+<span class="n">1.5</span>)
+                <span class="a">E</span>  = <span class="t">Ev</span>(v, we, xe)
+                <span class="a">Es</span> = <span class="t">Ev</span>(v+<span class="n">1</span>, we, xe)
                 <span class="a">s</span>  = <span class="f">sqrt</span>(E/D)
                 <span class="a">rm</span> = re - <span class="f">ln</span>(<span class="n">1</span>+s)/a
                 <span class="a">rp</span> = re - <span class="f">ln</span>(<span class="n">1</span>-s)/a
@@ -912,7 +914,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
                 <span class="a">w</span> = <span class="p">sine</span>(<span class="a">half_cycles</span>=<span class="n">1</span>, <span class="a">phase</span>=<span class="n">0</span>, <span class="a">amplitude</span>=<span class="n">0</span>) { <span class="n">0</span> <span class="n">0</span>  tL <span class="n">0</span> }
                 <span class="k">for</span> <span class="a">k</span> = <span class="n">1</span> <span class="k">to</span> v+<span class="n">1</span> {                     <span class="c">% un pico por lóbulo, en el JOIN</span>
                     <span class="a">rr</span>  = rm + (rp-rm)*k/(v+<span class="n">2</span>)          <span class="c">% posición del pico en r</span>
-                    <span class="a">Vr</span>  = D*(<span class="n">1</span>-<span class="f">exp</span>(-a*(rr-re)))*(<span class="n">1</span>-<span class="f">exp</span>(-a*(rr-re)))
+                    <span class="a">Vr</span>  = <span class="t">Morse</span>(rr, D, a, re)
                     <span class="a">mag</span> = <span class="f">exp</span>(-<span class="n">0.25</span>*<span class="f">ln</span>(E-Vr))          <span class="c">% (E−V)^(−¼), envolvente WKB</span>
                     <span class="a">ek</span>  = mag                          <span class="c">% signo alterno: par hacia abajo</span>
                     <span class="k">if</span> <span class="f">mod</span>(k,<span class="n">2</span>) == <span class="n">0</span> { <span class="a">ek</span> = -mag }
@@ -1057,6 +1059,11 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% Lado derecho: el ancho sale de V(x2)=Ec</span>
 <span class="a">wr</span> = (x2-xm) / ((<span class="n">0</span>-<span class="f">ln</span>((Vr-Ec)/(Vr-Vm)))^(<span class="n">1</span>/qr))
 
+<span class="c">% El potencial, distinto a cada lado del mínimo</span>
+<span class="t">Vizq</span>(x) = Vl - (Vl-Vm)*<span class="f">exp</span>(-((<span class="f">abs</span>(x-xm)/wl)^pl))
+<span class="t">Vder</span>(x) = Vr - (Vr-Vm)*<span class="f">exp</span>(-((<span class="f">abs</span>(x-xm)/wr)^qr))
+<span class="t">V</span>(x) = (x &lt; xm)*<span class="t">Vizq</span>(x) + (x &gt;= xm)*<span class="t">Vder</span>(x)
+
 <span class="c">% ── encuadre ─────────────────────────────────────────────────────────────────</span>
 <span class="c">% La ventana tiene aspecto 3.9:9.5 y el lienzo es cuadrado. V3 es isométrico</span>
 <span class="c">%, así que sin corregir letterboxearía a un buzón angosto. Se ensancha la</span>
@@ -1079,9 +1086,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="a">Sq</span> = <span class="n">0</span>
 <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> NQ {
     <span class="a">xq</span> = x1 + (i-<span class="n">0.5</span>)*hq
-    <span class="a">Vq</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xq-xm)/wr)^qr))
-    <span class="k">if</span> xq &lt; xm { <span class="a">Vq</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xq)/wl)^pl)) }
-    <span class="a">dq</span> = Ec - Vq
+    <span class="a">dq</span> = Ec - <span class="t">V</span>(xq)
     <span class="k">if</span> dq &gt; <span class="n">0</span> { <span class="a">Sq</span> = Sq + <span class="f">sqrt</span>(dq)*hq }
 }
 <span class="a">C</span> = (nodos+<span class="n">0.5</span>)*<span class="n">pi</span>/Sq
@@ -1092,13 +1097,10 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
 <span class="c">% lleva `for`.</span>
 <span class="a">NV</span> = <span class="n">300</span>
 <span class="a">hv</span> = (xmax-xmin)/NV
-<span class="a">Vini</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xmin)/wl)^pl))
-<span class="a">curvaV</span> = { xmin Vini }
+<span class="a">curvaV</span> = { xmin <span class="t">V</span>(xmin) }
 <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> NV {
     <span class="a">xv</span> = xmin + i*hv
-    <span class="a">Vv</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xv-xm)/wr)^qr))
-    <span class="k">if</span> xv &lt; xm { <span class="a">Vv</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xv)/wl)^pl)) }
-    curvaV += { xv Vv }
+    curvaV += { xv <span class="t">V</span>(xv) }
 }
 
 <span class="c">% ── mobiliario: niveles, asíntotas y verticales de los retornos ──────────────</span>
@@ -1156,15 +1158,11 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
     <span class="k">for</span> <span class="a">i</span> = <span class="n">1</span> <span class="k">to</span> N {
         <span class="a">x</span> = xa + i*h
         <span class="a">xc</span> = x - h/<span class="n">2</span>
-        <span class="a">Vc</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xc-xm)/wr)^qr))
-        <span class="k">if</span> xc &lt; xm { <span class="a">Vc</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xc)/wl)^pl)) }
-        <span class="a">dd</span> = E - Vc
+        <span class="a">dd</span> = E - <span class="t">V</span>(xc)
         <span class="k">if</span> dd &gt; <span class="n">0</span> { <span class="a">fase</span> = fase + C*<span class="f">sqrt</span>(dd)*h }
         <span class="c">% Los extremos de ψ ~ cos(φ−π/4)/√k caen cada π de fase</span>
         <span class="k">if</span> fase &gt; <span class="n">pi</span>/<span class="n">4</span> + kk*<span class="n">pi</span> {
-            <span class="a">Vx</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(x-xm)/wr)^qr))
-            <span class="k">if</span> x &lt; xm { <span class="a">Vx</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-x)/wl)^pl)) }
-            <span class="a">mag</span> = S*((E-Vx)^(<span class="n">0</span>-<span class="n">0.25</span>))
+            <span class="a">mag</span> = S*((E-<span class="t">V</span>(x))^(<span class="n">0</span>-<span class="n">0.25</span>))
             <span class="a">ecur</span> = mag
             <span class="k">if</span> <span class="f">mod</span>(kk,<span class="n">2</span>) == <span class="n">1</span> { <span class="a">ecur</span> = <span class="n">0</span> - mag }
             <span class="k">if</span> kk &gt; <span class="n">0</span> {
@@ -1194,11 +1192,7 @@ bin/mg examples/orbita_polar.mg figura.svg</pre>
         <span class="k">if</span> hay == <span class="n">1</span> {
             <span class="a">xp</span> = xr + ee
             <span class="a">xn</span> = xr - ee
-            <span class="a">Vp</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xp-xm)/wr)^qr))
-            <span class="k">if</span> xp &lt; xm { <span class="a">Vp</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xp)/wl)^pl)) }
-            <span class="a">Vn</span> = Vr - (Vr-Vm)*<span class="f">exp</span>(<span class="n">0</span> - ((<span class="f">abs</span>(xn-xm)/wr)^qr))
-            <span class="k">if</span> xn &lt; xm { <span class="a">Vn</span> = Vl - (Vl-Vm)*<span class="f">exp</span>(<span class="n">0</span> - (((xm-xn)/wl)^pl)) }
-            <span class="a">pend</span> = <span class="f">abs</span>((Vp-Vn)/(<span class="n">2</span>*ee))
+            <span class="a">pend</span> = <span class="f">abs</span>((<span class="t">V</span>(xp)-<span class="t">V</span>(xn))/(<span class="n">2</span>*ee))
             <span class="a">dd</span> = KAIRY*(pend^(<span class="n">0</span>-<span class="n">1</span>/<span class="n">3</span>))
             <span class="c">% 7 muestras de yb + yg·exp(−|x−xg|/dd), del extremo hacia afuera</span>
             <span class="a">L</span> = <span class="n">3.2</span>*dd

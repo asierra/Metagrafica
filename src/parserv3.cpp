@@ -379,10 +379,25 @@ static ExprPtr parseAtom(Lexer &lx) {
         }
         auto *call = new CallExpr(name);
         if (lx.peek().type != T_RPAREN) {
-          call->args.push_back(parseExpression(lx));
-          while (lx.accept(T_COMMA)) call->args.push_back(parseExpression(lx));
+          do {
+            if (lx.peek().type == T_AMP && !esFuncionDelLenguaje(name)) {
+              std::fprintf(stderr, "Error de sintaxis en %s: una función recibe números y puntos, no "
+                           "trayectos; para dibujar con un trayecto, una struct: struct S(&p) { … }\n",
+                           lugar(lx.peek().line, lx.peek().col).c_str());
+              std::exit(1);
+            }
+            call->args.push_back(parseExpression(lx));
+          } while (lx.accept(T_COMMA));
         }
+        const Tok cierre = lx.peek();
         if (!lx.accept(T_RPAREN)) parseError(lx, "')'");
+        const Tok &sig = lx.peek();
+        if (sig.type == T_LBRACKET && sig.line == cierre.line && sig.col == cierre.col + 1) {
+          std::fprintf(stderr, "Error de sintaxis en %s: el resultado de una llamada no se indexa; "
+                       "guárdalo antes: A = %s(…) y luego A[0]\n",
+                       lugar(sig.line, sig.col).c_str(), name.c_str());
+          std::exit(1);
+        }
         return ExprPtr(call);
       }
       if (lx.accept(T_LBRACKET)) {            // indexado lista[i]
@@ -1480,9 +1495,58 @@ static bool logPlotBlocksStruct(const char *what) {
   return true;
 }
 
+// Una función y una struct no comparten nombre: `f(2)` sería una cosa como sentencia y otra
+// dentro de una cuenta.
+static void nombreRepetido(const std::string &n) {
+  evalError(("`" + n + "` no puede ser a la vez una struct y una función; usa otro nombre para ").c_str(),
+            "una de las dos");
+}
+
+std::map<std::string, const FuncDef *> g_funcs;
+static int g_funcDepth = 0;
+
+// El cuerpo ve sus parámetros y las variables del DOCUMENTO, no las de quien llama: con el
+// ámbito del llamador, el resultado dependería de cómo se llamen allá las variables.
+Value llamaFuncion(const FuncDef &f, std::vector<Value> &args, Scope &sc) {
+  if (args.size() != f.params.size())
+    return evalError(("la función `" + f.name + "` lleva " + std::to_string(f.params.size()) +
+                      (f.params.size() == 1 ? " argumento" : " argumentos") + " y recibió ").c_str(),
+                     std::to_string(args.size()));
+  if (g_funcDepth >= g_maxDepth)
+    return evalError(("la función `" + f.name + "` se llama a sí misma sin parar: max_depth = ").c_str(),
+                     std::to_string(g_maxDepth));
+  Scope local(sc.root());
+  for (size_t i = 0; i < args.size(); i++) local.vars[f.params[i]] = std::move(args[i]);
+  const SrcPos llamada = g_evalPos;
+  ++g_funcDepth;
+  g_callStack.push_back(CallFrame{"en la función " + f.name + ", llamada desde", llamada});
+  g_evalPos = f.pos;
+  Value v = f.cuerpo->eval(local);
+  g_evalPos = llamada;
+  g_callStack.pop_back();
+  --g_funcDepth;
+  return v;
+}
+
+struct FuncDefStmt : Stmt {
+  std::unique_ptr<FuncDef> def;
+  void exec(Scope &, MetaGrafica &, GraphicsItemList &) override {
+    if (g_structs.count(def->name)) nombreRepetido(def->name);
+    auto it = g_funcs.find(def->name);
+    if (it != g_funcs.end()) {
+      // El mismo archivo incluido dos veces trae la misma definición, y no es un choque.
+      const SrcPos &o = it->second->pos;
+      if (std::string(o.file) != def->pos.file || o.line != def->pos.line || o.col != def->pos.col)
+        evalError(("la función `" + def->name + "` ya está definida en ").c_str(), lugar(o));
+    }
+    g_funcs[def->name] = def.get();          // la posee el AST, que vive hasta el final
+  }
+};
+
 struct StructDefStmt : Stmt {
   std::unique_ptr<StructDef> def;
   void exec(Scope &, MetaGrafica &, GraphicsItemList &) override {
+    if (g_funcs.count(def->name)) nombreRepetido(def->name);
     anotaDefinida(pos, claveDe(*def), "la struct `" + def->name + "`");
     g_structs[def->name] = std::move(def);   // registra; el registro pasa a poseerla
   }
@@ -1911,6 +1975,11 @@ struct InvokeStmt : Stmt {
   void exec(Scope &caller, MetaGrafica &mg, GraphicsItemList &out) override {
     if (logPlotBlocksStruct("invoke")) return;
     auto it = g_structs.find(name);
+    if (it == g_structs.end() && g_funcs.count(name)) {
+      evalError(("`" + name + "` es una función: da un valor y no dibuja; úsala dentro de una cuenta "
+                 "o de unas coordenadas, ").c_str(), "y = " + name + "(…)");
+      return;
+    }
     if (it == g_structs.end()) { evalError("struct no definida: ", name); return; }
     usaStruct(*it->second);
     StructDef *def = it->second.get();
@@ -4568,6 +4637,38 @@ static bool shadowsStruct(const std::string &n) {
   return false;
 }
 
+// Las funciones que ya trae el lenguaje: `sin(x) = …` cambiaría figuras a escondidas.
+// Tiene que seguir a CallExpr::eval y a parseAtom.
+bool esFuncionDelLenguaje(const std::string &n) {
+  static const std::set<std::string> f = {
+    "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "deg", "rad", "sqrt", "abs", "min", "max",
+    "exp", "ln", "mod", "xyz", "rotate", "scale", "translate", "shear", "length", "len", "str", "gray",
+    "path_width", "path_x_min_at_y", "path_x_max_at_y", "point_at", "angle_at",
+    "transpose", "flip_x", "flip_y", "reverse", "concat", "sample",
+  };
+  return f.count(n) > 0;
+}
+
+// `f(x, y) = …`: un nombre, una lista de nombres entre paréntesis y `=`. Una invocación de
+// struct nunca lleva `=` tras el paréntesis, así que mirar adelante basta. Se reconoce
+// también con el paréntesis separado o vacío, para decir qué sobra o qué falta.
+static bool esDefFuncion(const Lexer &lx) {
+  if (lx.peek().type != T_IDENTIFIER || lx.peek(1).type != T_LPAREN) return false;
+  int k = 2;
+  if (lx.peek(k).type != T_RPAREN)
+    for (;; k++) {
+      if (lx.peek(k).type == T_AMP) k++;
+      if (lx.peek(k++).type != T_IDENTIFIER) return false;
+      if (lx.peek(k).type != T_COMMA) break;
+    }
+  return lx.peek(k).type == T_RPAREN && lx.peek(k+1).type == T_ASSIGN;
+}
+
+[[noreturn]] static void errorFuncion(const Tok &t, const std::string &m) {
+  std::fprintf(stderr, "Error de sintaxis en %s: %s\n", lugar(t.line, t.col).c_str(), m.c_str());
+  std::exit(1);
+}
+
 static StmtPtr parseBlock(Lexer &, const char *bodyOf = nullptr);   // adelantadas (mutuamente recursivas)
 static StmtPtr parseStructDef(Lexer &);
 static StmtPtr parseFor(Lexer &);
@@ -4747,6 +4848,8 @@ static StmtPtr parseStatementBody(Lexer &lx) {
     std::exit(1);
   }
   if (t.type != T_IDENTIFIER) parseError(lx, "un comando, asignación, struct o '{'");
+  if (esDefFuncion(lx))
+    errorFuncion(t, "la función `" + t.str + "` se define fuera de structs, lazos y bloques, antes de usarla");
   std::string name = t.str;
   const int nameLine = t.line, nameCol = t.col;   // para señalar AL NOMBRE, no a lo que le sigue
 
@@ -5770,6 +5873,41 @@ static StmtPtr parseInvoke(Lexer &lx, const std::string &name) {
   return st;
 }
 
+static StmtPtr parseFuncDef(Lexer &lx) {
+  auto def = std::make_unique<FuncDef>();
+  const Tok nombre = lx.next();
+  def->name = nombre.str;
+  def->pos = SrcPos{yyarchivo, nombre.line, nombre.col};
+  rejectConstantName(nombre.line, nombre.col, def->name, "función");
+  if (esFuncionDelLenguaje(def->name) || shadowsStruct(def->name) || isSetting(def->name))
+    errorFuncion(nombre, "`" + def->name + "` ya es de MetaGráfica; usa otro nombre para la función");
+  if (!lx.peek().glued)
+    errorFuncion(lx.peek(), "el paréntesis de una función va pegado a su nombre: " + def->name + "(…) = …");
+  lx.next();
+  if (lx.peek().type == T_RPAREN)
+    errorFuncion(lx.peek(), "una función lleva al menos un parámetro; para un valor fijo basta una "
+                 "variable: " + def->name + " = …");
+  do {
+    if (lx.peek().type == T_AMP)
+      errorFuncion(lx.peek(), "una función recibe números y puntos, no trayectos; para dibujar con un "
+                   "trayecto, una struct: struct S(&p) { … }");
+    const Tok p = lx.next();
+    rejectConstantName(p.line, p.col, p.str, "parámetro");
+    for (const std::string &q : def->params)
+      if (q == p.str) errorFuncion(p, "el parámetro `" + q + "` está repetido");
+    def->params.push_back(p.str);
+  } while (lx.accept(T_COMMA));
+  lx.next(); lx.next();                          // ')' y '='
+  if (lx.peek().type == T_LBRACE || startsPathExpr(lx))
+    errorFuncion(lx.peek(), "una función da un número o un punto, no un trayecto; una curva se arma con "
+                 "`for` y `+=`, usando la función en cada punto");
+  def->cuerpo = parseExpression(lx);
+  auto st = std::make_unique<FuncDefStmt>();
+  st->pos = def->pos;
+  st->def = std::move(def);
+  return st;
+}
+
 // Parsea un flujo ya tokenizado en una lista de sentencias (sin ejecutar).
 static std::vector<StmtPtr> parseProgram(Lexer &lx) {
   std::vector<StmtPtr> prog;
@@ -5791,7 +5929,7 @@ static std::vector<StmtPtr> parseProgram(Lexer &lx) {
            (*yyarchivo ? std::string(" de ") + yyarchivo : std::string()));
       break;
     }
-    prog.push_back(parseStatement(lx));
+    prog.push_back(esDefFuncion(lx) ? parseFuncDef(lx) : parseStatement(lx));
   }
   return prog;
 }

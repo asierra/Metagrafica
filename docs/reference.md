@@ -720,6 +720,40 @@ A list of two numbers, `[a, b]`, works as a coordinate but takes no part in this
 Inside a `plot` the arithmetic is done on the data: with a log axis, `(A+B)/2` does not fall halfway along the
 segment you see, and `point_at({ A B }, 0.5)` does.
 
+**Your own functions.** A formula that repeats is written once, as in a notebook:
+
+```octave
+a = 2
+V(x) = a*x^2 - 1                       % takes a number, gives a number
+mid(A, B) = (A+B)/2                    % points
+P(t) = (3*cos(t), 2*sin(t))            % a number in, a point out
+
+curve = { }
+for i = 0 to 40 {
+    x = -1 + i/20
+    curve += { x V(x) }
+}
+polyline(&curve)
+dot(2) { P(0)  mid(P(0), P(1)) }
+```
+
+It is **a single expression**. Define it before using it, and outside structs, loops and blocks. It sees its
+parameters and the variables of the document, with the value they have **when it is called**: if `a` changes later,
+so does `V(x)`. It does not see the parameters of the `struct` it is used in; pass them. It neither takes nor gives
+paths: a curve is built with `for` and `+=`, and something drawn repeatedly is a `struct`.
+
+A piecewise formula is written with comparisons, which are worth 1 or 0:
+
+```octave
+xm = 1
+left(x) = (x-xm)^2
+right(x) = 1 - exp(xm-x)
+W(x) = (x < xm)*left(x) + (x >= xm)*right(x)
+```
+
+> ⚠️ Both branches are **always computed**, so neither may leave its domain: with a `sqrt` or an `ln` that is valid on
+> one side only, use `if` and two assignments. And the result of a call cannot be indexed: `A = P(1)`, then `A[0]`.
+
 **Types are not converted for you.** A string or a list where a number goes is an error:
 `circle("3")`, `xs + [3]`, `closed="true"` (no quotes: `closed=true`). `==` and `!=` also compare
 strings, `if shade == "red" { … }`, but not a string with a number; ordering (`<`, `>`) is for numbers
@@ -1676,7 +1710,7 @@ below the `exit` goes in a `%` comment.
 **Charts** · `plot` `xaxis` `yaxis` `axis` `rule` `legend`/`entry` `table`/`row` `grid` `numbers` `ticks`
 
 **Functions** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `min` `max` `exp` `ln` `mod`
-`deg` `rad` `len` `length` `str` `gray` `xyz` · constants `pi`
+`deg` `rad` `len` `length` `str` `gray` `xyz` · your own, `f(x) = …` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ 2be23c36d0b2a03ec4660a1e6e6795a5bfdebe3f -->
+<!-- translated-from: referencia.md @ 65d19c4b3785b46a7de72ac2d236b554a9dd3767 -->

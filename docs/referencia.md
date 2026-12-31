@@ -722,6 +722,40 @@ porque no dice qué producto quieres (el escalar es `A[0]*B[0] + A[1]*B[1]`), ni
 cuenta se hace con los datos: con un eje log, `(A+B)/2` no cae a la mitad del segmento que se ve, y
 `point_at({ A B }, 0.5)` sí.
 
+**Funciones propias.** Una fórmula que se repite se escribe una vez, como en el cuaderno:
+
+```octave
+a = 2
+V(x) = a*x^2 - 1                       % recibe un número y da un número
+medio(A, B) = (A+B)/2                  % puntos
+P(t) = (3*cos(t), 2*sin(t))            % un número entra, un punto sale
+
+curva = { }
+for i = 0 to 40 {
+    x = -1 + i/20
+    curva += { x V(x) }
+}
+polyline(&curva)
+dot(2) { P(0)  medio(P(0), P(1)) }
+```
+
+Es **una sola expresión**. Se define antes de usarla y fuera de structs, lazos y bloques. Ve sus parámetros y las
+variables del documento, con el valor que tengan **al llamarla**: si después cambia `a`, cambia `V(x)`. No ve los
+parámetros de la `struct` donde se usa; hay que pasárselos. No recibe ni da trayectos: una curva se arma con `for`
+y `+=`, y lo que se dibuja repetido es una `struct`.
+
+Una fórmula a trozos se escribe con las comparaciones, que valen 1 o 0:
+
+```octave
+xm = 1
+izq(x) = (x-xm)^2
+der(x) = 1 - exp(xm-x)
+W(x) = (x < xm)*izq(x) + (x >= xm)*der(x)
+```
+
+> ⚠️ Las dos ramas **se calculan siempre**, así que ninguna puede salirse de su dominio: con un `sqrt` o un `ln` que
+> solo vale de un lado, usa `if` y dos asignaciones. Y el resultado de una llamada no se indexa: `A = P(1)` y luego `A[0]`.
+
 **Los tipos no se convierten solos.** Un texto o una lista donde va un número es error:
 `circle("3")`, `xs + [3]`, `closed="true"` (sin comillas: `closed=true`). `==` y `!=` comparan
 también textos, `if tono == "red" { … }`, pero no un texto con un número; el orden (`<`, `>`) es
@@ -1713,5 +1747,5 @@ foreshorten=)` · `plane3d(at=, u=, v=)` · función `xyz(x, y, z)`
 `numbers` `ticks`
 
 **Funciones** · `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `sqrt` `abs` `min` `max` `exp` `ln` `mod`
-`deg` `rad` `len` `length` `str` `gray` `xyz`
+`deg` `rad` `len` `length` `str` `gray` `xyz` · propias, `f(x) = …`
 · constantes `pi` `true` `false`

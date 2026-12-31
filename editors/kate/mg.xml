@@ -175,6 +175,10 @@
         <RegExpr attribute="Struct" context="#stay"
                  String="(?&lt;=\bstruct\s)\s*[a-zA-Z_][a-zA-Z_0-9]*"/>
 
+        <!-- Función propia en su definición: V(x) = … -->
+        <RegExpr attribute="Funcion" context="#stay"
+                 String="\b[a-zA-Z_][a-zA-Z_0-9]*(?=\([a-zA-Z_0-9, ]+\)\s*=[^=])"/>
+
         <!-- Números: enteros, decimales sin cero inicial y notación científica.
              Sin signo: el '-' unario es del parser (§1). -->
         <RegExpr attribute="Numero" context="#stay"

@@ -112,11 +112,6 @@ que cambiaría curvas ya dibujadas.
 - [ ] `dash=[10, 2]` (§4.10).
 - [ ] Gradiente radial (`plan_gradientes.md`): libharu no lo implementa.
 
-**Lenguaje**
-
-- [ ] **Funciones del usuario** (`f(x) = x^2 - 2*x`): **sin decidir**. Se revisaron los ejemplos el
-  2026-12-31: las piden `turning_points` y `franck_condon`. Reglas y choques en `plan_funciones.md`.
-
 **Herramientas**
 
 - [ ] Editor web (`plan_interactivo.md`): después de congelar.

@@ -1,7 +1,7 @@
 # plan_funciones.md — Funciones de una línea
 
-Estado: **PROPUESTA, sin decidir** (2026-12-31). Lo que se afirma del
-compilador de hoy se comprobó ejecutándolo o leyendo el código; la sintaxis nueva no tiene prototipo.
+Estado: **HECHO** (2026-12-31). Decidido con Alejandro: reciben y
+devuelven números y puntos; trayectos no.
 
 ## Qué lo pide
 
@@ -52,10 +52,16 @@ nunca lleva `=` después del `)`, así que basta mirar adelante. Hay que hacerlo
    `path`, que se evalúa donde se escribe, y hay que decirlo en la referencia.
 3. **Se define antes de usarse, fuera de structs, lazos y bloques.** Repetir la definición es error.
 4. **Los argumentos se cuentan**: uno de más o de menos es error, como en las structs.
-5. **Puede devolver un punto**: `P(t) = (r*cos(t), r*sin(t))` y luego `{ P(0) P(1) }`. Una llamada ya se
-   trata como posible punto al contar coordenadas.
-6. **No recibe ni devuelve trayectos.** Para eso están `struct` y el álgebra de `path`.
+5. **Recibe y devuelve puntos**: `medio(A, B) = (A+B)/2`, `P(t) = (r*cos(t), r*sin(t))` y luego `{ P(0) P(1) }`.
+   Un punto ya es un valor; excluirlo sería una excepción que habría que explicar.
+6. **No recibe ni devuelve trayectos.** Transformar uno (`espejo(&p) = …`) ahorra poco y ninguna figura lo repite;
+   construirlo pide `for`, variables propias y `return`, que es otra clase de función. Un trayecto se pasa con `&`,
+   así que se podría admitir después sin romper archivos. El caso que lo pediría es el mosaico del *hat*.
 7. **Una función puede llamar a otra**; la recursión se corta con el límite de `max_depth`.
+8. **El resultado no se indexa**: `P(1)[0]` es error, y dice que se guarde antes. Es la regla de las listas literales.
+
+El reparto: un número o un punto se calcula con una función; una curva se arma con `for` y `+=`; lo que se dibuja
+repetido es una `struct`.
 
 ## Lo que queda abierto
 
@@ -71,7 +77,30 @@ nunca lleva `=` después del `)`, así que basta mirar adelante. Hay que hacerlo
 
 1. Si gente nueva escribe `f(x) = x^2` por su cuenta (el taller lo diría, pero no hay que esperarlo).
    Hoy da error de sintaxis.
-2. Después, un prototipo: `turning_points` y `franck_condon` reescritas tienen que dar la **misma salida, byte a
-   byte**, o la diferencia se tiene que explicar.
+2. ✅ Prototipo (2026-12-31): `turning_points` y `franck_condon` reescritas tienen que dar la **misma salida, byte a
+   byte**, o la diferencia se tiene que explicar. Ver abajo.
 
 Es una adición: no cambia ningún `.mg` que hoy compile, así que no estorba para congelar la gramática.
+
+## Resultado del prototipo (2026-12-31)
+
+| figura | líneas | caracteres | salida |
+|---|---|---|---|
+| `franck_condon` | 125 → 125 | 2828 → 2706 | idéntica en los tres formatos |
+| `turning_points` | 148 → 138 | 2901 → 2477 | SVG idéntico; EPS y PDF pierden parejas vacías de guardar y restaurar estado |
+
+La diferencia de `turning_points` son los `if` que elegían la rama y ya no están: cada uno dejaba su pareja. Sin
+ellas, EPS y PDF son iguales. Las dos están ya así en `examples/`.
+
+**En las figuras de TUGboat no ayuda** (líneas y caracteres sin espacios ni comentarios):
+
+| figura | hoy | con funciones |
+|---|---|---|
+| triángulo, con `medio(P, Q)` | 13, 213 | 14, 240 |
+| `doob_parabolas` | 13, 253 | 15, 271 |
+| `doob_exponencial` | 17, 331 | 18, 337 |
+
+Una función gana cuando la fórmula es larga o se repite mucho. Lo que mejoró el triángulo fue sumar puntos, `(A+B)/2`.
+
+**Una función nueva del lenguaje rompe el archivo que ya use ese nombre**, y con aviso: la definición es error. Al
+añadir una hay que ponerla en `esFuncionDelLenguaje`.
