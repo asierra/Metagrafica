@@ -39,6 +39,17 @@ compound(fill="orange", mode="intersect") {
 }
 ```
 
+### 4. Cruces y pedazos (propuesto el 2026-12-31, en espera)
+
+```octave
+c = crossings(&curva, &recta)                 % puntos de cruce, en el orden de la primera
+polyline(subpath(&curva, to=c[0]))            % la curva hasta el cruce
+```
+
+Solo lo pide `hoppner5` (TUGboat), y tiene solución: girar hasta que la recta quede horizontal y usar `path_x_min_at_y`. El área entre
+dos curvas sale con `clip`, y los puntos de retorno con `path_x_min_at_y`/`path_x_max_at_y`. **Espera a una segunda figura.**
+Lo delicado: curvas tangentes, tramos que coinciden y curvas que pasan dos veces por el mismo punto.
+
 ---
 
 ## Dónde vivirá el código y arquitectura

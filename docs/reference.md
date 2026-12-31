@@ -347,6 +347,21 @@ plot(x=(0,10), y=(0,5), box=(1,1, 9,6), frame=true) {
 }
 ```
 
+**The area between two curves** comes out without computing where they cross: fill what lies below one and clip with what
+lies above the other. Each is closed with two points outside the drawing:
+
+```octave
+f = { }   g = { }
+for i = 0 to 100 {
+    x = i/10
+    f += { x sin(x) }
+    g += { x 0.5*cos(2*x) }
+}
+clip({ &g  10 9  0 9 }) { polygon(fill="lightyellow") { &f  10 -9  0 -9 } }
+```
+
+It paints only where `f` is above `g`. For the rest, another `clip` with the two swapped and another colour.
+
 `clip` only affects the drawing: it does not return a path with the part that remains. Full figure in
 [`examples/lupa.mg`](../examples/lupa.mg).
 
@@ -1067,6 +1082,20 @@ does not create another path. `+=` is only for paths; a number is added to with 
 `path_x_max_at_y(&p, y [, expand])`. They operate on the control polygon, so they are exact on monotone
 paths and approximate on a genuinely curved bezier.
 
+They find the **turning points**, where a potential equals the energy, without solving the equation:
+
+```octave
+V = { }
+for i = 0 to 60 { x = -3+i/10   V += { x x^2/2 } }
+E = 2
+x1 = path_x_min_at_y(&V, E)                  % the leftmost crossing: -2
+x2 = path_x_max_at_y(&V, E)                  % the rightmost one: 2
+polyline(&V)
+polyline(dash="dashed") { x1 E  x2 E }
+```
+
+If the curve does not reach that height, they give an error.
+
 **Sampling** — read geometry from a path at a parameter `t ∈ [0,1]`, traversed by **arc length** (so
 `t = 0.5` is the *geometric* middle, not half the segments):
 
@@ -1635,4 +1664,4 @@ below the `exit` goes in a `%` comment.
 `deg` `rad` `len` `length` `str` `gray` `xyz` · constants `pi`
 `true` `false`
 
-<!-- translated-from: referencia.md @ cc58cf530d29547d01386b92351c44713ab4c708 -->
+<!-- translated-from: referencia.md @ 6b5d27cfbe8ae9623026b9b5c7eaa91fc24c8bd1 -->

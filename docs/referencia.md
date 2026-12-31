@@ -346,6 +346,21 @@ plot(x=(0,10), y=(0,5), box=(1,1, 9,6), frame=true) {
 }
 ```
 
+**El área entre dos curvas** sale sin calcular dónde se cruzan: rellena lo que está debajo de una y recorta con lo que está
+encima de la otra. Cada una se cierra con dos puntos fuera del dibujo:
+
+```octave
+f = { }   g = { }
+for i = 0 to 100 {
+    x = i/10
+    f += { x sin(x) }
+    g += { x 0.5*cos(2*x) }
+}
+clip({ &g  10 9  0 9 }) { polygon(fill="lightyellow") { &f  10 -9  0 -9 } }
+```
+
+Pinta solo donde `f` va por encima de `g`. Para el resto, otro `clip` con las dos cambiadas y otro color.
+
 `clip` solo afecta al dibujo: no devuelve un trayecto con la parte que queda. Figura completa en
 [`examples/lupa.mg`](../examples/lupa.mg).
 
@@ -1079,6 +1094,20 @@ escrito no crea otro trayecto. `+=` es solo para trayectos; un número se suma c
 `path_x_min_at_y(&p, y [, expand])`, `path_x_max_at_y(&p, y [, expand])`. Operan sobre el
 polígono de control, así que son exactas en trayectos monótonos y aproximadas en una bézier
 genuinamente curva.
+
+Con ellas se hallan los **puntos de retorno**, donde un potencial vale la energía, sin despejar la ecuación:
+
+```octave
+V = { }
+for i = 0 to 60 { x = -3+i/10   V += { x x^2/2 } }
+E = 2
+x1 = path_x_min_at_y(&V, E)                  % el cruce de más a la izquierda: -2
+x2 = path_x_max_at_y(&V, E)                  % el de más a la derecha: 2
+polyline(&V)
+polyline(dash="dashed") { x1 E  x2 E }
+```
+
+Si la curva no llega a esa altura, dan error.
 
 **Muestreo** — leen geometría de un trayecto en un parámetro `t ∈ [0,1]`, recorrido por
 **longitud de arco** (así `t = 0.5` es el medio *geométrico*, no la mitad de los segmentos):
