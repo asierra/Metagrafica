@@ -8,10 +8,20 @@
 >
 > **Regla del proyecto:** no se construye nada sin una figura que lo pida.
 
-## ⏩ Por dónde seguir (2026-12-31)
+## ⏩ Por dónde seguir (2027-01-01)
 
-- [ ] **Ejercicios del taller** que le faltan a Alejandro: onda, onda con ejes y árbol. Lo que encuentre entra en la 3.2.0 y se
-  añade a `docs/notas_release.md`.
+- [ ] **Ejercicios del taller** (`docs/plans/taller_ejercicios.md`). Lo que encuentren entra en la 3.2.0 y se añade a
+  `docs/notas_release.md`. ⚠️ `tmp/` no va en git: las copias viajan por `~/Dropbox/metagrafica/ejercicios`.
+  - [ ] **Casa, calle, polígono y reloj: revisar las de bucéfalo**, que son las buenas. Las de pegaso y las de Dropbox son
+    anteriores (iguales entre sí, del 23 al 31 de diciembre): no copiarlas encima.
+  - [ ] **Onda con ejes** (`ondas_plot.mg`, en pegaso): ya están las dos envolventes punteadas y el número de periodos. Falta que
+    `decaimiento` y `amplitud` muevan la curva, meter la línea del cero en el `plot`, las unidades y la leyenda.
+  - [ ] **Onda** (`ondas.mg`, en pegaso): el periodo cambia con `n`, porque la fase usa `i` y no `x`; faltan los parámetros arriba y
+    la envolvente punteada.
+  - [ ] **Árbol** (`arbol.mg`, en pegaso): la recursión está bien. El segundo debe salir de otros ángulos, no de `scale .5 1`.
+  - ✅ Las cinco rotas están arregladas. Las copias de `r2` y `r5` son anteriores a la corrección de los enunciados del 2026-12-26.
+  - *Por decidir:* anotar en el ejercicio 6 que, si el lazo repite el mismo punto, no se ve nada y `mg` no avisa (le pasó a
+    la copia vieja de pegaso); y si `mg` debe avisar de una variable que no se usa, como `decaimiento`.
 - [ ] **Corregir los años**, desde el 2027-01-01: `1988-2026` está en las cabeceras de `include/` y `src/`, los dos README y
   `man/mg.1.md`. No se tocan las fechas históricas ni los copyrights ajenos (Latin Modern, URW, libharu).
 - [ ] Después, el release (abajo). No se etiqueta antes.
@@ -94,6 +104,12 @@ que cambiaría curvas ya dibujadas.
 - [ ] `&p` en cualquier posición (`dot(2, &p)`), no solo como primer argumento.
 - [ ] `curve=` en `path_width` y `path_x_*_at_y`, que miden el polígono de control y no la curva.
 - [ ] Tangente declarada en un nodo (`{dir 30}` de MetaPost).
+- [ ] **Aplicar una función a los puntos de un trayecto.** Salió del ejercicio de la onda que se apaga (2027-01-01): armar la
+  oscilación con `sine` y multiplicarla por su envolvente. Hoy no se puede, porque los puntos de un trayecto no se leen
+  (`ps[1]`, `len(&ps)` y un `for` sobre él dan error). Aquí el lazo punto por punto lo resuelve mejor.
+  - ⚠️ Aplicarla a los puntos de **control** solo aproxima: la tangente se quiebra en los nodos. Medido con amplitud 1 y 4
+    oscilaciones, error máximo y quiebre: envolvente recta 0.008 y 7°; exponencial con tau = 4, 0.014 y 4°; con tau = 1,
+    0.049 y 14° (`sine` sin envolvente: 0.002 y 0°). Muestrear antes con `sample` lo evita.
 - [ ] Mezclar recta y curva en un solo trayecto. Pide un tipo por segmento; los backends ya lo admiten.
   Rodeo exacto: una bézier con los controles a 1/3 y 2/3 es una recta.
 - [ ] `smooth`: quedan algunas inflexiones de más donde la tangente interior apunta al lado equivocado de la cuerda. Hobby **no**
